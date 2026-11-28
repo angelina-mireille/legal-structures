@@ -1,0 +1,111 @@
+# US Code currency check (task A)
+
+Viewed 2026-11-27, 15:31 PT. Local PDFs: US Code 2024 ed., govinfo, retrieved 2026-11-09, kept read-only in the author's local reading folder; the copies in this repo are in sources/text/ with the same sha256.
+Method: hashes and PDF extracts by script from copies of the PDFs; OLRC pages read as page text in the Claude desktop app's built-in browser. Screenshots taken by AM; they are kept locally with the reading copies and are not in the repo.
+Each OLRC page also shows a notice banner at the top, copied: "Notice: The uscode.house.gov website is currently operating in a temporary format. While the United States Code remains available from its authoritative source, some website features and functionality are temporarily unavailable." and "The United States Code Online is current through Public Law 119-120 (October 7, 2026)."
+
+## 41 U.S.C. § 1321 (task A), viewed 2026-11-27 15:31 PT
+- Download URL (govinfo): https://www.govinfo.gov/content/pkg/USCODE-2024-title41/pdf/USCODE-2024-title41-subtitleI-divsnB-chap13-subchapIII-sec1321.pdf (granule id from govinfo's MODS metadata for USCODE-2024-title41; on 2026-11-27 this URL served 150663 bytes with the same sha256 as the local PDF)
+- Local PDF: usc-41-1321.pdf (US Code 2024 ed., govinfo, retrieved 2026-11-09); hash re-checked 2026-11-27: matches (78ccbf359c1009bb70fb429beba78459e81cdf601587c5d73dba141140f925a7)
+- Source credit in PDF (copied; PDF p. 2, Code p. 27):
+
+    (Added Pub. L. 115–390, title II, § 202(a), Dec. 21,
+    2018, 132 Stat. 5178.)
+
+- OLRC page: https://uscode.house.gov/us/usc/119-118/t41/s1321/; currency statement shown: "Text contains those laws in effect through Public Law 119-120 (October 7, 2026)."
+- Source credit on OLRC (copied): "(Added Pub. L. 115-390, title II, § 202(a) , Dec. 21, 2018 , 132 Stat. 5178 .)"
+- Result: matches
+- Screenshots: screens/olrc-41-1321-2026-11-27.png (top of page, currency statement); screens/olrc-41-1321-credit-2026-11-27.png (source credit)
+- Extracts (copied): § 1321(5), PDF p. 2, Code p. 27, US Code 2024 ed., govinfo. Capture: text layer (pdftotext), cut by script on 2026-11-27; line breaks follow the PDF column; end-of-line hyphens are joined by the extractor. To spot-check against the page in Preview.
+
+    (5) INFORMATION AND COMMUNICATIONS TECHNOLOGY.—The term ‘‘information and communications technology’’ has the meaning given
+    that term in section 4713 of this title.
+
+## 41 U.S.C. § 1323 (task A), viewed 2026-11-27 15:31 PT
+- Download URL (govinfo): https://www.govinfo.gov/content/pkg/USCODE-2024-title41/pdf/USCODE-2024-title41-subtitleI-divsnB-chap13-subchapIII-sec1323.pdf (granule id from govinfo's MODS metadata for USCODE-2024-title41; on 2026-11-27 this URL served 141957 bytes with the same sha256 as the local PDF)
+- Local PDF: usc-41-1323.pdf (US Code 2024 ed., govinfo, retrieved 2026-11-09); hash re-checked 2026-11-27: matches (74e15e0726b6484d042ae17a24241debaf0bec7eeafb32309153dd38d2fd4e80)
+- Source credit in PDF (copied; PDF p. 3, Code p. 30):
+
+    (Added Pub. L. 115–390, title II, § 202(a), Dec. 21,
+    2018, 132 Stat. 5180.)
+
+- OLRC page: https://uscode.house.gov/us/usc/119-118/t41/s1323/; currency statement shown: "Text contains those laws in effect through Public Law 119-120 (October 7, 2026)."
+- Source credit on OLRC (copied): "(Added Pub. L. 115-390, title II, § 202(a) , Dec. 21, 2018 , 132 Stat. 5180 .)"
+- Result: matches
+- Screenshots: screens/olrc-41-1323-2026-11-27.png (top of page, currency statement); screens/olrc-41-1323-credit-2026-11-27.png (source credit)
+- Extracts (copied): Capture: text layer (pdftotext), cut by script on 2026-11-27; line breaks follow the PDF column; end-of-line hyphens are joined by the extractor. To spot-check against the page in Preview.
+  - Subsection heading, PDF p. 1, Code p. 28, US Code 2024 ed., govinfo:
+
+    (c) AUTHORITY FOR EXCLUSION OR REMOVAL ORDERS.—
+
+  - Paragraph (5)(A), PDF p. 2, Code p. 29, US Code 2024 ed., govinfo:
+
+    (5) EXCLUSION AND REMOVAL ORDERS.—
+    (A) ORDER ISSUANCE.—Recommendations of
+    the Council under paragraph (2), together
+    with any information submitted by a source
+    under paragraph (3) related to such a recommendation, shall be reviewed by the following officials, who may issue exclusion
+    and removal orders based upon such recommendations:
+    (i) The Secretary of Homeland Security,
+    for exclusion and removal orders applicable to civilian agencies, to the extent not
+    covered by clause (ii) or (iii).
+    (ii) The Secretary of Defense, for exclusion and removal orders applicable to the
+    Department of Defense and national security systems other than sensitive compartmented information systems.
+    (iii) The Director of National Intelligence, for exclusion and removal orders
+    applicable to the intelligence community
+    and sensitive compartmented information
+    systems, to the extent not covered by
+    clause (ii).
+
+  - Where (5)(A)(ii) and (iii) sit: under subsection (c) ("Authority for exclusion or removal orders"), as (c)(5)(A)(ii) and (iii). Footnote 8 of the order prints "41 U.S.C. § 1323(5)(A)(ii) or (iii)" without "(c)". Recorded with no conclusion.
+  - Wording: the statute's (ii) and (iii) say "sensitive compartmented information systems". The order's Applies To line says "secure compartmented information systems". Recorded with no conclusion (DS3 open point).
+
+## 41 U.S.C. § 4713 (task A), viewed 2026-11-27 15:31 PT
+- Download URL (govinfo): https://www.govinfo.gov/content/pkg/USCODE-2024-title41/pdf/USCODE-2024-title41-subtitleI-divsnC-chap47-sec4713.pdf (granule id from govinfo's MODS metadata for USCODE-2024-title41; on 2026-11-27 this URL served 173673 bytes with the same sha256 as the local PDF)
+- Local PDF: usc-41-4713.pdf (US Code 2024 ed., govinfo, retrieved 2026-11-09); hash re-checked 2026-11-27: matches (60ff5dbaf013a99a4c2ef9353e1dd690af487ddb394a7fcbe607d3cbade7574b)
+- Source credit in PDF (copied; PDF p. 3, Code p. 149):
+
+    (Added Pub. L. 115–390, title II, § 203(a), Dec. 21,
+    2018, 132 Stat. 5189; amended Pub. L. 117–263, div.
+    E, title LIX, § 5949(k)(2), Dec. 23, 2022, 136 Stat.
+    3492.)
+
+- OLRC page: https://uscode.house.gov/us/usc/119-118/t41/s4713/; currency statement shown: "Text contains those laws in effect through Public Law 119-120 (October 7, 2026)."
+- Source credit on OLRC (copied): "(Added Pub. L. 115-390, title II, § 203(a) , Dec. 21, 2018 , 132 Stat. 5189 ; amended Pub. L. 117-263, div. E, title LIX, § 5949(k)(2) , Dec. 23, 2022 , 136 Stat. 3492 .)"
+- Result: matches
+- Screenshots: screens/olrc-41-4713-2026-11-27.png (top of page, currency statement); screens/olrc-41-4713-credit-2026-11-27.png (source credit)
+- Extracts (copied): § 4713(k)(5), PDF p. 3, Code p. 149, US Code 2024 ed., govinfo. Capture: text layer (pdftotext), cut by script on 2026-11-27; line breaks follow the PDF column; end-of-line hyphens are joined by the extractor. To spot-check against the page in Preview.
+
+    (5) INFORMATION AND COMMUNICATIONS TECHNOLOGY.—The term ‘‘information and communications technology’’ means—
+    (A) information technology, as defined in
+    section 11101 of title 40;
+    (B) information systems, as defined in section 3502 of title 44; and
+    (C) telecommunications equipment and
+    telecommunications services, as those terms
+    are defined in section 3 of the Communications Act of 1934 (47 U.S.C. 153).
+
+## 41 U.S.C. § 1328 (added 2026-11-27), viewed 2026-11-27 15:31 PT
+- Download URL (govinfo): https://www.govinfo.gov/content/pkg/USCODE-2024-title41/pdf/USCODE-2024-title41-subtitleI-divsnB-chap13-subchapIII-sec1328.pdf
+- Local PDF: usc-41-1328.pdf (US Code 2024 ed., govinfo, retrieved 2026-11-27 by AM; made read-only); sha256 5afbb21aa0bdbcb7e5914c8d10a1930a600f85b4efeabb807f038ec89dcd25c2, checked by AM and by script 2026-11-27: matches what the URL served
+- Source credit in PDF (copied; PDF p. 2, Code p. 33):
+
+    (Added Pub. L. 115–390, title II, § 202(a), Dec. 21,
+    2018, 132 Stat. 5188; amended Pub. L. 117–263, div.
+    E, title LIX, § 5949(k)(1), Dec. 23, 2022, 136 Stat.
+    3492.)
+
+- OLRC page: https://uscode.house.gov/us/usc/119-118/t41/s1328/; currency statement shown: "Text contains those laws in effect through Public Law 119-120 (October 7, 2026)."
+- Source credit on OLRC (copied): "(Added Pub. L. 115-390, title II, § 202(a) , Dec. 21, 2018 , 132 Stat. 5188 ; amended Pub. L. 117-263, div. E, title LIX, § 5949(k)(1) , Dec. 23, 2022 , 136 Stat. 3492 .)"
+- Result: matches
+- Screenshot: none (OLRC page text read in the built-in browser only)
+- Extract (copied): § 1328, PDF p. 1, Code p. 32, US Code 2024 ed., govinfo. Capture: text layer (pdftotext), cut by script on 2026-11-27; line breaks follow the PDF column.
+
+    § 1328. Termination
+    This subchapter shall terminate on December
+    31, 2033.
+
+- What the end of subchapter III means for orders issued under § 1323: not stated here; no conclusion (DS3).
+
+## Found while checking (not part of the task A template)
+- § 1328: now its own section above.
+- § 4713(j) (OLRC, same view) reads, copied: "The authority provided under subsection (a) shall terminate on December 31, 2033." This is § 4713's own authority, not the order authority in § 1323.

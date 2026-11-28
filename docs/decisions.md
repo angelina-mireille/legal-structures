@@ -405,3 +405,14 @@ Open items:
 - Further DHS order reported by CRS IF13336 (27 Oct 2026): text not public: pending task E.
 - How DS6 lists regimes without public text: DS6 (D39).
 - The clock unit display form, once a rule has a clock (D36).
+
+## 2026-11-28 (sources): US Code sections for the DHS order's statutory references
+- D43 Four source records, one per US Code section, in the existing format (id, title, publisher, url, retrieved, sha256, stored, text_file). Record id = filename stem. The sha256 is of the PDF's raw bytes as downloaded (A2). stored is true, because the US Code is a US federal government work (A2).
+- D44 URLs: each url is the govinfo address for that section in the US Code 2024 edition. The address was found from govinfo's own metadata for USCODE-2024-title41, and on 2026-11-27 each address served bytes with exactly the sha256 recorded here. retrieved is the date the user downloaded the file: 2026-11-09 for §§ 1321, 1323 and 4713, and 2026-11-27 for § 1328.
+- D45 The task A notes (currency check against the Office of the Law Revision Counsel site, source credits, and extracts copied from the PDFs' text layer) are copied unchanged into notes/usc-currency-check.md, so later rule files can quote from a file in the repo.
+- This closes the DS0 open item 'Task A: copy 41 U.S.C. § 1323 and § 1321(5)…': the extracts and the currency check are in notes/usc-currency-check.md.
+
+Open items:
+- What the end of subchapter III on 31 Dec 2033 (41 U.S.C. § 1328) means for orders issued under § 1323, and so for effective.to on the DHS rules: open (DS3).
+- 41 U.S.C. § 1323(c)(5)(A)(ii) and (iii) say "sensitive compartmented information systems"; the order's Applies To line says "secure": recorded in notes/usc-currency-check.md; still open (DS3).
+- The usc-41-1321, -1323 and -4713 records were retrieved on 2026-11-09, so they start STALE warnings after 7 Feb 2027 (CI only warns).
