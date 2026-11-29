@@ -597,3 +597,35 @@ The order pages are images with no text layer: every extract below is Live Text 
 - Zoom: 400%
 - Repo quotes checked (grep): 13 hits in notes/b1-extracts.md, none in docs/downstream-analysis.md. Order Scope (:474) and RA2 (:501) read "third-party", matching the page. Fn 10 (:491) and fn 13 (:518) read "third party", as printed. Fn 9/12 (:482, :509) use "a third party" as a noun. :389 is the FR notice; :72, :116, :138, :257, :264 are FAR text, outside this check.
 - Fix needed: no
+
+## DHS Order #2026-01: Exceptions section (task G)
+
+Source: sources/text/fr-2026-21447.pdf (sha256 matches record: yes, checked 28 November 2026).
+The order pages are images with no text layer: the entries below are OCR (tesseract, 300 dpi), corrected against the page image by Claude and checked against the page image by AM. Wrapped lines rejoined with one space; one source paragraph or list item per line.
+
+### Order, Exceptions, full section
+- Source: fr-2026-21447 (retrieved 2026-10-25)
+- Page: PDF p.4 / 91 FR 66349
+- Capture: OCR (tesseract, 300 dpi), corrected against the page image by Claude, checked against the page image by AM, 2026-11-28
+- Text: "Exceptions:
+  Executive agencies may request an exception from the DHS Issuing Official under 41 C.F.R. § 201-1.304(b), such as asking that the order not apply to the agency, certain actions, or for a delay in compliance.
+  Executive agency requests for exceptions must be submitted in writing within 60 days of the issuance of this order and include all necessary information for the issuing official to review and evaluate it, including:
+  1. Identification of the applicable exclusion order or removal order;
+  2. A description of the exception sought, including, if limited to only a portion of the order, a description of the order provisions from which an exception is sought;
+  3. The name or a description sufficient to identify the covered article or the product or service provided by a source that is subject to the order from which an exception is sought;
+  4. Compelling justification for why an exception should be granted, such as the impact of the order on the agency’s ability to fulfill its mission-critical functions, or considerations related to the national interest, including national security reviews, national security investigations, or national security agreements; and
+  5. Any alternative mitigations to be undertaken to reduce the risks addressed by the exclusion or removal order.
+  CISA will review requests for exceptions and provide a written approval or disapproval. Please submit any exception requests to FASCSA.Orders@cisa.dhs.gov."
+- Note: "submitted in writing within 60 days" is bold in the source. Wrapped lines rejoined with one space; one source paragraph or list item per line. The second paragraph matches the existing "Order, Exceptions, 60-day sentence" entry word for word.
+- For: task G (US-DHS-2026-01-EXCEPTION)
+
+### Order, Actions by DHS and CISA
+- Source: fr-2026-21447 (retrieved 2026-10-25)
+- Page: PDF p.5 / 91 FR 66350
+- Capture: OCR (tesseract, 300 dpi), corrected against the page image by Claude, checked against the page image by AM, 2026-11-28
+- Text: "Actions by DHS and its Cybersecurity and Infrastructure Security Agency (CISA):
+  1. CISA may provide technical assistance to agencies that are without internal capabilities sufficient to comply with this Order.
+  2. DHS will review requests for exceptions and provide written approval or disapproval for the department.
+  3. The Secretary of Homeland Security will review this order as required by the Federal Acquisition Supply Chain Security Act within one year and annually thereafter."
+- Note: all three items copied; items 2 and 3 are the ones on exceptions and review.
+- For: task G (US-DHS-2026-01-EXCEPTION; effective dates)

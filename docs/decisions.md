@@ -416,3 +416,18 @@ Open items:
 - What the end of subchapter III on 31 Dec 2033 (41 U.S.C. § 1328) means for orders issued under § 1323, and so for effective.to on the DHS rules: open (DS3).
 - 41 U.S.C. § 1323(c)(5)(A)(ii) and (iii) say "sensitive compartmented information systems"; the order's Applies To line says "secure": recorded in notes/usc-currency-check.md; still open (DS3).
 - The usc-41-1321, -1323 and -4713 records were retrieved on 2026-11-09, so they start STALE warnings after 7 Feb 2027 (CI only warns).
+
+## 2026-11-28 (task G): DHS order Exceptions section
+- D46 The order's whole Exceptions section (PDF p.4) and the "Actions by DHS and its Cybersecurity and Infrastructure Security Agency (CISA)" list (PDF p.5) are added to notes/b1-extracts.md as two entries. Capture: the pages have no text layer, so the text is OCR (tesseract, 300 dpi), corrected line by line against the page image by Claude, then checked against the page image by AM on 2026-11-28. This differs from the earlier order extracts (Apple Vision / Live Text OCR checked by AM), so each entry's Capture line says so.
+- D47 The entries are copied by script from ~/Documents/legal-reads/task-g-exceptions.md, never retyped. That file's sha256 is 07c77a0369bb86d6cce0a7df727f6d6b794e7eef9c60d251bb4ed435189f389e.
+- This closes the DS0 open item 'Task G: copy the order's whole Exceptions section into the extracts before DS3 (D42)'.
+
+Open items:
+- Exceptions are requested by executive agencies; the text does not provide for a vendor or product to claim one. How US-DHS-2026-01-EXCEPTION is modelled: open (DS3).
+- An exception may be that the order "not apply to the agency, certain actions, or for a delay in compliance", and may cover only a portion of the order. A delay is not the order not applying: open (DS3).
+- The list refers to "exclusion order or removal order" (item 1) and "exclusion or removal order" (item 5). How the exception rule records which required actions it covers: open (DS3).
+- Who decides: the "DHS Issuing Official" (p.4), "CISA will review requests for exceptions" (p.4), "DHS will review requests for exceptions … for the department" (p.5). Recorded; no conclusion (DS3).
+- The 60-day window runs from issuance, whose date the order does not print (D35).
+- 41 C.F.R. § 201-1.304(b) is cited and is not in sources/: it needs a source record if a rule relies on it.
+- The annual review (p.5, item 3) is a review, not an end date.
+- docs/ds0-rules.md still shows US-DHS-2026-01-EXCEPTION as "pending task G"; DS3 fills it from these entries.
