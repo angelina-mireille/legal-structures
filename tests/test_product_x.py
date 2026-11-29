@@ -1,0 +1,154 @@
+"""Tests for examples/product-x/graph.yaml: the synthetic Product X graph (D55).
+
+These check the facts recorded in the file only. No legal result is computed here.
+"""
+
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from core.graph import Graph, load_graph
+
+PRODUCT_X = Path(__file__).resolve().parent.parent / "examples" / "product-x" / "graph.yaml"
+
+# Node id -> (kind, form or entity_type, grade). Models have no subtype.
+EXPECTED_NODES: dict[str, tuple[str, str | None, str]] = {
+    "product-x": ("software", "application", "declared"),
+    "vendor-co": ("entity", "organisation", "declared"),
+    "component-m": ("model", None, "declared"),
+    "base-b": ("model", None, "documented"),
+    "base-dev": ("entity", "organisation", "documented"),
+    "teacher-t": ("model", None, "documented"),
+    "source-co": ("entity", "organisation", "documented"),
+    "owner-1": ("entity", "organisation", "documented"),
+    "owner-2": ("entity", "individual", "documented"),
+}
+
+# Edge id -> (kind, from, to, grade, extra fields).
+EXPECTED_EDGES: dict[str, tuple[str, str, str, str, dict[str, Any]]] = {
+    "e-provided": ("provided_by", "product-x", "vendor-co", "declared", {}),
+    "e-dev-product": ("developed_by", "product-x", "vendor-co", "declared", {}),
+    "e-incorporates": ("incorporates", "product-x", "component-m", "documented", {}),
+    "e-dev-component": ("developed_by", "component-m", "vendor-co", "declared", {}),
+    "e-fine-tune": (
+        "derived_from",
+        "component-m",
+        "base-b",
+        "documented",
+        {"method": "fine_tune"},
+    ),
+    "e-dev-base": ("developed_by", "base-b", "base-dev", "documented", {}),
+    "e-trained-on-output": (
+        "trained_on_output_of",
+        "component-m",
+        "teacher-t",
+        "declared",
+        {},
+    ),
+    "e-dev-teacher": ("developed_by", "teacher-t", "source-co", "documented", {}),
+    "e-own-1": (
+        "owns",
+        "owner-1",
+        "vendor-co",
+        "documented",
+        {"percent": Decimal("60"), "basis": "equity"},
+    ),
+    "e-own-2": (
+        "owns",
+        "owner-2",
+        "vendor-co",
+        "documented",
+        {"percent": Decimal("40"), "basis": "equity"},
+    ),
+}
+
+# Attestation id -> (scope, subject, grade).
+EXPECTED_ATTESTATIONS: dict[str, tuple[str, str, str]] = {
+    "att-lineage": ("lineage", "product-x", "documented"),
+    "att-provider": ("provider_and_control", "product-x", "declared"),
+}
+
+EXTRA_EDGE_FIELDS = ("method", "percent", "basis")
+
+
+@pytest.fixture(scope="module")
+def graph() -> Graph:
+    """Product X, loaded once for the module."""
+    return load_graph(PRODUCT_X)
+
+
+def test_product_x_validates(graph: Graph) -> None:
+    """The file loads and passes every whole-graph check."""
+    assert graph.graph_id == "product-x"
+
+
+def test_nodes_are_exactly_the_listed_ones(graph: Graph) -> None:
+    """Nodes match D55 by id, kind, subtype and grade, with none extra or missing."""
+    actual = {
+        node.id: (
+            node.kind,
+            getattr(node, "form", None) or getattr(node, "entity_type", None),
+            node.evidence.grade.value,
+        )
+        for node in graph.nodes
+    }
+    assert len(graph.nodes) == len(actual)
+    assert actual == EXPECTED_NODES
+
+
+def test_edges_are_exactly_the_listed_ones(graph: Graph) -> None:
+    """Edges match D55 by id, kind, endpoints, grade and listed fields."""
+    actual = {
+        edge.id: (
+            edge.kind,
+            edge.from_,
+            edge.to,
+            edge.evidence.grade.value,
+            {f: getattr(edge, f) for f in EXTRA_EDGE_FIELDS if hasattr(edge, f)},
+        )
+        for edge in graph.edges
+    }
+    assert len(graph.edges) == len(actual)
+    assert actual == EXPECTED_EDGES
+
+
+def test_attestations_are_exactly_the_listed_ones(graph: Graph) -> None:
+    """Attestations match D55 by id, scope, subject and grade."""
+    actual = {
+        att.id: (att.scope, att.subject, att.evidence.grade.value) for att in graph.attestations
+    }
+    assert len(graph.attestations) == len(actual)
+    assert actual == EXPECTED_ATTESTATIONS
+
+
+def test_only_e_dev_teacher_touches_source_co(graph: Graph) -> None:
+    """source-co appears on one edge only: teacher-t developed_by source-co."""
+    touching = [e.id for e in graph.edges if "source-co" in (e.from_, e.to)]
+    assert touching == ["e-dev-teacher"]
+
+
+def test_teacher_t_only_incoming_edge_is_e_trained_on_output(graph: Graph) -> None:
+    """The only edge pointing at teacher-t is the distillation row."""
+    incoming = [e.id for e in graph.edges if e.to == "teacher-t"]
+    assert incoming == ["e-trained-on-output"]
+
+
+def test_no_owns_or_controls_edge_touches_source_co(graph: Graph) -> None:
+    """No ownership or control link connects source-co to anything."""
+    assert not [
+        e.id
+        for e in graph.edges
+        if e.kind in ("owns", "controls") and "source-co" in (e.from_, e.to)
+    ]
+
+
+def test_every_evidence_block_follows_the_example_conventions(graph: Graph) -> None:
+    """Every evidence block: recorded_by user, recorded_on 2026-11-28, synthetic source_ref."""
+    for item in (*graph.nodes, *graph.edges, *graph.attestations):
+        evidence = item.evidence
+        assert evidence.recorded_by == "user", item.id
+        assert evidence.recorded_on == date(2026, 11, 28), item.id
+        assert evidence.source_ref.startswith("synthetic: "), item.id

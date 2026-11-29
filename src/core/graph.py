@@ -6,6 +6,9 @@ or source names; those belong to rules.
 
 Edge direction runs from the dependent thing to its source: "B distilled_from T"
 is written from: B, to: T.
+
+Attestations are graded statements that part of the record is complete; what they imply
+is decided by the graph-to-facts mapping, not here.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ EDGE_ENDPOINTS: Final[dict[str, tuple[frozenset[str], frozenset[str]]]] = {
     ),
     "incorporates": (frozenset({"software"}), frozenset({"model", "dataset", "software"})),
     "developed_by": (frozenset({"model", "dataset", "software"}), frozenset({"entity"})),
+    "provided_by": (frozenset({"model", "dataset", "software"}), frozenset({"entity"})),
     "owns": (frozenset({"entity"}), frozenset({"entity"})),
     "controls": (frozenset({"entity"}), frozenset({"entity"})),
 }
@@ -51,6 +55,9 @@ EDGE_ENDPOINTS: Final[dict[str, tuple[frozenset[str], frozenset[str]]]] = {
 LINEAGE_KINDS: Final[frozenset[str]] = frozenset(
     {"derived_from", "distilled_from", "trained_on_output_of", "trained_on"}
 )
+
+# Node kinds an attestation may be about (never an entity).
+ATTESTATION_SUBJECT_KINDS: Final[frozenset[str]] = frozenset({"model", "dataset", "software"})
 
 MISSING_GRADE_MESSAGE: Final[str] = "a stated fact cannot be graded missing; leave it out instead"
 
@@ -209,6 +216,12 @@ class DevelopedByEdge(_EdgeBase):
     kind: Literal["developed_by"]
 
 
+class ProvidedByEdge(_EdgeBase):
+    """A model, dataset or software offered or supplied by an entity."""
+
+    kind: Literal["provided_by"]
+
+
 class OwnsEdge(_EdgeBase):
     """A direct stake of one entity in another. No aggregation or indirect calculation."""
 
@@ -218,7 +231,11 @@ class OwnsEdge(_EdgeBase):
 
 
 class ControlsEdge(_EdgeBase):
-    """One entity controls another; means describes the fact."""
+    """One entity controls, or can control, another.
+
+    A controls edge records actual control or the capacity to control; means says which,
+    and how.
+    """
 
     kind: Literal["controls"]
     means: NonEmptyText
@@ -233,42 +250,69 @@ Edge = Annotated[
     | DevelopedWithToolEdge
     | IncorporatesEdge
     | DevelopedByEdge
+    | ProvidedByEdge
     | OwnsEdge
     | ControlsEdge,
     Field(discriminator="kind"),
 ]
 
 
+# ---- Attestations ----------------------------------------------------------
+
+
+class Attestation(_Frozen):
+    """A graded statement that the graph's record for this scope around the subject is complete.
+
+    scope lineage: every lineage edge reachable from the subject, through incorporated
+    components, is recorded. scope provider_and_control: every developed_by and provided_by
+    edge of the subject, and every owns and controls edge of those entities, is recorded.
+    An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3, D33)
+    decides how it is used.
+    """
+
+    id: Id
+    scope: Literal["lineage", "provider_and_control"]
+    subject: Id
+    evidence: Evidence
+
+
 # ---- Graph and whole-graph checks ------------------------------------------
 
 
 class Graph(_Frozen):
-    """A whole graph file. Whole-graph checks run on every construction."""
+    """A whole graph file. Whole-graph checks run on every construction.
+
+    attestations is optional and defaults to empty.
+    """
 
     schema_version: Literal[1]
     graph_id: Id
     nodes: tuple[Node, ...]
     edges: tuple[Edge, ...]
+    attestations: tuple[Attestation, ...] = ()
 
     @model_validator(mode="after")
     def _check_graph(self) -> Graph:
         """Run the whole-graph checks and fail with every problem found."""
         problems = (
-            _duplicate_ids(self.nodes, self.edges)
+            _duplicate_ids(self.nodes, self.edges, self.attestations)
             + _endpoint_problems(self.nodes, self.edges)
             + _duplicate_edges(self.edges)
             + _lineage_cycles(self.nodes, self.edges)
+            + _attestation_problems(self.nodes, self.attestations)
         )
         if problems:
             raise ValueError("\n".join(problems))
         return self
 
 
-def _duplicate_ids(nodes: tuple[Node, ...], edges: tuple[Edge, ...]) -> list[str]:
-    """Ids must be unique across nodes and edges together."""
+def _duplicate_ids(
+    nodes: tuple[Node, ...], edges: tuple[Edge, ...], attestations: tuple[Attestation, ...]
+) -> list[str]:
+    """Ids must be unique across nodes, edges and attestations together."""
     seen: set[str] = set()
     problems: list[str] = []
-    for item in (*nodes, *edges):
+    for item in (*nodes, *edges, *attestations):
         if item.id in seen:
             problems.append(f"duplicate id: {item.id}")
         seen.add(item.id)
@@ -345,6 +389,32 @@ def _lineage_cycles(nodes: tuple[Node, ...], edges: tuple[Edge, ...]) -> list[st
     for node_id in successors:
         if node_id not in finished:
             visit(node_id)
+    return problems
+
+
+def _attestation_problems(
+    nodes: tuple[Node, ...], attestations: tuple[Attestation, ...]
+) -> list[str]:
+    """Each subject exists and is a model, dataset or software node; no scope/subject repeats."""
+    kind_of = {node.id: node.kind for node in nodes}
+    first_by_key: dict[tuple[str, str], str] = {}
+    problems: list[str] = []
+    for att in attestations:
+        if att.subject not in kind_of:
+            problems.append(f"attestation {att.id}: subject {att.subject} does not exist")
+        elif kind_of[att.subject] not in ATTESTATION_SUBJECT_KINDS:
+            problems.append(
+                f"attestation {att.id} ({att.scope}): subject {att.subject} has kind"
+                f" {kind_of[att.subject]}; allowed: {', '.join(sorted(ATTESTATION_SUBJECT_KINDS))}"
+            )
+        key = (att.scope, att.subject)
+        if key in first_by_key:
+            problems.append(
+                f"duplicate attestation: {att.id} repeats {first_by_key[key]}"
+                f" ({att.scope} on {att.subject})"
+            )
+        else:
+            first_by_key[key] = att.id
     return problems
 
 

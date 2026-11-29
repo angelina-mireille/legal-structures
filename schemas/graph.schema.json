@@ -1,8 +1,43 @@
 {
   "$defs": {
+    "Attestation": {
+      "additionalProperties": false,
+      "description": "A graded statement that the graph's record for this scope around the subject is complete.\n\nscope lineage: every lineage edge reachable from the subject, through incorporated\ncomponents, is recorded. scope provider_and_control: every developed_by and provided_by\nedge of the subject, and every owns and controls edge of those entities, is recorded.\nAn attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3, D33)\ndecides how it is used.",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "lineage",
+            "provider_and_control"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "subject": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Subject",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "scope",
+        "subject",
+        "evidence"
+      ],
+      "title": "Attestation",
+      "type": "object"
+    },
     "ControlsEdge": {
       "additionalProperties": false,
-      "description": "One entity controls another; means describes the fact.",
+      "description": "One entity controls, or can control, another.\n\nA controls edge records actual control or the capacity to control; means says which,\nand how.",
       "properties": {
         "evidence": {
           "$ref": "#/$defs/Evidence"
@@ -436,6 +471,44 @@
       "title": "OwnsEdge",
       "type": "object"
     },
+    "ProvidedByEdge": {
+      "additionalProperties": false,
+      "description": "A model, dataset or software offered or supplied by an entity.",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "from": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "From",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "provided_by",
+          "title": "Kind",
+          "type": "string"
+        },
+        "to": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "evidence",
+        "kind"
+      ],
+      "title": "ProvidedByEdge",
+      "type": "object"
+    },
     "SoftwareNode": {
       "additionalProperties": false,
       "description": "A software artefact.",
@@ -589,8 +662,16 @@
     }
   },
   "additionalProperties": false,
-  "description": "A whole graph file. Whole-graph checks run on every construction.",
+  "description": "A whole graph file. Whole-graph checks run on every construction.\n\nattestations is optional and defaults to empty.",
   "properties": {
+    "attestations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Attestation"
+      },
+      "title": "Attestations",
+      "type": "array"
+    },
     "edges": {
       "items": {
         "discriminator": {
@@ -602,6 +683,7 @@
             "distilled_from": "#/$defs/DistilledFromEdge",
             "incorporates": "#/$defs/IncorporatesEdge",
             "owns": "#/$defs/OwnsEdge",
+            "provided_by": "#/$defs/ProvidedByEdge",
             "trained_on": "#/$defs/TrainedOnEdge",
             "trained_on_output_of": "#/$defs/TrainedOnOutputOfEdge",
             "uses_code_from": "#/$defs/UsesCodeFromEdge"
@@ -632,6 +714,9 @@
           },
           {
             "$ref": "#/$defs/DevelopedByEdge"
+          },
+          {
+            "$ref": "#/$defs/ProvidedByEdge"
           },
           {
             "$ref": "#/$defs/OwnsEdge"

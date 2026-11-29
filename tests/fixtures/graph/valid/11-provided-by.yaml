@@ -1,0 +1,49 @@
+schema_version: 1
+graph_id: valid-11
+nodes:
+  - id: product-1
+    kind: software
+    form: application
+    evidence: {grade: declared, source_ref: product-sheet-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: model-1
+    kind: model
+    evidence: {grade: declared, source_ref: model-card-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: dataset-1
+    kind: dataset
+    evidence: {grade: declared, source_ref: dataset-card-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: vendor-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: registry-extract-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: dev-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: registry-extract-2, recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  # provided_by and developed_by between the same pair: two separate facts, not duplicates.
+  - id: e-1
+    kind: provided_by
+    from: product-1
+    to: vendor-co-1
+    evidence: {grade: declared, source_ref: product-sheet-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-2
+    kind: developed_by
+    from: product-1
+    to: vendor-co-1
+    evidence: {grade: declared, source_ref: product-sheet-1, recorded_by: user, recorded_on: 2026-11-01}
+  # A model provided by one entity and developed by another.
+  - id: e-3
+    kind: provided_by
+    from: model-1
+    to: vendor-co-1
+    evidence: {grade: declared, source_ref: model-card-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-4
+    kind: developed_by
+    from: model-1
+    to: dev-co-1
+    evidence: {grade: documented, source_ref: model-card-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-5
+    kind: provided_by
+    from: dataset-1
+    to: dev-co-1
+    evidence: {grade: declared, source_ref: dataset-card-1, recorded_by: user, recorded_on: 2026-11-01}

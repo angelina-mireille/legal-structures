@@ -1,0 +1,17 @@
+schema_version: 1
+graph_id: invalid-11
+nodes:
+  - id: dev-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: declared, source_ref: registry-extract-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: vendor-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: declared, source_ref: registry-extract-2, recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  - id: e-1
+    kind: provided_by
+    from: dev-co-1
+    to: vendor-co-1
+    evidence: {grade: declared, source_ref: registry-extract-1, recorded_by: user, recorded_on: 2026-11-01}

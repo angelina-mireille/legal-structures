@@ -1,0 +1,103 @@
+# Synthetic example. The only link between product-x and source-co is e-trained-on-output (component-m trained on outputs of teacher-t, which source-co developed).
+schema_version: 1
+graph_id: product-x
+nodes:
+  - id: product-x
+    kind: software
+    form: application
+    evidence: {grade: declared, source_ref: "synthetic: vendor product sheet", recorded_by: user, recorded_on: 2026-11-28}
+  - id: vendor-co
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: declared, source_ref: "synthetic: vendor questionnaire response", recorded_by: user, recorded_on: 2026-11-28}
+  - id: component-m
+    kind: model
+    evidence: {grade: declared, source_ref: "synthetic: vendor model card", recorded_by: user, recorded_on: 2026-11-28}
+  - id: base-b
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: base model card", recorded_by: user, recorded_on: 2026-11-28}
+  - id: base-dev
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract for the base model developer", recorded_by: user, recorded_on: 2026-11-28}
+  - id: teacher-t
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: teacher model card", recorded_by: user, recorded_on: 2026-11-28}
+  - id: source-co
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract for the teacher model developer", recorded_by: user, recorded_on: 2026-11-28}
+  - id: owner-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: vendor shareholder register", recorded_by: user, recorded_on: 2026-11-28}
+  - id: owner-2
+    kind: entity
+    entity_type: individual
+    evidence: {grade: documented, source_ref: "synthetic: vendor shareholder register", recorded_by: user, recorded_on: 2026-11-28}
+edges:
+  - id: e-provided
+    kind: provided_by
+    from: product-x
+    to: vendor-co
+    evidence: {grade: declared, source_ref: "synthetic: vendor product sheet", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-dev-product
+    kind: developed_by
+    from: product-x
+    to: vendor-co
+    evidence: {grade: declared, source_ref: "synthetic: vendor product sheet", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-incorporates
+    kind: incorporates
+    from: product-x
+    to: component-m
+    evidence: {grade: documented, source_ref: "synthetic: vendor software bill of materials", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-dev-component
+    kind: developed_by
+    from: component-m
+    to: vendor-co
+    evidence: {grade: declared, source_ref: "synthetic: vendor model card", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-fine-tune
+    kind: derived_from
+    from: component-m
+    to: base-b
+    method: fine_tune
+    evidence: {grade: documented, source_ref: "synthetic: vendor training record", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-dev-base
+    kind: developed_by
+    from: base-b
+    to: base-dev
+    evidence: {grade: documented, source_ref: "synthetic: base model card", recorded_by: user, recorded_on: 2026-11-28}
+  # The distillation row: the only link to source-co.
+  - id: e-trained-on-output
+    kind: trained_on_output_of
+    from: component-m
+    to: teacher-t
+    evidence: {grade: declared, source_ref: "synthetic: vendor training data statement", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-dev-teacher
+    kind: developed_by
+    from: teacher-t
+    to: source-co
+    evidence: {grade: documented, source_ref: "synthetic: teacher model card", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-own-1
+    kind: owns
+    from: owner-1
+    to: vendor-co
+    percent: 60
+    basis: equity
+    evidence: {grade: documented, source_ref: "synthetic: vendor shareholder register", recorded_by: user, recorded_on: 2026-11-28}
+  - id: e-own-2
+    kind: owns
+    from: owner-2
+    to: vendor-co
+    percent: 40
+    basis: equity
+    evidence: {grade: documented, source_ref: "synthetic: vendor shareholder register", recorded_by: user, recorded_on: 2026-11-28}
+attestations:
+  - id: att-lineage
+    scope: lineage
+    subject: product-x
+    evidence: {grade: documented, source_ref: "synthetic: vendor lineage attestation with supporting build records", recorded_by: user, recorded_on: 2026-11-28}
+  - id: att-provider
+    scope: provider_and_control
+    subject: product-x
+    evidence: {grade: declared, source_ref: "synthetic: vendor questionnaire response", recorded_by: user, recorded_on: 2026-11-28}

@@ -431,3 +431,36 @@ Open items:
 - 41 C.F.R. § 201-1.304(b) is cited and is not in sources/: it needs a source record if a rule relies on it.
 - The annual review (p.5, item 3) is a review, not an end date.
 - docs/ds0-rules.md still shows US-DHS-2026-01-EXCEPTION as "pending task G"; DS3 fills it from these entries.
+
+## 2026-11-28 (DS1): lineage schema additions and the Product X example
+- D48 Scope: DS1 adds schema fields and the Product X example only. No graph-to-facts code (DS3, once the readings are tested) and no file for user-supplied setting facts (DS3).
+- D49 New edge kind provided_by: from a model, dataset or software node to an entity node. It records which entity offers or supplies the thing, and has no extra fields.
+  - developed_by stays as it is; the two are separate facts (the DHS order says "provided by"; the DoW record says "developed or otherwise provided by").
+  - It is not a lineage kind. The existing duplicate-edge and endpoint checks apply to it unchanged; a provided_by and a developed_by edge between the same pair are not duplicates.
+- D50 "Controls or can control": no schema change. The ControlsEdge docstring now says a controls edge records actual control or the capacity to control, and that means says which.
+  - Revisit at DS4: if NDAA s. 1532 (task C) distinguishes control from the capacity to control, add a field to controls edges then.
+- D51 Marking an entity as the named source is not built in DS1. DS2 designs it with the excluded-source records it points to, and should give each match an evidence grade (the DHS notice, the order body and footnotes 9/12 print three different names).
+- D52 Completeness statements live in the graph: Graph has an optional attestations field (a tuple of Attestation, default empty, after edges). schema_version stays 1, because every existing graph file stays valid.
+  - Attestation fields: id, scope (lineage or provider_and_control), subject, evidence. Extra fields are refused.
+  - Ids are unique across nodes, edges and attestations together.
+  - Whole-graph checks: the subject exists; it is a model, dataset or software node (never an entity); no two attestations share scope and subject. Every problem is reported in one error.
+  - An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3, D33) decides how it is used.
+- D53 Training-compute fields wait for DS5, after task D and after reading guidelines para 115 (which says how "training compute" is understood).
+- D54 No location fields in v0: no v0 rule depends on location.
+- D55 Product X: examples/product-x/graph.yaml, graph_id product-x. Synthetic, generic ids only, no real product, model or company names. Every evidence block has recorded_by user, recorded_on 2026-11-28 and a source_ref starting "synthetic: ".
+  - 9 nodes, 10 edges and 2 attestations (att-lineage documented, att-provider declared), fixed by tests/test_product_x.py by id, kind, endpoints, grade and listed fields.
+  - The only link between product-x and source-co is e-trained-on-output (component-m trained on outputs of teacher-t, which source-co developed). No owns or controls edge touches source-co.
+  - The tests compute no legal result.
+- D56 The "no identity fields" test (test_schema_has_no_identity_properties) uses substring matching: it fails if any property name in the graph schema contains name, label, nationality, citizen, ethnic, language or country.
+- D57 Product X variants are not built in DS1. Each would change one thing: a vendor controlled by an affiliate of source-co (a positive affiliate case); the distillation edge at grade suspected (CONDITIONAL); no lineage attestation (INSUFFICIENT_FACTS, with the questions to ask); an extra developed_with_tool edge to a source-co tool (a second path only reading_b counts); and a before-and-after pair for the diff. DS3, DS6 and DS10a decide which to build.
+- This closes the DS0 open item on how "provided by" is recorded (D49) and, for v0, the item on recording the capacity to control (D50, with the DS4 revisit). The DS0 item on training compute fields moves to DS5 (D53).
+
+Open items:
+- DS4: if NDAA s. 1532 distinguishes control from the capacity to control, add a field to controls edges (D50).
+- DS2: marking an entity as the named source, with an evidence grade per match (D51).
+- DS3: the graph-to-facts mapping, including how attestations make derived facts FALSE (D33, D52), the user-supplied setting facts file, and the depth cases (D30).
+- DS5: training-compute fields, after task D and para 115 (D53).
+- DS3/DS6/DS10a: which Product X variants to build (D57).
+- controls: whether an edge records actual control or the capacity to control is in free text (means). If a rule distinguishes them, the edge needs a structured field; check when the affiliate-control rule is written from primary text (DS3).
+- Attestations: one per scope and subject for v0; multiple attestations from different sources may need allowing later.
+- D56: a law-keyed jurisdiction field (if DS4 needs one) would fail the identity-term test; that requires a deliberate amendment to D56, not a test edit.

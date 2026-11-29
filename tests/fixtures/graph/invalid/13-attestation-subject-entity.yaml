@@ -1,0 +1,13 @@
+schema_version: 1
+graph_id: invalid-13
+nodes:
+  - id: dev-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: declared, source_ref: registry-extract-1, recorded_by: user, recorded_on: 2026-11-01}
+edges: []
+attestations:
+  - id: att-1
+    scope: lineage
+    subject: dev-co-1
+    evidence: {grade: declared, source_ref: lineage-statement-1, recorded_by: user, recorded_on: 2026-11-01}

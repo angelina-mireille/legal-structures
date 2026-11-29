@@ -10,7 +10,7 @@ import pytest
 import yaml
 from export_schema import SCHEMA_PATH, build_schema
 
-from core.graph import EDGE_ENDPOINTS, Edge, GraphError, OwnsEdge, load_graph
+from core.graph import EDGE_ENDPOINTS, LINEAGE_KINDS, Edge, GraphError, OwnsEdge, load_graph
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "graph"
 VALID = sorted((FIXTURES / "valid").glob("*.yaml"))
@@ -29,17 +29,61 @@ INVALID_EXPECTED: dict[str, str] = {
     "08-grade-missing.yaml": "a stated fact cannot be graded missing; leave it out instead",
     "09-owns-over-100.yaml": "120",
     "10-derived-from-cycle.yaml": "lineage cycle: model-1 -> model-2 -> model-1",
+    "11-provided-by-from-entity.yaml": "edge e-1 (provided_by): from-node dev-co-1 has kind entity",
+    "12-attestation-subject-missing.yaml": "attestation att-1: subject product-9 does not exist",
+    "13-attestation-subject-entity.yaml": (
+        "attestation att-1 (lineage): subject dev-co-1 has kind entity"
+    ),
+    "14-attestation-duplicate-scope-subject.yaml": (
+        "duplicate attestation: att-2 repeats att-1 (lineage on product-1)"
+    ),
+    "15-attestation-id-repeats-node-id.yaml": "duplicate id: product-1",
 }
 
-FORBIDDEN_PROPERTIES = {
+# A schema property name fails if it contains any of these (D56).
+FORBIDDEN_SUBSTRINGS = (
     "name",
     "label",
     "nationality",
-    "ethnicity",
-    "citizenship",
+    "citizen",
+    "ethnic",
     "language",
     "country",
-}
+)
+
+EVIDENCE = "{grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}"
+
+ATTESTATION_PROBLEMS = f"""\
+schema_version: 1
+graph_id: inline-attestations
+nodes:
+  - id: product-1
+    kind: software
+    form: application
+    evidence: {EVIDENCE}
+  - id: dev-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {EVIDENCE}
+edges: []
+attestations:
+  - id: att-1
+    scope: lineage
+    subject: product-9
+    evidence: {EVIDENCE}
+  - id: att-2
+    scope: provider_and_control
+    subject: dev-co-1
+    evidence: {EVIDENCE}
+  - id: att-3
+    scope: lineage
+    subject: product-1
+    evidence: {EVIDENCE}
+  - id: att-4
+    scope: lineage
+    subject: product-1
+    evidence: {EVIDENCE}
+"""
 
 OWNS_TEMPLATE = """\
 schema_version: 1
@@ -87,8 +131,8 @@ def property_names(schema: Any) -> set[str]:
 
 
 def test_fixture_counts() -> None:
-    """There are exactly 10 valid and 10 invalid fixtures, and every invalid one is mapped."""
-    assert len(VALID) == 10
+    """There are exactly 12 valid and 15 invalid fixtures, and every invalid one is mapped."""
+    assert len(VALID) == 12
     assert {p.name for p in INVALID} == set(INVALID_EXPECTED)
 
 
@@ -105,6 +149,28 @@ def test_invalid_fixture_fails_for_its_reason(path: Path) -> None:
     with pytest.raises(GraphError) as excinfo:
         load_graph(path)
     assert INVALID_EXPECTED[path.name] in str(excinfo.value)
+
+
+def test_attestations_default_to_empty() -> None:
+    """A graph file without an attestations list loads with no attestations."""
+    graph = load_graph(FIXTURES / "valid" / "01-one-model.yaml")
+    assert graph.attestations == ()
+
+
+def test_attestation_problems_reported_together(tmp_path: Path) -> None:
+    """Missing subject, entity subject and a repeated scope/subject come back in one error."""
+    with pytest.raises(GraphError) as excinfo:
+        load_graph(write(tmp_path, ATTESTATION_PROBLEMS))
+    message = str(excinfo.value)
+    assert "attestation att-1: subject product-9 does not exist" in message
+    assert "attestation att-2 (provider_and_control): subject dev-co-1 has kind entity" in message
+    assert "duplicate attestation: att-4 repeats att-3 (lineage on product-1)" in message
+
+
+def test_provided_by_is_not_a_lineage_kind() -> None:
+    """provided_by records who supplies a thing, not what it was built from (D49)."""
+    assert "provided_by" in EDGE_ENDPOINTS
+    assert "provided_by" not in LINEAGE_KINDS
 
 
 def test_graph_error_keeps_original_cause() -> None:
@@ -167,9 +233,10 @@ def test_schema_uses_from_and_to() -> None:
 
 
 def test_schema_has_no_identity_properties() -> None:
-    """No property in the schema is a name, label or identity-group field."""
+    """No property name in the schema contains a name, label or identity-group term."""
     names = property_names(json.loads(build_schema()))
-    assert names.isdisjoint(FORBIDDEN_PROPERTIES)
+    offenders = sorted(n for n in names if any(term in n for term in FORBIDDEN_SUBSTRINGS))
+    assert offenders == []
 
 
 def test_edge_endpoints_cover_exactly_the_edge_kinds() -> None:
