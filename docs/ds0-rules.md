@@ -118,8 +118,8 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Open points:
   - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open (DS2).
   - (ii) Whether footnote 13 extends the exclusion to third-party implementations, and if so whether that is a second limb or a reading. Open (DS3).
-  - (iii) Footnotes 9 and 12 say "controls or can control". How the graph records the capacity to control, apart from controls edges: open (DS1).
-  - (iv) The graph has developed_by but no "provides" edge. How "provided by" is recorded: open (DS1).
+  - (iii) Footnotes 9 and 12 say "controls or can control". A controls edge records actual control or the capacity to control, and means says which (D50). Revisit at DS4 if NDAA s. 1532 distinguishes them.
+  - (iv) "Provided by" is recorded by a provided_by edge, separate from developed_by (D49). The graph-to-facts mapping is DS3.
   - (v) Required Action 1 reaches "their products"; Required Action 2 reaches "products provided by". Whether these are the same set: open (DS3). Rules 2 and 3 share the software.provided_by_* facts as a proposal only.
   - The entity limb (excluding the named source and its affiliated entities themselves, not only their products) is not built in v0. The rule applies to software only.
 

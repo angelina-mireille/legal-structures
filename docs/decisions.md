@@ -461,6 +461,6 @@ Open items:
 - DS3: the graph-to-facts mapping, including how attestations make derived facts FALSE (D33, D52), the user-supplied setting facts file, and the depth cases (D30).
 - DS5: training-compute fields, after task D and para 115 (D53).
 - DS3/DS6/DS10a: which Product X variants to build (D57).
-- controls: whether an edge records actual control or the capacity to control is in free text (means). If a rule distinguishes them, the edge needs a structured field; check when the affiliate-control rule is written from primary text (DS3).
+- controls: whether an edge records actual control or the capacity to control is in free text (means). If a rule distinguishes them, the edge needs a structured field; check when the NDAA s. 1532 rule is written from primary text (DS4).
 - Attestations: one per scope and subject for v0; multiple attestations from different sources may need allowing later.
 - D56: a law-keyed jurisdiction field (if DS4 needs one) would fail the identity-term test; that requires a deliberate amendment to D56, not a test edit.
