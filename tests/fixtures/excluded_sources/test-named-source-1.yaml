@@ -1,0 +1,21 @@
+# Synthetic excluded-source record for tests (regime TEST, invented names).
+id: test-named-source-1
+regime: TEST
+order_source_id: test-source-1
+printed_names:
+  - id: entry_full
+    text: "Example Widget Holdings Ltd."
+    extract_heading: "Test entry, company name"
+    page: "p.1"
+  - id: entry_short
+    text: "Widgetco"
+    extract_heading: "Test entry, company name"
+    page: "p.1"
+open_points:
+  - "Synthetic open point: which printed name anchors the test is open."
+search_terms:
+  - widgetco
+verification:
+  status: verified
+  last_verified: 2026-11-28
+  verified_by: user

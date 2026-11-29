@@ -1,6 +1,8 @@
 """Tests for examples/product-x/graph.yaml: the synthetic Product X graph (D55).
 
-These check the facts recorded in the file only. No legal result is computed here.
+Also examples/product-x/matches.yaml, which links source-co to the DHS excluded-source
+record (DS2). These check the facts recorded in the files only. No legal result is
+computed here.
 """
 
 from datetime import date
@@ -11,8 +13,14 @@ from typing import Any
 import pytest
 
 from core.graph import Graph, load_graph
+from downstream.excluded_sources import MatchFile, load_excluded_sources, load_matches
 
-PRODUCT_X = Path(__file__).resolve().parent.parent / "examples" / "product-x" / "graph.yaml"
+REPO = Path(__file__).resolve().parent.parent
+PRODUCT_X = REPO / "examples" / "product-x" / "graph.yaml"
+PRODUCT_X_MATCHES = REPO / "examples" / "product-x" / "matches.yaml"
+REAL_RECORDS = REPO / "data" / "excluded-sources"
+REAL_SOURCES = REPO / "sources"
+DHS_RECORD_ID = "us-dhs-2026-01-named-source"
 
 # Node id -> (kind, form or entity_type, grade). Models have no subtype.
 EXPECTED_NODES: dict[str, tuple[str, str | None, str]] = {
@@ -152,3 +160,33 @@ def test_every_evidence_block_follows_the_example_conventions(graph: Graph) -> N
         assert evidence.recorded_by == "user", item.id
         assert evidence.recorded_on == date(2026, 11, 28), item.id
         assert evidence.source_ref.startswith("synthetic: "), item.id
+
+
+# ---- matches.yaml (DS2) ---------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def matches(graph: Graph) -> MatchFile:
+    """Product X's match file, loaded against the graph and the real records."""
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, date(2026, 11, 28)).records
+    return load_matches(PRODUCT_X_MATCHES, graph, records)
+
+
+def test_matches_has_one_match_source_co_to_dhs_record(matches: MatchFile) -> None:
+    """Exactly one match: source-co to the DHS record, on all its printed names, documented."""
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, date(2026, 11, 28)).records
+    dhs = {r.id: r for r in records}[DHS_RECORD_ID]
+    assert matches.graph_id == "product-x"
+    assert len(matches.matches) == 1
+    match = matches.matches[0]
+    assert (match.entity, match.excluded_source) == ("source-co", DHS_RECORD_ID)
+    assert match.printed_names == tuple(name.id for name in dhs.printed_names)
+    assert match.evidence.grade.value == "documented"
+
+
+def test_match_evidence_follows_the_example_conventions(matches: MatchFile) -> None:
+    """The match's evidence: recorded_by user, recorded_on 2026-11-28, synthetic source_ref."""
+    for match in matches.matches:
+        assert match.evidence.recorded_by == "user", match.id
+        assert match.evidence.recorded_on == date(2026, 11, 28), match.id
+        assert match.evidence.source_ref.startswith("synthetic: "), match.id

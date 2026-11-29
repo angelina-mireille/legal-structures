@@ -392,7 +392,7 @@ Bold and italics are not kept in the text; each entry's Note records them.
 ### Notice, company name
 - Source: fr-2026-21447 (retrieved 2026-10-25)
 - Page: PDF p.1 / 91 FR 66346
-- Capture: text layer
+- Capture: text layer, checked against page image by AM, 2026-11-28
 - Text: "Hangzhou DeepSeek Artificial Intelligence Co., Ltd (DeepSeek)"
 - Note: same wording in SUMMARY and in SUPPLEMENTARY INFORMATION; no full stop after "Ltd" in either (checked against the page image). Compare the order's name below.
 - For: brief section 2

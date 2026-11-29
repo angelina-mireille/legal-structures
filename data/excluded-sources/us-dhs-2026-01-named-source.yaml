@@ -1,0 +1,38 @@
+# Excluded-source record: the named source of DHS Exclusion and Removal Order #2026-01.
+# Printed names copied by script from notes/b1-extracts.md (DS2); never retyped.
+id: us-dhs-2026-01-named-source
+regime: US-DHS
+order_source_id: fr-2026-21447
+printed_names:
+  - id: order_full
+    text: "Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd."
+    extract_heading: "Order, company name (Summary of Risks from Source)"
+    page: "PDF p.2 / 91 FR 66347"
+  - id: order_short
+    text: "DeepSeek"
+    extract_heading: "Order, company name (Summary of Risks from Source)"
+    page: "PDF p.2 / 91 FR 66347"
+  - id: notice_full
+    text: "Hangzhou DeepSeek Artificial Intelligence Co., Ltd"
+    extract_heading: "Notice, company name"
+    page: "PDF p.1 / 91 FR 66346"
+  - id: notice_short
+    text: "DeepSeek"
+    extract_heading: "Notice, company name"
+    page: "PDF p.1 / 91 FR 66346"
+  - id: footnote_9
+    text: "DeepSeek AG"
+    extract_heading: "Order, footnote 9"
+    page: "PDF p.3 / 91 FR 66348"
+  - id: footnote_12
+    text: "DeepSeek AG"
+    extract_heading: "Order, footnote 12"
+    page: "PDF p.4 / 91 FR 66349"
+open_points:
+  - "Which printed name anchors the affiliate test (the order body's, the notice's, or the one footnotes 9 and 12 name) is open. No conclusion."
+search_terms:
+  - deepseek
+verification:
+  status: verified
+  last_verified: 2026-11-28
+  verified_by: AM

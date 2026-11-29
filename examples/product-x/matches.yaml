@@ -1,0 +1,8 @@
+# Synthetic example. Links source-co in graph.yaml to the DHS excluded-source record (DS2).
+graph_id: product-x
+matches:
+  - id: m-source-co-dhs
+    entity: source-co
+    excluded_source: us-dhs-2026-01-named-source
+    printed_names: [order_full, order_short, notice_full, notice_short, footnote_9, footnote_12]
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract matched to the order's printed names", recorded_by: user, recorded_on: 2026-11-28}

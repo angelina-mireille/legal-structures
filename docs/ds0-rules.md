@@ -116,7 +116,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
   - published: 2026-10-20
   - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026).
 - Open points:
-  - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open (DS2).
+  - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open; recorded in the excluded-source record's open_points (D59). DS2 settled only how an entity is marked as the named source: a graded match in a match file (D63).
   - (ii) Whether footnote 13 extends the exclusion to third-party implementations, and if so whether that is a second limb or a reading. Open (DS3).
   - (iii) Footnotes 9 and 12 say "controls or can control". A controls edge records actual control or the capacity to control, and means says which (D50). Revisit at DS4 if NDAA s. 1532 distinguishes them.
   - (iv) "Provided by" is recorded by a provided_by edge, separate from developed_by (D49). The graph-to-facts mapping is DS3.
