@@ -226,3 +226,38 @@ def test_today_must_be_a_date_not_datetime(tmp_path: Path, graph: Graph) -> None
     path = write_setting(tmp_path, make_setting())
     with pytest.raises(TypeError):
         load_settings(path, graph, datetime(2026, 11, 29, 12, 0), ALLOWED)
+
+
+# ---- load_setting_file (DS3b, D75) -----------------------------------------------------
+
+
+def test_load_setting_file_returns_id_subject_and_facts(tmp_path: Path, graph: Graph) -> None:
+    """load_setting_file returns setting_id, subject and the same facts as load_settings."""
+    from downstream.settings import LoadedSetting, load_setting_file
+
+    path = write_setting(tmp_path, make_setting())
+    loaded = load_setting_file(path, graph, TODAY, ALLOWED)
+    assert isinstance(loaded, LoadedSetting)
+    assert loaded.setting_id == "test-setting-1"
+    assert loaded.subject == "product-1"
+    assert loaded.facts == load_settings(path, graph, TODAY, ALLOWED)
+
+
+def test_load_setting_file_product_x() -> None:
+    """Product X's setting: id agency-it, subject product-x, three facts."""
+    from downstream.settings import load_setting_file
+
+    loaded = load_setting_file(PRODUCT_X_SETTING, load_graph(PRODUCT_X), TODAY, PRODUCT_X_FACTS)
+    assert loaded.setting_id == "agency-it"
+    assert loaded.subject == "product-x"
+    assert set(loaded.facts) == PRODUCT_X_FACTS
+
+
+def test_load_setting_file_refuses_like_load_settings(tmp_path: Path, graph: Graph) -> None:
+    """load_setting_file raises the same SettingsError for a bad file."""
+    from downstream.settings import load_setting_file
+
+    path = write_setting(tmp_path, make_setting(graph_id="other-graph"))
+    with pytest.raises(SettingsError) as excinfo:
+        load_setting_file(path, graph, TODAY, ALLOWED)
+    assert str(excinfo.value) == setting_error(path, graph)

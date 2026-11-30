@@ -72,6 +72,14 @@ class SettingFact(_Frozen):
     evidence: Evidence
 
 
+class LoadedSetting(_Frozen):
+    """A loaded setting file: its id, its subject, and its facts keyed by fact string (D75)."""
+
+    setting_id: str
+    subject: str
+    facts: dict[str, SettingFact]
+
+
 def _format_validation_error(err: ValidationError) -> str:
     """One line per pydantic error, as 'field.path: message'."""
     parts = []
@@ -124,14 +132,15 @@ def _to_setting_fact(entry: SettingValue) -> SettingFact:
     return SettingFact(fact=Fact(value=value, grade=entry.evidence.grade), evidence=entry.evidence)
 
 
-def load_settings(
+def load_setting_file(
     path: str | Path, graph: Graph, today: date, allowed: Collection[str]
-) -> dict[str, SettingFact]:
+) -> LoadedSetting:
     """Load a setting file, checked against graph, today and the allowed fact strings.
 
     today is passed in (never read from the clock) so results are deterministic.
-    Returns a SettingFact for each fact in the file, keyed by fact string; a fact left
-    out is absent. Any problem raises one SettingsError listing all problems.
+    Returns the setting's id, its subject and a SettingFact for each fact in the file,
+    keyed by fact string; a fact left out is absent. Any problem raises one SettingsError
+    listing all problems.
     """
     if isinstance(today, datetime) or not isinstance(today, date):
         raise TypeError(f"today must be a date, not {type(today).__name__}")
@@ -145,4 +154,16 @@ def load_settings(
     problems = _setting_problems(setting, graph, today, allowed)
     if problems:
         raise SettingsError(sorted(problems))
-    return {name: _to_setting_fact(entry) for name, entry in sorted(setting.facts.items())}
+    facts = {name: _to_setting_fact(entry) for name, entry in sorted(setting.facts.items())}
+    return LoadedSetting(setting_id=setting.setting_id, subject=setting.subject, facts=facts)
+
+
+def load_settings(
+    path: str | Path, graph: Graph, today: date, allowed: Collection[str]
+) -> dict[str, SettingFact]:
+    """Load a setting file and return only its facts (D71; see load_setting_file).
+
+    Returns a SettingFact for each fact in the file, keyed by fact string; a fact left
+    out is absent. Any problem raises one SettingsError listing all problems.
+    """
+    return load_setting_file(path, graph, today, allowed).facts
