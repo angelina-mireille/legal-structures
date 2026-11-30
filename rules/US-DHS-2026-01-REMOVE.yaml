@@ -1,0 +1,58 @@
+id: US-DHS-2026-01-REMOVE
+version: 1.0.0
+regime: US-DHS
+title: "Order #2026-01, Required Action 2: removal from civilian agency information technology systems"
+law_status: in_force
+applies_to: software
+binding: US-DHS-2026-01-APPLIES
+interpretations:
+  - id: reading_a
+    summary: "Reading A (narrow): the order reaches products provided by the named source or an affiliate, including software from the named source incorporated as a component, and 'developed using ... implementations' covers only products that run on, or are built from, a named-source model's weights."
+    trigger:
+      any:
+        - fact: software.provided_by_named_source
+        - fact: software.provided_by_affiliate_of_named_source
+        - fact: software.incorporates_named_source_model
+        - fact: software.incorporates_model_derived_from_named_source_model
+        - fact: software.incorporates_named_source_software
+  - id: reading_b
+    summary: "Reading B (broad): any development use counts, including distillation, training on outputs, training on a dataset, use of code or use of a development tool from the named source."
+    trigger:
+      any:
+        - fact: software.provided_by_named_source
+        - fact: software.provided_by_affiliate_of_named_source
+        - fact: software.incorporates_named_source_model
+        - fact: software.incorporates_model_derived_from_named_source_model
+        - fact: software.incorporates_named_source_software
+        - fact: software.lineage_to_named_source_includes_distillation
+        - fact: software.lineage_to_named_source_includes_training_on_outputs
+        - fact: software.lineage_to_named_source_includes_tool_use
+        - fact: software.lineage_to_named_source_includes_code_use
+        - fact: software.lineage_to_named_source_includes_dataset_training
+effect: REMOVE_FROM_CIVILIAN_IT
+unless: []
+citation:
+  primary: "DHS Order #2026-01, Required Action 2 (91 FR 66349)"
+  source_id: fr-2026-21447
+  source_url: "https://www.govinfo.gov/content/pkg/FR-2026-10-20/pdf/2026-21447.pdf"
+  pinpoint_quote_hash: "sha256:9e5f62b78b7dd4716b0410038daf7e1bb4d7a2e6b9a9458d018023689224eb63"
+  extract_heading: "Order, Required Actions 1-2"
+verification:
+  status: verified
+  last_verified: 2026-11-30
+  verified_by: AM
+clock: null
+effective:
+  from: 2026-07-24
+  to: null
+  published: 2026-10-20
+  basis: "Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328)."
+counsel_flags:
+  - id: scope_limb_wording
+    text: "In the order's Scope paragraph, the removal limb (2) says '[the named source] entities', while the exclusion limb (1) and Required Action 2 say '[the named source]-affiliated entities'. v0 applies the defined term 'affiliate' (footnotes 9 and 12) to the removal rule and draws no conclusion on the difference."
+  - id: anchor_name
+    text: "The order body, the notice and footnotes 9 and 12 print the named source's name in three different forms; which one anchors the affiliate test is open. Matches are graded against all printed names."
+  - id: exceptions
+    text: "The order's Exceptions section lets executive agencies request exceptions, which may include a delay in compliance. v0 does not assess whether an exception has been or could be granted, and a delay is not the order not applying."
+  - id: termination_1328
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 'shall terminate on December 31, 2033'. Its effect on orders issued under § 1323 is not stated there; v0 sets no end date and draws no conclusion."

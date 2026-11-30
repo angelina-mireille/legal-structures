@@ -163,12 +163,18 @@ class Interpretation(_Frozen):
 
 
 class Citation(_Frozen):
-    """Where the rule comes from: a source record in sources/ and a pinpoint quote hash."""
+    """Where the rule comes from: a source record in sources/ and a pinpoint quote hash.
+
+    extract_heading names the extracts entry the hash is taken from (D86). The loader
+    checks only that it is non-empty when present; tests/test_quote_hash.py recomputes
+    the hash from it.
+    """
 
     primary: NonEmptyText
     source_id: SourceId
     source_url: HttpsUrl
-    pinpoint_quote_hash: QuoteHash  # format only; matching it to an extract comes later
+    pinpoint_quote_hash: QuoteHash  # format only here; tests recompute it (D87)
+    extract_heading: NonEmptyText | None = None
 
 
 class Verification(_Frozen):

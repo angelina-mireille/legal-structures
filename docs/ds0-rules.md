@@ -41,11 +41,12 @@ Quote convention: each quote block is the entry's Text field copied character fo
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026).
+  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
 - Open points:
-  - Footnote 8 carves out the authority of the Secretary of Defense and the Director of National Intelligence. It prints the statute as "41 U.S.C. § 1323(5)(A)(ii) or (iii)", with no "(c)"; footnotes 11 and 14 print "41 U.S.C. § 1323(c)(5)(A)(i)". The statute check is task A.
-  - Footnotes 11 and 14 tie the order to "information and communications technology" as defined by 41 U.S.C. § 1321(5). The statute check is task A. Whether the § 1321(5) definition narrows what counts as a product here: open (DS3).
-  - "Applies To" says "secure compartmented information systems"; footnote 8's (ii) and (iii) lines say "sensitive compartmented information systems". Open (DS3); the statute's own wording at 41 U.S.C. § 1323 is copied in task A.
+  - Footnote 8 carves out the authority of the Secretary of Defense and the Director of National Intelligence. It prints the statute as "41 U.S.C. § 1323(5)(A)(ii) or (iii)", with no "(c)"; footnotes 11 and 14 print "41 U.S.C. § 1323(c)(5)(A)(i)". Statute copied (D43-D45, notes/usc-currency-check.md); the order's citation without '(c)' is recorded as printed. No conclusion.
+  - Footnotes 11 and 14 tie the order to "information and communications technology" as defined by 41 U.S.C. § 1321(5), which refers to § 4713 (statute copied, D43-D45). Settled for v0 (D85, flag ict_definition): v0 does not test whether the product fits that definition; the § 4713 question is open for v0.1 (Q10c).
+  - "Applies To" says "secure compartmented information systems"; footnote 8's (ii) and (iii) lines and 41 U.S.C. § 1323(c)(5)(A)(ii)-(iii) say "sensitive compartmented information systems". Settled for v0 (D85, flag secure_vs_sensitive): v0 does not determine whether the terms are coextensive and applies the user's answer to context.nss_or_sci_system as given.
+  - End date: 41 U.S.C. § 1328 says the subchapter containing § 1323 "shall terminate on December 31, 2033"; its effect on orders issued under § 1323 is not stated there. Settled for v0 (D85, flag termination_1328): effective.to stays null.
 
 ### US-DHS-2026-01-EXCLUDE
 
@@ -54,9 +55,11 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: Order #2026-01, Required Action 1: exclusion from civilian agency procurements (product limb)
 - Test in words: the product is a product of the named source or of an affiliate of it. Affiliate means the footnote 9/12 control test: an individual or business is an affiliate if, directly or indirectly, either one controls or can control the other, or a third party controls or can control both.
-- Readings: none in v0 (whether footnote 13 adds a limb or a reading is open, below)
+- Readings:
+  - narrow: Narrow: 'their products' means products provided by the named source or an affiliate, and footnote 13 does not extend the exclusion.
+  - broad: Broad: 'their products' also covers products the named source or an affiliate developed, and footnote 13 extends the exclusion to third-party implementations of a named-source model used to provide products and services to civilian agencies.
 - Binding: US-DHS-2026-01-APPLIES
-- Exemptions: pending task G
+- Exemptions: none in v0 (US-DHS-2026-01-EXCEPTION not built; flag exceptions)
 - Effect: EXCLUDE_FROM_CIVILIAN_PROCUREMENT
 - Citation: fr-2026-21447; "Order, Scope paragraph" (limb 1), "Order, Required Actions 1-2" (item 1), "Order, footnote 9", "Order, footnote 12", "Order, footnote 10", "Order, footnote 13". Quoted for open points: "Order, company name (Summary of Risks from Source)", "Notice, company name".
 - Quotes (copied):
@@ -108,20 +111,23 @@ Quote convention: each quote block is the entry's Text field copied character fo
     Hangzhou DeepSeek Artificial Intelligence Co., Ltd (DeepSeek)
     ```
 
-- Facts read: software.provided_by_named_source, software.provided_by_affiliate_of_named_source. For the footnote 13 question (open point ii): software.is_third_party_implementation_of_named_source_model, context.used_to_provide_to_civilian_agencies. Mapping input, not a rule leaf (D33): software.provider_and_control_record_declared_complete.
+- Facts read:
+  - narrow: software.provided_by_named_source, software.provided_by_affiliate_of_named_source
+  - broad: software.provided_by_named_source, software.provided_by_affiliate_of_named_source, software.developed_by_named_source, software.developed_by_affiliate_of_named_source, and software.is_third_party_implementation_of_named_source_model together with context.used_to_provide_to_civilian_agencies
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table. They replace software.provider_and_control_record_declared_complete.
 - Verification: verified
 - Effective:
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026).
+  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
 - Open points:
-  - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open; recorded in the excluded-source record's open_points (D59). DS2 settled only how an entity is marked as the named source: a graded match in a match file (D63).
-  - (ii) Whether footnote 13 extends the exclusion to third-party implementations, and if so whether that is a second limb or a reading. Open (DS3).
+  - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open; recorded in the excluded-source record's open_points (D59) and flagged on the rule (flag anchor_name): matches are graded against all printed names. DS2 settled only how an entity is marked as the named source: a graded match in a match file (D63).
+  - (ii) Whether footnote 13 extends the exclusion to third-party implementations. Settled as a reading (D85, flag bundled_readings): the broad reading extends it, the narrow reading does not.
   - (iii) Footnotes 9 and 12 say "controls or can control". A controls edge records actual control or the capacity to control, and means says which (D50). Revisit at DS4 if NDAA s. 1532 distinguishes them.
-  - (iv) "Provided by" is recorded by a provided_by edge, separate from developed_by (D49). The graph-to-facts mapping is DS3.
-  - (v) Required Action 1 reaches "their products"; Required Action 2 reaches "products provided by". Whether these are the same set: open (DS3). Rules 2 and 3 share the software.provided_by_* facts as a proposal only.
-  - The entity limb (excluding the named source and its affiliated entities themselves, not only their products) is not built in v0. The rule applies to software only.
+  - (iv) "Provided by" is recorded by a provided_by edge, separate from developed_by (D49). Settled (D49; mapping D79).
+  - (v) Required Action 1 reaches "their products"; Required Action 2 reaches "products provided by". Settled as a reading (D85, flag bundled_readings): narrow reads "their products" as products the named source or an affiliate provides; broad adds products they developed. US-DHS-2026-01-REMOVE reads "products provided by" through the software.provided_by_* facts under both its readings.
+  - The entity limb (excluding the named source and its affiliated entities themselves, not only their products) is not built in v0 (D85, flag entity_limb). The rule applies to software only.
 
 ### US-DHS-2026-01-REMOVE
 
@@ -131,10 +137,10 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Title: Order #2026-01, Required Action 2: removal from civilian agency information technology systems
 - Test in words: the product is provided by the named source or an affiliate of it, or it is a third-party product or service "developed using" implementations of the named source. Products provided by the named source or an affiliate are reached under both readings. The readings differ on "developed using".
 - Readings:
-  - reading_a: Reading A, narrow: runs on, or is built from, the named source's weights. Proposed graph pattern (proposed; settled in DS3): provided by the named source or an affiliate; or incorporates a named-source model, or a model derived from one (derived_from methods fine_tune, continued_pretraining, quantize, prune, merge).
-  - reading_b: Reading B, broad: any development use. Proposed graph pattern (proposed; settled in DS3): reading_a's patterns, plus distilled_from, trained_on_output_of and developed_with_tool.
+  - reading_a: Reading A (narrow): the order reaches products provided by the named source or an affiliate, including software from the named source incorporated as a component, and 'developed using ... implementations' covers only products that run on, or are built from, a named-source model's weights.
+  - reading_b: Reading B (broad): any development use counts, including distillation, training on outputs, training on a dataset, use of code or use of a development tool from the named source.
 - Binding: US-DHS-2026-01-APPLIES
-- Exemptions: pending task G
+- Exemptions: none in v0 (US-DHS-2026-01-EXCEPTION not built; flag exceptions)
 - Effect: REMOVE_FROM_CIVILIAN_IT
 - Citation: fr-2026-21447; "Order, Scope paragraph" (limb 2), "Order, Required Actions 1-2" (item 2), "Footnote 14".
 - Quotes (copied):
@@ -157,45 +163,64 @@ Quote convention: each quote block is the entry's Text field copied character fo
     ```
 
 - Facts read:
-  - both readings: software.provided_by_named_source, software.provided_by_affiliate_of_named_source, software.incorporates_named_source_model, software.incorporates_model_derived_from_named_source_model
-  - reading_b only: software.lineage_has_distillation_from_named_source_model, software.lineage_has_training_on_named_source_outputs, software.developed_with_named_source_tool
-  - mapping inputs, not rule leaves (D33): software.lineage_declared_complete, software.provider_and_control_record_declared_complete
+  - both readings (reading_a, reading_b): software.provided_by_named_source, software.provided_by_affiliate_of_named_source, software.incorporates_named_source_model, software.incorporates_model_derived_from_named_source_model, software.incorporates_named_source_software
+  - reading_b only: software.lineage_to_named_source_includes_distillation, software.lineage_to_named_source_includes_training_on_outputs, software.lineage_to_named_source_includes_tool_use, software.lineage_to_named_source_includes_code_use, software.lineage_to_named_source_includes_dataset_training
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table. They replace software.lineage_declared_complete and software.provider_and_control_record_declared_complete.
 - Verification: verified
 - Effective:
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026).
+  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
 - Open points:
-  - Scope limb 2 says "DeepSeek and DeepSeek entities"; Required Action 2 says "DeepSeek, DeepSeek-affiliated entities". Both are recorded; no conclusion. Open (DS3).
-  - Path depth: whether a lineage path counts at any depth is decided from the text (D30). Open (DS3).
-  - Which reading, if any, covers uses_code_from and trained_on edges. Open (DS3).
+  - Scope limb 2 says "DeepSeek and DeepSeek entities"; Required Action 2 says "DeepSeek, DeepSeek-affiliated entities". Both are recorded. Settled for v0 (D85, flag scope_limb_wording): v0 applies the defined term "affiliate" (footnotes 9 and 12) to the removal rule and draws no conclusion on the difference.
+  - Path depth: settled as a reading (D79, flag lineage_depth): a lineage path of any length counts.
+  - uses_code_from and trained_on edges: settled (D79): both count under reading_b only (flag code_first for code use).
+  - Which name anchors the affiliate test: open, as US-DHS-2026-01-EXCLUDE open point (i) (flag anchor_name).
 
 ### US-DHS-2026-01-EXCEPTION
 
 - Regime: US-DHS
 - Role: exemption
 - applies_to: software
-- Title: pending task G
-- Test in words: pending task G
-- Readings: pending task G
-- Binding: pending task G
-- Exemptions: pending task G
-- Effect: pending task G
-- Citation: fr-2026-21447; "Order, Exceptions, 60-day sentence"
+- Title: Order #2026-01, Exceptions (agency requests)
+- Test in words: not built in v0
+- Readings: not built in v0
+- Binding: not built in v0
+- Exemptions: not built in v0
+- Effect: not built in v0
+- Citation: fr-2026-21447; "Order, Exceptions, full section", "Order, Exceptions, 60-day sentence"
 - Quotes (copied):
+  - "Order, Exceptions, full section" (Page: PDF p.4 / 91 FR 66349)
+
+    ```text
+    Exceptions:
+      Executive agencies may request an exception from the DHS Issuing Official under 41 C.F.R. § 201-1.304(b), such as asking that the order not apply to the agency, certain actions, or for a delay in compliance.
+      Executive agency requests for exceptions must be submitted in writing within 60 days of the issuance of this order and include all necessary information for the issuing official to review and evaluate it, including:
+      1. Identification of the applicable exclusion order or removal order;
+      2. A description of the exception sought, including, if limited to only a portion of the order, a description of the order provisions from which an exception is sought;
+      3. The name or a description sufficient to identify the covered article or the product or service provided by a source that is subject to the order from which an exception is sought;
+      4. Compelling justification for why an exception should be granted, such as the impact of the order on the agency’s ability to fulfill its mission-critical functions, or considerations related to the national interest, including national security reviews, national security investigations, or national security agreements; and
+      5. Any alternative mitigations to be undertaken to reduce the risks addressed by the exclusion or removal order.
+      CISA will review requests for exceptions and provide a written approval or disapproval. Please submit any exception requests to FASCSA.Orders@cisa.dhs.gov.
+    ```
+
   - "Order, Exceptions, 60-day sentence" (Page: PDF p.4 / 91 FR 66349). The extract notes that the numbered list after this sentence is not extracted.
 
     ```text
     Executive agency requests for exceptions must be submitted in writing within 60 days of the issuance of this order and include all necessary information for the issuing official to review and evaluate it, including:
     ```
 
-- Facts read: pending task G
-- Verification: pending task G
-- Effective: pending task G
+- Facts read: not built in v0
+- Verification: not built in v0
+- Effective: not built in v0
 - Open points:
-  - The 60-day sentence sets a deadline for agencies' exception requests. It says "days" with no calendar or business qualifier. It is recorded here only, not as a clock (D36).
-  - Whether exceptions cover Required Action 1, Required Action 2 or both: pending task G.
+  - Why not built in v0 (D85, flag exceptions on US-DHS-2026-01-EXCLUDE and -REMOVE):
+    - Exceptions are requested by executive agencies, not vendors; the text does not provide for a vendor or product to claim one.
+    - An exception may cover only a portion of the order, or be a delay in compliance; a delay is not the order not applying.
+    - Who decides is stated three ways: the "DHS Issuing Official" (p.4), "CISA will review requests for exceptions" (p.4), and "DHS will review requests for exceptions … for the department" (p.5). Recorded; no conclusion (DS3 decisions, task G open items).
+  - The 60-day sentence sets a deadline for agencies' exception requests. It says "days" with no calendar or business qualifier. It is recorded here only, on the exception that is not built, not as a clock (D36).
+  - Whether exceptions cover Required Action 1, Required Action 2 or both: not built in v0. The section lets an exception cover a portion of the order, and item 1 asks for the applicable "exclusion order or removal order"; no conclusion.
 
 ### US-NDAA (NDAA s. 1532 rule)
 

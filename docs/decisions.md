@@ -552,3 +552,28 @@ Open items:
 - DS6: rendering of derivations, counsel flags, path length and unassessed paths.
 - v0.1: a depth sensitivity line (how the result changes if lineage depth is capped).
 - DS3c updates the register's Read by cells (EXCLUDE narrow and broad, REMOVE reading_a and reading_b) and the DS0 rules' fact names.
+
+## 2026-11-30 (DS3c): DHS rule files
+- D85 Rule files. rules/ holds US-DHS-2026-01-APPLIES, -EXCLUDE and -REMOVE (version 1.0.0, regime US-DHS, in_force, applies_to software, unless [], clock null, no min_grade on any leaf), with source fr-2026-21447 and the govinfo URL of the source record.
+  - APPLIES: binding none; trigger all [context.civilian_agency_it_or_procurement, not context.nss_or_sci_system]; effect WITHIN_APPLIES_TO. Flags: secure_vs_sensitive, ict_definition, termination_1328.
+  - EXCLUDE: binding APPLIES; narrow = any [provided_by_named_source, provided_by_affiliate_of_named_source]; broad = narrow's facts plus developed_by_named_source, developed_by_affiliate_of_named_source, and all [is_third_party_implementation_of_named_source_model, context.used_to_provide_to_civilian_agencies]; effect EXCLUDE_FROM_CIVILIAN_PROCUREMENT. Flags: bundled_readings, entity_limb, anchor_name, exceptions, termination_1328.
+  - REMOVE: binding APPLIES; reading_a = any [provided_by_named_source, provided_by_affiliate_of_named_source, incorporates_named_source_model, incorporates_model_derived_from_named_source_model, incorporates_named_source_software]; reading_b = reading_a's five plus the five lineage_to_named_source_includes_* facts; effect REMOVE_FROM_CIVILIAN_IT. Flags: scope_limb_wording, anchor_name, exceptions, termination_1328.
+  - The reading summaries and the rule-level flag texts are as written in the rule files.
+  - REMOVE reading_a's summary was reworded at review to separate Required Action 2's first limb from 'developed using' and to name components.
+  - REMOVE's scope_limb_wording flag was corrected at AM's review: the Scope paragraph's exclusion limb (1) also says '-affiliated entities'; only its removal limb (2) says 'entities'.
+  - Effective (all three): from 2026-07-24, to null, published 2026-10-20; basis = the D35 text plus a sentence on 41 U.S.C. § 1328 (the subchapter containing § 1323 "shall terminate on December 31, 2033"; to is left null because the order prints no end date and the effect on orders under § 1323 is not stated; flag termination_1328).
+  - Verification: verified, last_verified 2026-11-30, by AM. "verified" means AM read each rule file against the order on that date.
+  - US-DHS-2026-01-EXCEPTION gets no rule file (not built in v0).
+- D86 Citation.extract_heading (C2): non-empty text or null, default null; the loader checks only that it is non-empty when present. schemas/rule.schema.json is regenerated; existing fixtures are unaffected.
+  - Reason: the hash test needs the link from a rule to its extract in the rule itself; primary stays a printable pinpoint.
+- D87 Quote hashes (Q12/Q12a): scripts/quote_hash.py finds the one line in notes/b1-extracts.md that is exactly "### <heading>" or "#### <heading>" (no match or two matches fails). The Text field runs from just after `- Text: "` to the closing `"` on the last line before the next line matching ^- [A-Z][A-Za-z ]*: (or the next heading, or the end of the file). Indentation is kept as stored, LF, no normalisation, no trailing newline; a last line not ending in `"` fails. The hash is "sha256:" + the hex digest of the UTF-8 bytes. It can be run as a script or imported. Every rule's pinpoint_quote_hash was produced by the script, never typed, and tests/test_quote_hash.py recomputes each one.
+- D88 Facts check: a test checks that every fact any rule in rules/ reads is in FACT_SPECS and is a row in docs/facts-register.md.
+- D89 Docs: docs/ds0-rules.md now matches the rule files (readings, facts read, completeness inputs, exemptions, basis, open points marked with decision and flag). The US-DHS-2026-01-EXCEPTION entry is filled as "not built in v0", with its reasons and a quote of "Order, Exceptions, full section" copied by script (indent kept). docs/facts-register.md Read by cells give each rule's readings, and the context. rows are settled (DS3c).
+- D90 Product X end to end (tests/test_product_x_rules.py, as_of 2026-11-30): base EXCLUDE DOES_NOT_APPLY with the readings agreeing; REMOVE UNSETTLED, reading_a DOES_NOT_APPLY and reading_b APPLIES on software.lineage_to_named_source_includes_training_on_outputs. Twelve one-change variants are pinned (suspected edge, missing attestations or screening, incorporated named-source model or software, three control shapes, an owns stake, NSS, missing setting fact, distillation, code use).
+- This closes: the DS0 items on the EXCLUDE and REMOVE readings (footnote 13, "their products" vs "provided by", scope limb wording) and on the US-DHS-2026-01-EXCEPTION entry (task G); D36's note on the 60-day sentence (recorded on the not-built exception); D34's register test (D88); and the DS3b open items (rule files and which facts each reading reads; Read by cells and DS0 fact names).
+
+Open items:
+- DS6: rendering of counsel flags, reading labels, and the case of an UNSETTLED rule where one reading is INSUFFICIENT_FACTS (missing facts).
+- Q10c: whether the product fits "information and communications technology" under § 4713 (v0.1).
+- Open point (i): which printed name anchors the affiliate test.
+- Open point (iii): "controls or can control" (DS4 revisit, D50).

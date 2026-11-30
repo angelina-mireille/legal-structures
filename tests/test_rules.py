@@ -621,3 +621,35 @@ def test_empty_counsel_flag_text_fails(pack: tuple[Path, Path], text: str) -> No
     """A flag's text is never empty or blank."""
     write_rule(pack[0], make_rule(counsel_flags=[{**FLAG_A, "text": text}]))
     assert "counsel_flags.0.text" in load_error(pack)
+
+
+# ---- Citation.extract_heading (DS3c: D86) -----------------------------------------------
+
+
+def test_extract_heading_absent_loads(pack: tuple[Path, Path]) -> None:
+    """A citation without extract_heading loads with None."""
+    write_rule(pack[0], make_rule())
+    assert load(pack).rules[0].citation.extract_heading is None
+
+
+def test_extract_heading_present_loads(pack: tuple[Path, Path]) -> None:
+    """A non-empty extract_heading loads as given."""
+    citation = {**make_rule()["citation"], "extract_heading": "Test extract heading"}
+    write_rule(pack[0], make_rule(citation=citation))
+    assert load(pack).rules[0].citation.extract_heading == "Test extract heading"
+
+
+@pytest.mark.parametrize(
+    ("heading", "wording"),
+    [
+        ("", "citation.extract_heading: String should have at least 1 character"),
+        ("   ", "citation.extract_heading: String should match pattern '\\S'"),
+    ],
+)
+def test_empty_extract_heading_fails(pack: tuple[Path, Path], heading: str, wording: str) -> None:
+    """An empty or blank extract_heading is refused as blank text, not as an unknown field."""
+    citation = {**make_rule()["citation"], "extract_heading": heading}
+    write_rule(pack[0], make_rule(citation=citation))
+    error = load_error(pack)
+    assert wording in error
+    assert "Extra inputs are not permitted" not in error
