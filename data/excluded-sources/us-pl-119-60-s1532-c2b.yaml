@@ -1,0 +1,19 @@
+# Excluded-source record: the source named in P.L. 119-60 s. 1532(c)(2)(B).
+# Printed names copied by script from notes/b1-extracts.md (DS4a); never retyped.
+id: us-pl-119-60-s1532-c2b
+regime: US-NDAA-1532
+order_source_id: pl-119-60
+printed_names:
+  - id: c2b
+    text: "High Flyer"
+    extract_heading: "P.L. 119-60 s. 1532(c)(2)"
+    page: "PDF p.442 / 139 Stat. 1158"
+open_points:
+  - "No legal name is printed; which entity \"High Flyer\" denotes is not stated."
+  - "The DoW listed-affiliates record prints High-Flyer entries; it is a separate order's record (D59) and the relation is not assessed."
+search_terms:
+  - "high flyer"
+verification:
+  status: verified
+  last_verified: 2026-11-30
+  verified_by: AM

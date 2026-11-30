@@ -5,12 +5,12 @@ text file under src/, scripts/ and rules/ (once it exists) is scanned, case-inse
 docs/, notes/, tests/ and data/ are not scanned.
 """
 
-from datetime import date
 from pathlib import Path
+
+from fixed_dates import RECORDS_TODAY
 
 from downstream.excluded_sources import load_excluded_sources
 
-TODAY = date(2026, 11, 28)
 REPO = Path(__file__).resolve().parent.parent
 REAL_RECORDS = REPO / "data" / "excluded-sources"
 REAL_SOURCES = REPO / "sources"
@@ -20,7 +20,7 @@ REQUIRED_ROOTS = ("src", "scripts")
 
 def search_terms() -> set[str]:
     """Every search term of every real record."""
-    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, TODAY).records
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY).records
     return {term for record in records for term in record.search_terms}
 
 

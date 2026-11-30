@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fixed_dates import RECORDS_TODAY
 
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
@@ -72,7 +73,9 @@ BASE_EXPECTED: dict[str, Fact] = {
 
 def dhs_record() -> ExcludedSource:
     """The DHS excluded-source record from data/excluded-sources."""
-    pack = load_excluded_sources(REPO / "data" / "excluded-sources", REPO / "sources", TODAY)
+    pack = load_excluded_sources(
+        REPO / "data" / "excluded-sources", REPO / "sources", RECORDS_TODAY
+    )
     return next(r for r in pack.records if r.id == DHS_RECORD_ID)
 
 

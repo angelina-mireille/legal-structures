@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 import yaml
+from fixed_dates import RECORDS_TODAY
 
 from core.graph import Graph, load_graph
 from downstream.excluded_sources import (
@@ -543,7 +544,7 @@ def test_guard_fixture_record_is_synthetic() -> None:
     assert len(paths) == 1
     real_terms = {
         term
-        for record in load_excluded_sources(REAL_RECORDS, REAL_SOURCES, TODAY).records
+        for record in load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY).records
         for term in record.search_terms
     }
     assert real_terms
@@ -608,15 +609,30 @@ def text_field(entry: dict[str, str]) -> str:
 @pytest.fixture(scope="module")
 def dhs_record() -> ExcludedSource:
     """The real DHS record, loaded with the repo's sources."""
-    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, TODAY).records
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY).records
     return {r.id: r for r in records}[DHS_RECORD_ID]
 
 
-def test_real_records_load_with_no_warnings() -> None:
-    """The real data folder loads at the milestone date with no warnings."""
-    pack = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, TODAY)
-    assert [r.id for r in pack.records] == [DHS_RECORD_ID]
-    assert pack.warnings == ()
+def test_real_records_load_with_expected_warnings() -> None:
+    """The real data folder loads with exactly five records; only the two DoW records warn.
+
+    The DoW records have status "secondary" (record text, not the signed order), so each
+    gets NOT_VERIFIED and nothing else; no verified record gets any warning.
+    """
+    pack = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY)
+    assert {r.id for r in pack.records} == {
+        DHS_RECORD_ID,
+        "us-dow-fascsa-listed-affiliates",
+        "us-dow-fascsa-named-source",
+        "us-pl-119-60-s1532-c2a",
+        "us-pl-119-60-s1532-c2b",
+    }
+    assert warning_pairs(pack) == [
+        ("us-dow-fascsa-listed-affiliates", "NOT_VERIFIED"),
+        ("us-dow-fascsa-named-source", "NOT_VERIFIED"),
+    ]
+    verified = {r.id for r in pack.records if r.verification.status == "verified"}
+    assert not [w for w in pack.warnings if w.record_id in verified]
 
 
 def test_each_printed_name_is_inside_its_extract_text(dhs_record: ExcludedSource) -> None:

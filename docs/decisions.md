@@ -577,3 +577,34 @@ Open items:
 - Q10c: whether the product fits "information and communications technology" under § 4713 (v0.1).
 - Open point (i): which printed name anchors the affiliate test.
 - Open point (iii): "controls or can control" (DS4 revisit, D50).
+
+## 2026-11-30 (DS4a): sources and data for P.L. 119-60 s. 1532 and s. 6604 and the DoW SAM.gov record
+- D91 DS4 is split: DS4a sources and data (this milestone); DS4b-core (C1 schema: funds and supports edges, with an optional `through` list on both and a required `supports.means`; owners, funders and supporters scopes); DS4b-mapping (facts, patterns, record roles); DS4c (s. 1532 and DoW rules, Product X divergence). DS4a makes no rule, fact, schema or mapping changes.
+- D92 Sources.
+  - pl-119-60: the whole PDF is stored in sources/text/pl-119-60.pdf, copied byte for byte with cp and the hash re-checked after the copy; sha256 is of the stored file. The title was read from p. 1 with macOS PDFKit (pdftotext is not installed here); line 1 and the title are joined with ': ' (not printed).
+  - sam-dow-exclusion-2026-11-27: stored: false. The saved PDF stays off the repo (its footer, like every SAM.gov page, mentions Controlled Unclassified Information); sha256 is of that saved copy. Only the copied record text is in notes.
+  - Viewing details and the not-amended note are YAML comments in the source records; no schema change.
+- D93 Extract cut rules and coverage hashes.
+  - Extracts are copied by a one-off script (not committed), never retyped. No character, quote or spacing changes, except: blank lines removed; the two "[page break: ...]" lines in the s. 1532 file removed; the leading four spaces removed from the SAM lines. Heading lines (section, subsection, paragraph) go with the first entry under them.
+  - All sixteen entries are in house style: first line on the Text line, continuation lines with the two-space indent (unindented, the DoW fields entry's "- Label:" lines would read as fields under D87). quote_hash.py is unchanged.
+  - Coverage hashes, pinned in tests/test_ndaa_dow_records.py: read each entry's Text field as quote_hash.py does; assert every continuation line starts with two spaces and remove exactly those two; join a group's de-indented texts with "\n" in entry order; sha256 of the UTF-8 bytes. s. 1532 (nine entries) 6224386e63025e862cb1c6fd004308421f289163d9d79a54573e3763d9a56b8f; s. 6604 (five entries) d47ae8fae933390d04aeb7b69cb94a2c924ce28cde7d6b1b3eb36d91c46f9f49; Additional Comments e5e587d5b8bc6c273ec15fa6823d13afaa2a1bc3b18b3b121fee2cef3bb8b8ee; fields 5c4868e2cf6366a8b65c72f2ee3f62cfb3472571aca31d5561aa4a3503abb8ad. These equal the hashes of the cut extracts before indenting.
+  - Raw house-style quote hashes: Additional Comments sha256:02bd7a6c606f5069541da82d754cf303482dcd23df8c60ae8255a50ff0792427; fields sha256:fc5092fc33c67a7939ec25df04a3d5f7bedeed433197cac50c6f3d494282e8f8.
+- D94 Capture record (task C).
+  - pl-119-60 sha256 5e9498daff9caa63fd1bd9415501a4406c9525352236331e5aad37c19d099b27.
+  - Extracts: s. 1532 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447; s. 6604 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38; SAM notes d427edb383b840ffe22e3c225c6c63497b5ac30898a277cff652e32d7f64bb04.
+  - Both extracts checked by AM against the page images 2026-11-30; their "NOT YET CHECKED" header line was left unedited to keep the hash.
+  - DoW record text (notes lines 13-24, 44-46, 49-80, 87-93) checked by AM against screenshots 13.37.32 and 13.38.18 on 2026-11-30.
+  - s. 1532 and s. 6604 unamended as of P.L. 119-149 (checked 2026-11-28); re-check before publishing.
+- D95 D59 amended: one record per named source per order, plus at most one listed-affiliates record per order where the order prints a list. Regime is any regime id, not only US-DHS.
+- D96 Records (data/excluded-sources/).
+  - us-pl-119-60-s1532-c2a ("DeepSeek") and us-pl-119-60-s1532-c2b ("High Flyer"): regime US-NDAA-1532, order_source_id pl-119-60, from s. 1532(c)(2); status verified. Search terms: deepseek; high flyer.
+  - us-dow-fascsa-named-source (record_name, defined_term, cross_reference_aka) and us-dow-fascsa-listed-affiliates (affiliate_01 to affiliate_14, split from the comments by script; affiliate_12 repeats affiliate_08, kept as printed): regime US-DOW, order_source_id sam-dow-exclusion-2026-11-27; status "secondary" (record text, not the signed order). Search terms: deepseek; and deepseek, high-flyer, highflyer, huanfang, magic square, chengcai, chengpu, chengxin, cheng'en, chenghe, huiyi jiangchen.
+  - All four: last_verified 2026-11-30, by AM ("verified" means AM checked the records against the notes entries on that date).
+  - DS4c's DoW rules will carry status "secondary" and a counsel flag that the text is the SAM.gov record's Additional Comments field, not the signed order.
+- D97 s. 6604: no rule in v0. The extract is committed as the statutory basis for the DNI row of the DS0 known-regimes table.
+- D98 Search terms (D64): no search term in src/, scripts/ or rules/, and none in notes headings (rules will cite them).
+- D99 Tests.
+  - tests/fixed_dates.py holds RECORDS_TODAY (2026-11-30, equal to the records' last_verified). Real-record loads in test_excluded_sources.py, test_no_source_names.py, test_product_x.py and test_product_x_facts.py use it; synthetic tests keep their dates.
+  - test_real_records_load_with_no_warnings is renamed test_real_records_load_with_expected_warnings: the exact set of five record ids, NOT_VERIFIED for the two DoW records only, no warning for any verified record.
+  - tests/test_stored_source_hashes.py re-hashes the text_file of every source record with stored: true against its sha256 (18 records).
+  - New-record printed-name checks collapse whitespace runs (spaces and line breaks) to one space on both sides; the DHS check stays exact.

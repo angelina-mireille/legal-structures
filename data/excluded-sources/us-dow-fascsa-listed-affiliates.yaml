@@ -1,0 +1,83 @@
+# Excluded-source record: the affiliates listed in the DoW FASCSA order's SAM.gov exclusion record (record text, not the signed order).
+# Printed names copied by script from notes/b1-extracts.md (DS4a); never retyped.
+id: us-dow-fascsa-listed-affiliates
+regime: US-DOW
+order_source_id: sam-dow-exclusion-2026-11-27
+printed_names:
+  - id: affiliate_01
+    text: "Beijing DeepSeek"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_02
+    text: "DeepSeek International"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_03
+    text: "Hangzhou Huanfang Technology Ltd Co. {High-Flyer)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_04
+    text: "Magic Square"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_05
+    text: "Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_06
+    text: "Ningbo Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_07
+    text: "Ningbo Chengcai Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_08
+    text: "Ningbo Chengpu Business Consulting Company"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_09
+    text: "Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited Partnership)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_10
+    text: "Ningbo Cheng'en Enterprise Management Consulting Partnership"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_11
+    text: "Ningbo Chenghe Business Consulting Company"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_12
+    text: "Ningbo Chengpu Business Consulting Company"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_13
+    text: "Ningbo Chengcai Yanfeng Enterprise Management Consulting Partnership (Limited Partnership)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: affiliate_14
+    text: "Shanghai Huiyi Jiangchen Enterprise Management Consulting Partnership (Limited Partnership)"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+open_points:
+  - "The list is expressly non-exhaustive (\"include, but are not limited to\") and the record gives no test for unlisted affiliates (open, DS4b)."
+  - "affiliate_12 repeats affiliate_08, kept as printed."
+  - "affiliate_03 and affiliate_05 carry a High-Flyer label."
+  - "\"{High-Flyer)\" is as printed."
+search_terms:
+  - deepseek
+  - "high-flyer"
+  - highflyer
+  - huanfang
+  - "magic square"
+  - chengcai
+  - chengpu
+  - chengxin
+  - "cheng'en"
+  - chenghe
+  - "huiyi jiangchen"
+verification:
+  status: secondary
+  last_verified: 2026-11-30
+  verified_by: AM

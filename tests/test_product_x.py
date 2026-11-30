@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fixed_dates import RECORDS_TODAY
 
 from core.graph import Graph, load_graph
 from downstream.excluded_sources import MatchFile, load_excluded_sources, load_matches
@@ -178,13 +179,13 @@ def test_every_evidence_block_follows_the_example_conventions(graph: Graph) -> N
 @pytest.fixture(scope="module")
 def matches(graph: Graph) -> MatchFile:
     """Product X's match file, loaded against the graph and the real records."""
-    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, date(2026, 11, 28)).records
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY).records
     return load_matches(PRODUCT_X_MATCHES, graph, records)
 
 
 def test_matches_has_one_match_source_co_to_dhs_record(matches: MatchFile) -> None:
     """Exactly one match: source-co to the DHS record, on all its printed names, documented."""
-    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, date(2026, 11, 28)).records
+    records = load_excluded_sources(REAL_RECORDS, REAL_SOURCES, RECORDS_TODAY).records
     dhs = {r.id: r for r in records}[DHS_RECORD_ID]
     assert matches.graph_id == "product-x"
     assert len(matches.matches) == 1

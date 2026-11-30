@@ -1,0 +1,13 @@
+# Source record: SAM.gov exclusion record (record text, not the signed order). Not stored.
+# Viewed by AM 2026-11-27 about 13:35 PT without sign-in. Saved copy kept off the repo (its footer, like every
+# SAM.gov page, mentions Controlled Unclassified Information): Safari print to PDF, 1 page, 123,749 bytes;
+# sha256 below is of that saved copy. A re-view on 2026-11-28 did not load the record data.
+# Excluding Agency field "DEPT OF DEFENSE"; the comments name the "Under Secretary of War". Recorded, no conclusion.
+id: sam-dow-exclusion-2026-11-27
+title: "SAM.gov exclusion record: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd. (FASCSA Order)"
+publisher: "System for Award Management (SAM.gov), General Services Administration"
+url: "https://sam.gov/exclusion/7933c63b-b9ff-41d3-b0a6-6ca982e43c14/view"
+retrieved: 2026-11-27
+sha256: e1e8a32c4dc495d5bccc3f6f3547e8a013228095dcd441566b146af31d13d179
+stored: false
+text_file: null

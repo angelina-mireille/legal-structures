@@ -629,3 +629,271 @@ The order pages are images with no text layer: the entries below are OCR (tesser
   3. The Secretary of Homeland Security will review this order as required by the Federal Acquisition Supply Chain Security Act within one year and annually thereafter."
 - Note: all three items copied; items 2 and 3 are the ones on exceptions and review.
 - For: task G (US-DHS-2026-01-EXCEPTION; effective dates)
+
+## P.L. 119-60 (pl-119-60)
+
+The stored PDF (SHA-256 checked against its record first) has a text layer. Entries
+are copied by script; see each entry's Capture line. One text-layer line per line;
+continuation lines carry the usual two-space indent, which is not part of the text.
+
+### P.L. 119-60 s. 1532(a)(1)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.441 / 139 Stat. 1157
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "SEC. 1532. GUIDANCE AND PROHIBITION ON USE OF CERTAIN ARTIFICIAL INTELLIGENCE.
+  (a) GUIDANCE AND PROHIBITIONS.—
+  (1) EXCLUSION AND REMOVAL FROM DEPARTMENT SYSTEMS
+  AND DEVICES.—Except as provided in subsection (b), not later
+  than 30 days after the date of the enactment of this Act,
+  the Secretary of Defense shall require the exclusion and
+  removal of covered artificial intelligence from the systems and
+  devices of the Department of Defense."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(a)(2)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.441 / 139 Stat. 1157
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(2) CONSIDERATION OF GUIDANCE FOR DEPARTMENT SYSTEMS
+  AND DEVICES.—Not later than 30 days after the date of the
+  enactment of this Act, the Secretary of Defense shall consider
+  issuing Department of Defense-wide guidance to exclude and
+  remove from systems and devices of the Department artificial
+  intelligence developed by a covered artificial intelligence company which the Secretary determines poses a risk to national
+  security."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(a)(3)(A)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.441 / 139 Stat. 1157
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(3) PROHIBITION FOR CONTRACTORS.—
+  (A) USE OF COVERED ARTIFICIAL INTELLIGENCE.—Except
+  as provided in subsection (b), not later than 30 days after
+  the date of enactment of this Act, no contractor may, during
+  the period of performance of such contractor under a contract with the Department of Defense, use covered artificial
+  intelligence with respect to the performance of a contract
+  with the Department."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(a)(3)(B)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.441-442 / 139 Stat. 1157-1158
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(B) USE OF ARTIFICIAL INTELLIGENCE DEVELOPED BY
+  A COVERED ARTIFICIAL INTELLIGENCE COMPANY.—Except as
+  provided in subsection (b), if the Secretary of Defense issues
+  guidance described in paragraph (2) with respect to an
+  artificial intelligence described in such paragraph, no contractor may, during the period of performance of such contractor under a contract with the Department of Defense,
+  use such artificial intelligence with respect to the performance of a contract with the Department."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(b)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.442 / 139 Stat. 1158
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(b) WAIVER.—
+  (1) IN GENERAL.—The Secretary of Defense may waive a
+  prohibition under subsection (a), on a case-by-case basis, if
+  the Secretary determines that the waiver is necessary—
+  (A) for the purpose of scientifically valid research (as
+  defined in section 102 of the Education Sciences Reform
+  Act of 2002 (20 U.S.C. 9501));
+  (B) for the purpose of evaluation, training, testing,
+  or other analysis needed for national security;
+  (C) for the purpose of conducting counter terrorism,
+  counterintelligence, or other operational military activities
+  supporting national security; or
+  (D) for the purpose of fulfilling mission critical functions.
+  (2) MITIGATION OF RISKS.—If the Secretary of Defense
+  issues a waiver pursuant to paragraph (1), the Secretary shall
+  take such steps as the Secretary considers necessary to mitigate
+  any risks due to the issuance of the waiver."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(c)(1)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.442 / 139 Stat. 1158
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(c) DEFINITIONS.—In this section:
+  (1) The term ‘‘artificial intelligence’’ has the meaning given
+  such term in section 5002 of the National Artificial Intelligence
+  Initiative Act of 2020 (15 U.S.C. 9401) and includes the systems
+  and techniques described in paragraphs (1) through (5) of section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019 (Public Law 115–232; 10 U.S.C.
+  4061 note prec.)."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(c)(2)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.442 / 139 Stat. 1158
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(2) The term ‘‘covered artificial intelligence’’ means—
+  (A) any artificial intelligence, or successor artificial
+  intelligence, developed by the Chinese company DeepSeek;
+  or
+  (B) any artificial intelligence, or successor artificial
+  intelligence, developed by High Flyer or an entity owned
+  by, funded by, or supported by High Flyer or an entity
+  with respect to which High Flyer directly or indirectly
+  owns at least a 20 percent stake."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(c)(3)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.442 / 139 Stat. 1158
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(3) The term ‘‘covered nation’’ has the meaning given such
+  term in section 4872 of title 10, United States Code."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 1532(c)(4)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.442-443 / 139 Stat. 1158-1159
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 1532.' to the line before 'SEC. 1533.'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; running heads, margin notes and printer's slug text removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 676ec9cf4c29b5385e145789b65604d641cda309862b479e3bb83137eb474447)
+- Text: "(4) The term ‘‘covered artificial intelligence company’’
+  means an entity that produces or provides artificial intelligence
+  models or applications and—
+  (A) is included on—
+  (i) the Consolidated Screening List maintained by
+  the International Trade Administration of the Department of Commerce; or
+  (ii) the civil-military fusion list maintained under
+  section 1260H of the William M. (Mac) Thornberry
+  National Defense Authorization Act for Fiscal Year
+  2021 (Public Law 116–283; 10 U.S.C. 113 note);
+  (B) is domiciled in a covered nation; or
+  (C) is subject to unmitigated foreign ownership, control,
+  or influence by a covered nation, as determined by the
+  Secretary of Defense in accordance with the National Industrial Security Program or any successor to such program."
+- For: DS4c (US-NDAA-1532)
+
+### P.L. 119-60 s. 6604(a)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.920 / 139 Stat. 1636
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 6604.' to the line before 'Subtitle B'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; margin notes removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38)
+- Text: "SEC. 6604. PROHIBITION ON USE OF DEEPSEEK ON INTELLIGENCE
+  COMMUNITY SYSTEMS.
+  (a) PROHIBITION.—The Director of National Intelligence, in consultation with the other heads of the elements of the intelligence
+  community, shall develop standards and guidelines for elements
+  of the intelligence community that require the removal of any
+  covered application from national security systems operated by
+  an element of the intelligence community, a contractor to an element
+  of the intelligence community, or another entity on behalf of an
+  element of the intelligence community."
+- For: DS0 known regimes (DNI row); no rule in v0
+
+### P.L. 119-60 s. 6604(b)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.920 / 139 Stat. 1636
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 6604.' to the line before 'Subtitle B'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; margin notes removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38)
+- Text: "(b) APPLICABILITY OF INFORMATION SECURITY REQUIREMENTS.—
+  The standards and guidelines developed under subsection (a) shall
+  be consistent with the information security requirements under
+  subchapter II of chapter 35 of title 44, United States Code."
+- For: DS0 known regimes (DNI row); no rule in v0
+
+### P.L. 119-60 s. 6604(c)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.920 / 139 Stat. 1636
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 6604.' to the line before 'Subtitle B'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; margin notes removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38)
+- Text: "(c) NATIONAL SECURITY AND RESEARCH EXCEPTIONS.—The
+  standards and guidelines developed under subsection (a) shall
+  include—
+  (1) exceptions for national security purposes and research
+  activities; and
+  (2) risk mitigation standards and guidelines that shall
+  apply in the case of an exception described in paragraph (1)."
+- For: DS0 known regimes (DNI row); no rule in v0
+
+### P.L. 119-60 s. 6604(d)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.920 / 139 Stat. 1636
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 6604.' to the line before 'Subtitle B'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; margin notes removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38)
+- Text: "(d) INITIAL STANDARDS AND GUIDELINES.—The Director of
+  National Intelligence shall develop the initial standards and guidelines under subsection (a) not later than 60 days after the date
+  of the enactment of this Act."
+- For: DS0 known regimes (DNI row); no rule in v0
+
+### P.L. 119-60 s. 6604(e)
+- Source: pl-119-60 (retrieved 2026-11-28)
+- Page: PDF p.920 / 139 Stat. 1636
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-11-30 (from 'SEC. 6604.' to the line before 'Subtitle B'); line breaks as the text layer stores them (a word hyphen-broken at a printed line end is stored whole on one longer line); printed curly double quotes appear as two single quotes (‘‘ ’’); small capitals appear as capitals; margin notes removed; page breaks left out (range in Page); checked by AM against the page images 2026-11-30; copied into this file by script from AM's checked extract (sha256 47d7d527864d7e4ee08573686b9670915f7d12cd449ca9da289c2cc8a76abd38)
+- Text: "(e) DEFINITIONS.—In this section:
+  (1) COVERED APPLICATION.—The term ‘‘covered application’’
+  means the DeepSeek application or any successor application
+  or service.
+  (2) NATIONAL SECURITY SYSTEM.—The term ‘‘national security system’’ has the meaning given the term in section 3552
+  of title 44, United States Code."
+- For: DS0 known regimes (DNI row); no rule in v0
+
+## DoW FASCSA record on SAM.gov (sam-dow-exclusion-2026-11-27)
+
+Record text from the SAM.gov exclusion record, not the signed order. The saved print
+is not stored (see the source record). Copied by script; see each entry's Capture
+line. One line per line of the saved print's text layer; continuation lines carry the
+usual two-space indent, which is not part of the text.
+
+### DoW FASCSA record (SAM.gov), Additional Comments (record text)
+- Source: sam-dow-exclusion-2026-11-27 (retrieved 2026-11-27)
+- Page: PDF p.1 / SAM.gov record (saved print, not stored)
+- Capture: record text, not the signed order; copied by script 2026-11-28 from the text layer of a Safari print-to-PDF of the record page viewed 2026-11-27; as printed in the record and its screenshot, kept: "1323(c)(S)(A)(ii)", "Al", "DeepSeek Rl", "{High-Flyer)"; checked against the screenshots by AM 2026-11-30; copied into this file by script from sam-dow-notes.md (sha256 d427edb383b840ffe22e3c225c6c63497b5ac30898a277cff652e32d7f64bb04), leading indentation removed
+- Text: "In response to a recommendation from the Federal Acquisition Security Council (FASC) and pursuant to
+  authorities in title 41 U.S.C. section 1323(c)(S)(A)(ii), the Under Secretary of War for Acquisition and
+  Sustainment has issued a Federal Acquisition Supply Chain Security Act (FASCSA) order which prohibits
+  procurement of covered articles, or the issuance of contracts whose performance may involve the use of
+  covered articles, that implement one or more artificial intelligence (Al) models developed or otherwise provided
+  by Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd., and its subordinate,
+  subsidiary, or affiliated offices or entities, doing business under various names or assigns thereof ("DeepSeek"),
+  to include, but not limited to, those entities listed below. For the purposes of this order, covered articles include
+  all applications or services that implement one or more Al models developed or otherwise provided by
+  DeepSeek or any successor entity, to include the DeepSeek application for mobile devices, applications
+  accessible through DeepSeek's website, and third-party applications that implement a DeepSeek Al model,
+  regardless of where it is hosted. DeepSeek's Al models and applications include but are not limited to the Al
+  models and applications listed below. DeepSeek Affiliates, Subsidiaries, and Subordinates include, but are not
+  limited to: • Beijing DeepSeek • DeepSeek International• Hangzhou Huanfang Technology Ltd Co. {High-Flyer) •
+  Magic Square• Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer) • Ningbo
+  Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengcai
+  Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengpu Business
+  Consulting Company• Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited
+  Partnership)• Ningbo Cheng'en Enterprise Management Consulting Partnership• Ningbo Chenghe Business
+  Consulting Company• Ningbo Chengpu Business Consulting Company• Ningbo Chengcai Yanfeng Enterprise
+  Management Consulting Partnership (Limited Partnership)• Shanghai Huiyi Jiangchen Enterprise Management
+  Consulting Partnership (Limited Partnership) DeepSeek Al Models and Applications include, but are not limited
+  to: • DeepSeek Rl and variants• DeepSeek V3 and variants• DeepSeek Coder (and DeepSeek Coder-V2) and
+  variants• Janus, Janus-Pro, Janus-Pro-7B and variants• DeepSeek VL2 and variants• DeepSeek-Prover-V2 and
+  variants• DeepSeek-Math and variants• DeepSeek-LLM and variants• DeepSeek-MoE and variants• DeepSeek App
+  and variants• DeepSeek Chat and variants• DeepSeek API and variants • DeepSeek Platform and variants. This
+  order applies to executive agency procurements for (1) all DoW systems other than sensitive compartmented
+  information (SCI) systems, and (2) Federal civilian executive branch agencies NSS other than SCI systems. This
+  order prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a
+  federal contract any covered articles. Vendors should direct any questions to the relevant contracting officer.
+  Contracting officers should follow any applicable agency procedures, and work with their agency cyber supply
+  chain risk management office and agency counsel, as appropriate."
+- For: DS4c (US-DOW); DS4a excluded-source records
+
+### DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)
+- Source: sam-dow-exclusion-2026-11-27 (retrieved 2026-11-27)
+- Page: PDF p.1 / SAM.gov record (saved print, not stored)
+- Capture: record text, not the signed order; copied by script 2026-11-28 from the text layer of a Safari print-to-PDF of the record page viewed 2026-11-27; as printed in the record and its screenshot, kept: "1323(c)(S)(A)(ii)", "Al", "DeepSeek Rl", "{High-Flyer)"; checked against the screenshots by AM 2026-11-30; copied into this file by script from sam-dow-notes.md (sha256 d427edb383b840ffe22e3c225c6c63497b5ac30898a277cff652e32d7f64bb04), leading indentation removed
+- Text: "Header:
+  - Name: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd.
+  - Tag: FASCSA Order
+  - Classification Type: Special Entity Designation
+  - Excluding Agency: DEPT OF DEFENSE
+  - Exclusion Type: Prohibition/Restriction
+  - Primary Address: Room 1201, Hujin International Building / No. 169 North Huancheng Road / Hangzhou, Zhejiang 310005 / CHN
+  - Termination Date: Indefinite
+  - Exclusion Status: Active
+  - Exclusion Program: FASCSA Order
+  - Active Date: Sep 8, 2026
+  - Version: Current Version
+  - Exclusion Status: Active
+  - Create Date: Oct 16, 2026
+  - Update Date: Oct 16, 2026
+  Cross Reference:
+  - Special Entity Designation Name: Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”
+  - Cross Reference Type: AKA
+  - Excluding Agency: DEPT OF THE AIR FORCE
+  - Exclusion Type: Ineligible (Proceedings Pending)
+  - Active Date: Jul 10, 2025
+  - Termination Date: Indefinite"
+- For: DS4c (US-DOW); DS4a excluded-source records

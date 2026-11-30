@@ -323,5 +323,5 @@ Listed under D39. These are not rule files: a rule needs a source record and a q
 
 | Regime | Status | Reported by (secondary source) | Next step |
 |---|---|---|---|
-| DNI order | text not public | not yet identified (reportedly listed on SAM.gov without text) | pending task E |
+| DNI order | text not public. Statutory basis: P.L. 119-60 s. 6604 (50 U.S.C. 3334m note), extract in notes/b1-extracts.md. Search 2026-11-30 (web; ODNI policy pages) found no public text of the DNI's s. 6604 standards and guidelines or of a DNI order; absence is not proof | not yet identified (reportedly listed on SAM.gov without text) | pending task E; re-check before publishing |
 | Further DHS order | text not public | CRS IF13336, 27 Oct 2026 | pending task E |

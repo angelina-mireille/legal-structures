@@ -1,0 +1,11 @@
+# Source record: P.L. 119-60, whole PDF stored (copied byte for byte with cp; hash re-checked after the copy).
+# s. 1532 and s. 6604 unamended as of P.L. 119-149, checked 2026-11-28; re-check before publishing.
+# Title read from p. 1 with macOS PDFKit because pdftotext is not installed here; line 1 and the title joined with ': ' (not printed).
+id: pl-119-60
+title: "PUBLIC LAW 119–60—DEC. 18, 2025: NATIONAL DEFENSE AUTHORIZATION ACT FOR FISCAL YEAR 2026"
+publisher: "U.S. Government Publishing Office, via congress.gov"
+url: "https://www.congress.gov/119/plaws/publ60/PLAW-119publ60.pdf"
+retrieved: 2026-11-28
+sha256: 5e9498daff9caa63fd1bd9415501a4406c9525352236331e5aad37c19d099b27
+stored: true
+text_file: sources/text/pl-119-60.pdf
