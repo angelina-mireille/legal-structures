@@ -2,8 +2,16 @@
   "$defs": {
     "Attestation": {
       "additionalProperties": false,
-      "description": "A graded statement that the graph's record for this scope around the subject is complete.\n\nscope lineage: every lineage edge reachable from the subject, through incorporated\ncomponents, is recorded. scope provider_and_control: every developed_by and provided_by\nedge of the subject, and every owns and controls edge of those entities, is recorded.\nAn attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3, D33)\ndecides how it is used.",
+      "description": "A graded statement that the graph's record for this scope around the subject is complete.\n\ncoverage (required, no default; D66) says how far the statement reaches:\n- direct: only the subject's own edges of the scope's kinds;\n- upstream: those edges of the subject and of every node upstream of it (for\n  controllers: every entity above it, through chains).\n\nEach scope is an exact set of edge kinds over an exact set of nodes and is never\nwidened later; more coverage means a new scope (D67).\n- lineage: the edges of LINEAGE_SCOPE_KINDS out of the subject (direct), or out of the\n  subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- developers: the developed_by edges of the subject (direct), or of the subject and\n  every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- providers: the provided_by edges of the subject (direct), or of the subject and every\n  node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- controllers: the controls edges into the subject entity (direct), or into it and every\n  entity above it, through chains (upstream). It covers control however it arises,\n  including through ownership; owns edges are not read as control.\n\ncontrollers is about an entity; the other scopes are about a model, dataset or software\nnode. An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3b,\nD33) decides how it is used.",
       "properties": {
+        "coverage": {
+          "enum": [
+            "upstream",
+            "direct"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
         "evidence": {
           "$ref": "#/$defs/Evidence"
         },
@@ -15,7 +23,9 @@
         "scope": {
           "enum": [
             "lineage",
-            "provider_and_control"
+            "developers",
+            "providers",
+            "controllers"
           ],
           "title": "Scope",
           "type": "string"
@@ -30,6 +40,7 @@
         "id",
         "scope",
         "subject",
+        "coverage",
         "evidence"
       ],
       "title": "Attestation",

@@ -36,17 +36,21 @@ attestations:
   - id: att-1
     scope: lineage
     subject: product-1
+    coverage: upstream
     evidence: {grade: documented, source_ref: lineage-statement-1, recorded_by: user, recorded_on: 2026-11-01}
   - id: att-2
-    scope: provider_and_control
+    scope: providers
     subject: product-1
+    coverage: upstream
     evidence: {grade: declared, source_ref: questionnaire-1, recorded_by: user, recorded_on: 2026-11-01}
   # Model and dataset subjects are allowed too.
   - id: att-3
     scope: lineage
     subject: model-1
+    coverage: upstream
     evidence: {grade: verified, source_ref: lineage-statement-2, recorded_by: user, recorded_on: 2026-11-01}
   - id: att-4
     scope: lineage
     subject: dataset-1
+    coverage: upstream
     evidence: {grade: suspected, source_ref: lineage-statement-3, recorded_by: user, recorded_on: 2026-11-01}

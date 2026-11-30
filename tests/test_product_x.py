@@ -73,11 +73,19 @@ EXPECTED_EDGES: dict[str, tuple[str, str, str, str, dict[str, Any]]] = {
     ),
 }
 
-# Attestation id -> (scope, subject, grade).
-EXPECTED_ATTESTATIONS: dict[str, tuple[str, str, str]] = {
-    "att-lineage": ("lineage", "product-x", "documented"),
-    "att-provider": ("provider_and_control", "product-x", "declared"),
+# Attestation id -> (scope, subject, coverage, grade).
+EXPECTED_ATTESTATIONS: dict[str, tuple[str, str, str, str]] = {
+    "att-lineage": ("lineage", "product-x", "upstream", "documented"),
+    "att-provider": ("providers", "product-x", "upstream", "declared"),
+    "att-developers": ("developers", "product-x", "upstream", "documented"),
+    "att-controllers-source-co": ("controllers", "source-co", "upstream", "documented"),
+    "att-controllers-vendor-co": ("controllers", "vendor-co", "upstream", "declared"),
 }
+
+# Evidence blocks added in DS3a are recorded on 2026-11-29 (D73); all others 2026-11-28.
+DS3A_IDS = frozenset(
+    {"att-developers", "att-controllers-source-co", "att-controllers-vendor-co", "scr-dhs"}
+)
 
 EXTRA_EDGE_FIELDS = ("method", "percent", "basis")
 
@@ -124,9 +132,10 @@ def test_edges_are_exactly_the_listed_ones(graph: Graph) -> None:
 
 
 def test_attestations_are_exactly_the_listed_ones(graph: Graph) -> None:
-    """Attestations match D55 by id, scope, subject and grade."""
+    """Attestations match D73 by id, scope, subject, coverage and grade."""
     actual = {
-        att.id: (att.scope, att.subject, att.evidence.grade.value) for att in graph.attestations
+        att.id: (att.scope, att.subject, att.coverage, att.evidence.grade.value)
+        for att in graph.attestations
     }
     assert len(graph.attestations) == len(actual)
     assert actual == EXPECTED_ATTESTATIONS
@@ -154,11 +163,12 @@ def test_no_owns_or_controls_edge_touches_source_co(graph: Graph) -> None:
 
 
 def test_every_evidence_block_follows_the_example_conventions(graph: Graph) -> None:
-    """Every evidence block: recorded_by user, recorded_on 2026-11-28, synthetic source_ref."""
+    """Every evidence block: recorded_by user, the expected date, synthetic source_ref."""
     for item in (*graph.nodes, *graph.edges, *graph.attestations):
         evidence = item.evidence
+        expected_day = date(2026, 11, 29) if item.id in DS3A_IDS else date(2026, 11, 28)
         assert evidence.recorded_by == "user", item.id
-        assert evidence.recorded_on == date(2026, 11, 28), item.id
+        assert evidence.recorded_on == expected_day, item.id
         assert evidence.source_ref.startswith("synthetic: "), item.id
 
 
@@ -185,8 +195,15 @@ def test_matches_has_one_match_source_co_to_dhs_record(matches: MatchFile) -> No
 
 
 def test_match_evidence_follows_the_example_conventions(matches: MatchFile) -> None:
-    """The match's evidence: recorded_by user, recorded_on 2026-11-28, synthetic source_ref."""
-    for match in matches.matches:
-        assert match.evidence.recorded_by == "user", match.id
-        assert match.evidence.recorded_on == date(2026, 11, 28), match.id
-        assert match.evidence.source_ref.startswith("synthetic: "), match.id
+    """Match and screening evidence: recorded_by user, the expected date, synthetic ref."""
+    for item in (*matches.matches, *matches.screenings):
+        expected_day = date(2026, 11, 29) if item.id in DS3A_IDS else date(2026, 11, 28)
+        assert item.evidence.recorded_by == "user", item.id
+        assert item.evidence.recorded_on == expected_day, item.id
+        assert item.evidence.source_ref.startswith("synthetic: "), item.id
+
+
+def test_matches_has_one_screening_against_dhs_record(matches: MatchFile) -> None:
+    """Exactly one screening: scr-dhs, against the DHS record, documented (D73)."""
+    actual = [(s.id, s.excluded_source, s.evidence.grade.value) for s in matches.screenings]
+    assert actual == [("scr-dhs", DHS_RECORD_ID, "documented")]

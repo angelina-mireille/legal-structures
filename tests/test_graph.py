@@ -70,18 +70,22 @@ attestations:
   - id: att-1
     scope: lineage
     subject: product-9
+    coverage: upstream
     evidence: {EVIDENCE}
   - id: att-2
-    scope: provider_and_control
+    scope: providers
     subject: dev-co-1
+    coverage: upstream
     evidence: {EVIDENCE}
   - id: att-3
     scope: lineage
     subject: product-1
+    coverage: direct
     evidence: {EVIDENCE}
   - id: att-4
     scope: lineage
     subject: product-1
+    coverage: direct
     evidence: {EVIDENCE}
 """
 
@@ -163,7 +167,7 @@ def test_attestation_problems_reported_together(tmp_path: Path) -> None:
         load_graph(write(tmp_path, ATTESTATION_PROBLEMS))
     message = str(excinfo.value)
     assert "attestation att-1: subject product-9 does not exist" in message
-    assert "attestation att-2 (provider_and_control): subject dev-co-1 has kind entity" in message
+    assert "attestation att-2 (providers): subject dev-co-1 has kind entity" in message
     assert "duplicate attestation: att-4 repeats att-3 (lineage on product-1)" in message
 
 
@@ -247,3 +251,211 @@ def test_edge_endpoints_cover_exactly_the_edge_kinds() -> None:
         for member in typing.get_args(union)
     }
     assert set(EDGE_ENDPOINTS) == kinds
+
+
+# ---- Attestation coverage and scopes (DS3a: D66-D68) ---------------------------------
+
+SCOPES = ("lineage", "developers", "providers", "controllers")
+COVERAGES = ("upstream", "direct")
+
+# One node of each kind, so every scope has a valid subject.
+SUBJECTS_GRAPH = f"""\
+schema_version: 1
+graph_id: inline-scopes
+nodes:
+  - id: product-1
+    kind: software
+    form: application
+    evidence: {EVIDENCE}
+  - id: model-1
+    kind: model
+    evidence: {EVIDENCE}
+  - id: dataset-1
+    kind: dataset
+    evidence: {EVIDENCE}
+  - id: dev-co-1
+    kind: entity
+    entity_type: organisation
+    evidence: {EVIDENCE}
+edges: []
+"""
+
+# A valid subject for each scope.
+VALID_SUBJECT = {
+    "lineage": "product-1",
+    "developers": "model-1",
+    "providers": "dataset-1",
+    "controllers": "dev-co-1",
+}
+
+
+def attestation(att_id: str, scope: str, subject: str, coverage: str | None = "upstream") -> str:
+    """One attestation as YAML list text; coverage None leaves the field out."""
+    lines = [f"  - id: {att_id}", f"    scope: {scope}", f"    subject: {subject}"]
+    if coverage is not None:
+        lines.append(f"    coverage: {coverage}")
+    lines.append(f"    evidence: {EVIDENCE}")
+    return "\n".join(lines) + "\n"
+
+
+def graph_with(*attestations: str) -> str:
+    """SUBJECTS_GRAPH plus the given attestations."""
+    return SUBJECTS_GRAPH + "attestations:\n" + "".join(attestations)
+
+
+def load_error(tmp_path: Path, text: str) -> str:
+    """Load text as a graph, expect GraphError, and return its message."""
+    with pytest.raises(GraphError) as excinfo:
+        load_graph(write(tmp_path, text))
+    return str(excinfo.value)
+
+
+def test_coverage_missing_refused(tmp_path: Path) -> None:
+    """coverage is required: there is no default (D66)."""
+    message = load_error(tmp_path, graph_with(attestation("att-1", "lineage", "product-1", None)))
+    assert "coverage" in message
+
+
+def test_coverage_other_value_refused(tmp_path: Path) -> None:
+    """coverage is upstream or direct, nothing else."""
+    message = load_error(tmp_path, graph_with(attestation("att-1", "lineage", "product-1", "both")))
+    assert "coverage" in message
+    assert "'both'" in message
+    # Only the new schema's error lists the allowed values, so this cannot pass on an
+    # unknown-field error.
+    assert "'upstream'" in message
+    assert "'direct'" in message
+
+
+@pytest.mark.parametrize("coverage", COVERAGES)
+@pytest.mark.parametrize("scope", SCOPES)
+def test_each_scope_loads_with_each_coverage(tmp_path: Path, scope: str, coverage: str) -> None:
+    """Every scope loads with either coverage value on a valid subject."""
+    subject = VALID_SUBJECT[scope]
+    graph = load_graph(write(tmp_path, graph_with(attestation("att-1", scope, subject, coverage))))
+    att = graph.attestations[0]
+    assert (att.scope, att.subject, att.coverage) == (scope, subject, coverage)
+
+
+def test_provider_and_control_scope_refused(tmp_path: Path) -> None:
+    """provider_and_control was removed in DS3a (D67): it is an unknown scope."""
+    message = load_error(
+        tmp_path, graph_with(attestation("att-1", "provider_and_control", "product-1"))
+    )
+    assert "scope" in message
+    assert "provider_and_control" in message
+
+
+def test_controllers_on_entity_accepted(tmp_path: Path) -> None:
+    """controllers is about an entity (D67, D68)."""
+    graph = load_graph(write(tmp_path, graph_with(attestation("att-1", "controllers", "dev-co-1"))))
+    assert graph.attestations[0].subject == "dev-co-1"
+
+
+@pytest.mark.parametrize(("subject", "kind"), [("model-1", "model"), ("product-1", "software")])
+def test_controllers_on_non_entity_refused(tmp_path: Path, subject: str, kind: str) -> None:
+    """controllers on a model or software node is refused."""
+    message = load_error(tmp_path, graph_with(attestation("att-1", "controllers", subject)))
+    assert f"attestation att-1 (controllers): subject {subject} has kind {kind}" in message
+    assert "allowed: entity" in message
+
+
+@pytest.mark.parametrize("scope", ["lineage", "developers", "providers"])
+def test_non_controllers_scope_on_entity_refused(tmp_path: Path, scope: str) -> None:
+    """lineage, developers and providers need a model, dataset or software subject."""
+    message = load_error(tmp_path, graph_with(attestation("att-1", scope, "dev-co-1")))
+    assert f"attestation att-1 ({scope}): subject dev-co-1 has kind entity" in message
+    assert "allowed: dataset, model, software" in message
+
+
+def test_several_bad_attestation_subjects_in_one_error(tmp_path: Path) -> None:
+    """Every subject-kind problem is reported in one GraphError."""
+    message = load_error(
+        tmp_path,
+        graph_with(
+            attestation("att-1", "controllers", "model-1"),
+            attestation("att-2", "developers", "dev-co-1"),
+            attestation("att-3", "providers", "dev-co-1"),
+        ),
+    )
+    assert "attestation att-1 (controllers): subject model-1 has kind model" in message
+    assert "attestation att-2 (developers): subject dev-co-1 has kind entity" in message
+    assert "attestation att-3 (providers): subject dev-co-1 has kind entity" in message
+
+
+@pytest.mark.parametrize("scope", SCOPES)
+def test_one_attestation_per_scope_and_subject(tmp_path: Path, scope: str) -> None:
+    """Two attestations with the same scope and subject are refused, for every scope."""
+    subject = VALID_SUBJECT[scope]
+    message = load_error(
+        tmp_path,
+        graph_with(
+            attestation("att-1", scope, subject, "upstream"),
+            attestation("att-2", scope, subject, "direct"),
+        ),
+    )
+    assert f"duplicate attestation: att-2 repeats att-1 ({scope} on {subject})" in message
+
+
+# ---- Identity terms across the graph, match and setting schemas (D56, D74) ----------
+
+# (schema, model, property) triples allowed to contain an identity term.
+# D62/D63: Match.printed_names refers to the order's own printed text, not an identity
+# field. The exemption is keyed to this exact location only.
+IDENTITY_TERM_EXEMPTIONS = frozenset({("match", "Match", "printed_names")})
+
+
+def schema_property_triples(label: str, schema: Any) -> set[tuple[str, str, str]]:
+    """(schema label, model, property) for every property in a JSON Schema.
+
+    model is the $defs key the property sits under, or the root model's title.
+    """
+    found: set[tuple[str, str, str]] = set()
+
+    def walk(node: Any, model: str) -> None:
+        if isinstance(node, dict):
+            props = node.get("properties")
+            if isinstance(props, dict):
+                found.update((label, model, prop) for prop in props)
+            for key, value in node.items():
+                if key == "$defs" and isinstance(value, dict):
+                    for def_name, definition in value.items():
+                        walk(definition, def_name)
+                else:
+                    walk(value, model)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item, model)
+
+    walk(schema, schema.get("title", "<root>"))
+    return found
+
+
+def all_schema_triples() -> set[tuple[str, str, str]]:
+    """Property triples of the graph, match-file and setting-file schemas."""
+    from core.graph import Graph
+    from downstream.excluded_sources import MatchFile
+    from downstream.settings import SettingFile
+
+    triples: set[tuple[str, str, str]] = set()
+    for label, model in (("graph", Graph), ("match", MatchFile), ("setting", SettingFile)):
+        triples |= schema_property_triples(label, model.model_json_schema())
+    return triples
+
+
+def test_graph_match_and_setting_schemas_have_no_identity_properties() -> None:
+    """No property in the three schemas contains an identity term, except the exemption."""
+    offenders = sorted(
+        triple
+        for triple in all_schema_triples()
+        if any(term in triple[2] for term in FORBIDDEN_SUBSTRINGS)
+        and triple not in IDENTITY_TERM_EXEMPTIONS
+    )
+    assert offenders == []
+
+
+def test_identity_term_exemptions_are_not_stale() -> None:
+    """Each exempted property still exists; otherwise the exemption should be removed."""
+    triples = all_schema_triples()
+    for exemption in sorted(IDENTITY_TERM_EXEMPTIONS):
+        assert exemption in triples, f"identity-term exemption {exemption} is stale; remove it"

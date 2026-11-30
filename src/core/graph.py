@@ -56,8 +56,26 @@ LINEAGE_KINDS: Final[frozenset[str]] = frozenset(
     {"derived_from", "distilled_from", "trained_on_output_of", "trained_on"}
 )
 
-# Node kinds an attestation may be about (never an entity).
+# Edge kinds the lineage scope covers, and the edges every upstream walk for the lineage,
+# developers and providers scopes follows (D67). Wider than LINEAGE_KINDS, which is only
+# the set checked for cycles.
+LINEAGE_SCOPE_KINDS: Final[frozenset[str]] = frozenset(
+    {
+        "derived_from",
+        "distilled_from",
+        "trained_on_output_of",
+        "trained_on",
+        "uses_code_from",
+        "developed_with_tool",
+        "incorporates",
+    }
+)
+
+# Node kinds a lineage, developers or providers attestation may be about.
 ATTESTATION_SUBJECT_KINDS: Final[frozenset[str]] = frozenset({"model", "dataset", "software"})
+
+# Node kinds a controllers attestation may be about (D68).
+CONTROLLERS_SUBJECT_KINDS: Final[frozenset[str]] = frozenset({"entity"})
 
 MISSING_GRADE_MESSAGE: Final[str] = "a stated fact cannot be graded missing; leave it out instead"
 
@@ -263,16 +281,32 @@ Edge = Annotated[
 class Attestation(_Frozen):
     """A graded statement that the graph's record for this scope around the subject is complete.
 
-    scope lineage: every lineage edge reachable from the subject, through incorporated
-    components, is recorded. scope provider_and_control: every developed_by and provided_by
-    edge of the subject, and every owns and controls edge of those entities, is recorded.
-    An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3, D33)
-    decides how it is used.
+    coverage (required, no default; D66) says how far the statement reaches:
+    - direct: only the subject's own edges of the scope's kinds;
+    - upstream: those edges of the subject and of every node upstream of it (for
+      controllers: every entity above it, through chains).
+
+    Each scope is an exact set of edge kinds over an exact set of nodes and is never
+    widened later; more coverage means a new scope (D67).
+    - lineage: the edges of LINEAGE_SCOPE_KINDS out of the subject (direct), or out of the
+      subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).
+    - developers: the developed_by edges of the subject (direct), or of the subject and
+      every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).
+    - providers: the provided_by edges of the subject (direct), or of the subject and every
+      node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).
+    - controllers: the controls edges into the subject entity (direct), or into it and every
+      entity above it, through chains (upstream). It covers control however it arises,
+      including through ownership; owns edges are not read as control.
+
+    controllers is about an entity; the other scopes are about a model, dataset or software
+    node. An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3b,
+    D33) decides how it is used.
     """
 
     id: Id
-    scope: Literal["lineage", "provider_and_control"]
+    scope: Literal["lineage", "developers", "providers", "controllers"]
     subject: Id
+    coverage: Literal["upstream", "direct"]
     evidence: Evidence
 
 
@@ -395,17 +429,20 @@ def _lineage_cycles(nodes: tuple[Node, ...], edges: tuple[Edge, ...]) -> list[st
 def _attestation_problems(
     nodes: tuple[Node, ...], attestations: tuple[Attestation, ...]
 ) -> list[str]:
-    """Each subject exists and is a model, dataset or software node; no scope/subject repeats."""
+    """Each subject exists and has a kind its scope allows (D68); no scope/subject repeats."""
     kind_of = {node.id: node.kind for node in nodes}
     first_by_key: dict[tuple[str, str], str] = {}
     problems: list[str] = []
     for att in attestations:
+        allowed = (
+            CONTROLLERS_SUBJECT_KINDS if att.scope == "controllers" else ATTESTATION_SUBJECT_KINDS
+        )
         if att.subject not in kind_of:
             problems.append(f"attestation {att.id}: subject {att.subject} does not exist")
-        elif kind_of[att.subject] not in ATTESTATION_SUBJECT_KINDS:
+        elif kind_of[att.subject] not in allowed:
             problems.append(
                 f"attestation {att.id} ({att.scope}): subject {att.subject} has kind"
-                f" {kind_of[att.subject]}; allowed: {', '.join(sorted(ATTESTATION_SUBJECT_KINDS))}"
+                f" {kind_of[att.subject]}; allowed: {', '.join(sorted(allowed))}"
             )
         key = (att.scope, att.subject)
         if key in first_by_key:

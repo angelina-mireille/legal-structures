@@ -132,6 +132,29 @@
       "title": "Clock",
       "type": "object"
     },
+    "CounselFlag": {
+      "additionalProperties": false,
+      "description": "A point the rule's output must flag for counsel (D72). Rendering is DS6.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "CounselFlag",
+      "type": "object"
+    },
     "Effective": {
       "additionalProperties": false,
       "description": "When a rule is law: from (inclusive) to to (exclusive), published, and basis.\n\n\"from\" is a Python keyword, so the field is from_. basis says where in the primary\ntext the dates come from. An omitted block means every field is null.",
@@ -366,6 +389,14 @@
           "type": "null"
         }
       ]
+    },
+    "counsel_flags": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CounselFlag"
+      },
+      "title": "Counsel Flags",
+      "type": "array"
     },
     "effect": {
       "pattern": "^[A-Z][A-Z0-9_]{1,63}$",

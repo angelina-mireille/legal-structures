@@ -96,8 +96,26 @@ attestations:
   - id: att-lineage
     scope: lineage
     subject: product-x
+    coverage: upstream
     evidence: {grade: documented, source_ref: "synthetic: vendor lineage attestation with supporting build records", recorded_by: user, recorded_on: 2026-11-28}
   - id: att-provider
-    scope: provider_and_control
+    scope: providers
     subject: product-x
+    coverage: upstream
     evidence: {grade: declared, source_ref: "synthetic: vendor questionnaire response", recorded_by: user, recorded_on: 2026-11-28}
+  - id: att-developers
+    scope: developers
+    subject: product-x
+    coverage: upstream
+    evidence: {grade: documented, source_ref: "synthetic: vendor component list naming each component's developer", recorded_by: user, recorded_on: 2026-11-29}
+  - id: att-controllers-source-co
+    scope: controllers
+    subject: source-co
+    coverage: upstream
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract of the controlling shareholders", recorded_by: user, recorded_on: 2026-11-29}
+  # vendor-co is the entity e-provided points to.
+  - id: att-controllers-vendor-co
+    scope: controllers
+    subject: vendor-co
+    coverage: upstream
+    evidence: {grade: declared, source_ref: "synthetic: vendor questionnaire response on controlling shareholders", recorded_by: user, recorded_on: 2026-11-29}

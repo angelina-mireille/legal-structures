@@ -10,4 +10,5 @@ attestations:
   - id: att-1
     scope: lineage
     subject: dev-co-1
+    coverage: upstream
     evidence: {grade: declared, source_ref: lineage-statement-1, recorded_by: user, recorded_on: 2026-11-01}

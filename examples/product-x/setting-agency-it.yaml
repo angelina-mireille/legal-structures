@@ -1,0 +1,14 @@
+# Synthetic example. Deployment-setting facts for product-x in a civilian agency IT setting (DS3a, D71).
+setting_id: agency-it
+graph_id: product-x
+subject: product-x
+facts:
+  context.civilian_agency_it_or_procurement:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: agency deployment questionnaire", recorded_by: user, recorded_on: 2026-11-29}
+  context.nss_or_sci_system:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: agency deployment questionnaire", recorded_by: user, recorded_on: 2026-11-29}
+  context.used_to_provide_to_civilian_agencies:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: agency deployment questionnaire", recorded_by: user, recorded_on: 2026-11-29}

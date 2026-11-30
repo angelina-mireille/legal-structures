@@ -6,3 +6,7 @@ matches:
     excluded_source: us-dhs-2026-01-named-source
     printed_names: [order_full, order_short, notice_full, notice_short, footnote_9, footnote_12]
     evidence: {grade: documented, source_ref: "synthetic: company registry extract matched to the order's printed names", recorded_by: user, recorded_on: 2026-11-28}
+screenings:
+  - id: scr-dhs
+    excluded_source: us-dhs-2026-01-named-source
+    evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the DHS record", recorded_by: user, recorded_on: 2026-11-29}

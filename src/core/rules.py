@@ -44,6 +44,7 @@ SourceId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9]*(?:-[a-z0-9
 HttpsUrl = Annotated[str, StringConstraints(pattern=r"^https://\S+$")]
 QuoteHash = Annotated[str, StringConstraints(pattern=r"^sha256:[0-9a-f]{64}$")]
 ClockAmount = Annotated[int, Field(ge=1, strict=True)]  # strict: no bool, Decimal or str
+CounselFlagId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 
 
 def _node_kinds() -> tuple[str, ...]:
@@ -186,6 +187,13 @@ class Clock(_Frozen):
     trigger: NonEmptyText
 
 
+class CounselFlag(_Frozen):
+    """A point the rule's output must flag for counsel (D72). Rendering is DS6."""
+
+    id: CounselFlagId
+    text: NonEmptyText
+
+
 class Effective(_Frozen):
     """When a rule is law: from (inclusive) to to (exclusive), published, and basis.
 
@@ -230,10 +238,14 @@ class Rule(_Frozen):
     verification: Verification
     clock: Clock | None
     effective: Effective = Effective()
+    counsel_flags: tuple[CounselFlag, ...] = ()
 
     @model_validator(mode="after")
     def _check_rule(self) -> Rule:
-        """One of trigger or interpretations; unique ids; depth limit; effective dates (D9)."""
+        """One of trigger or interpretations; unique ids; depth limit; effective dates (D9).
+
+        Counsel flag ids are unique within the rule; a repeat names the rule (D72).
+        """
         if (self.trigger is None) == (self.interpretations is None):
             raise ValueError("rule needs exactly one of trigger or interpretations")
         problems: list[str] = _effective_problems(self.law_status, self.effective)
@@ -245,6 +257,11 @@ class Rule(_Frozen):
                 problems.append(f"duplicate interpretation id: {item.id}")
             seen.add(item.id)
             problems += _depth_problem(f"interpretation {item.id} trigger", item.trigger)
+        flag_ids: set[str] = set()
+        for flag in self.counsel_flags:
+            if flag.id in flag_ids:
+                problems.append(f"{self.id}: duplicate counsel flag id: {flag.id}")
+            flag_ids.add(flag.id)
         if problems:
             raise ValueError("; ".join(problems))
         return self

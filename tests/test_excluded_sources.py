@@ -349,11 +349,16 @@ def make_match(**overrides: Any) -> dict[str, Any]:
 
 
 def write_matches(
-    tmp_path: Path, matches: list[dict[str, Any]], graph_id: str = "valid-08"
+    tmp_path: Path,
+    matches: list[dict[str, Any]],
+    graph_id: str = "valid-08",
+    screenings: list[dict[str, Any]] | None = None,
 ) -> Path:
-    """Write a match file and return its path."""
+    """Write a match file and return its path; screenings are written only when given."""
     path = tmp_path / "matches.yaml"
-    data = {"graph_id": graph_id, "matches": matches}
+    data: dict[str, Any] = {"graph_id": graph_id, "matches": matches}
+    if screenings is not None:
+        data["screenings"] = screenings
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     return path
 
@@ -467,6 +472,66 @@ def test_match_problems_in_one_error(tmp_path, entities_graph, fixture_records) 
     )
     for expected in ("ghost-co", "model-1", "no-such-record", "other-graph"):
         assert expected in message
+
+
+# ---- Screening statements (DS3a: D70) ----------------------------------------------------
+
+
+def make_screening(**overrides: Any) -> dict[str, Any]:
+    """Return a valid synthetic screening statement, with overrides."""
+    screening: dict[str, Any] = {
+        "id": "scr-1",
+        "excluded_source": "test-named-source-1",
+        "evidence": {
+            "grade": "documented",
+            "source_ref": "synthetic: every entity checked against the test record",
+            "recorded_by": "user",
+            "recorded_on": TODAY,
+        },
+    }
+    screening.update(overrides)
+    return screening
+
+
+def test_screening_loads(tmp_path, entities_graph, fixture_records) -> None:
+    """A match file with a screening statement loads."""
+    path = write_matches(tmp_path, [make_match()], screenings=[make_screening()])
+    result = load_matches(path, entities_graph, fixture_records)
+    assert [(s.id, s.excluded_source, s.evidence.grade.value) for s in result.screenings] == [
+        ("scr-1", "test-named-source-1", "documented")
+    ]
+
+
+def test_two_screenings_for_one_record_fail(tmp_path, entities_graph, fixture_records) -> None:
+    """At most one screening per excluded-source record."""
+    path = write_matches(
+        tmp_path, [make_match()], screenings=[make_screening(), make_screening(id="scr-2")]
+    )
+    assert "duplicate screening: scr-2 repeats scr-1 (test-named-source-1)" in match_error(
+        path, entities_graph, fixture_records
+    )
+
+
+def test_screening_record_missing_fails(tmp_path, entities_graph, fixture_records) -> None:
+    """A screening names a loaded record, as a match does."""
+    path = write_matches(
+        tmp_path, [make_match()], screenings=[make_screening(excluded_source="no-such-record")]
+    )
+    assert "screening scr-1: excluded source no-such-record is not loaded" in match_error(
+        path, entities_graph, fixture_records
+    )
+
+
+def test_screening_id_equal_to_match_id_fails(tmp_path, entities_graph, fixture_records) -> None:
+    """Ids are unique across matches and screenings."""
+    path = write_matches(tmp_path, [make_match()], screenings=[make_screening(id="m-1")])
+    assert "duplicate id: m-1" in match_error(path, entities_graph, fixture_records)
+
+
+def test_match_file_without_screenings_loads(tmp_path, entities_graph, fixture_records) -> None:
+    """screenings is optional and defaults to empty."""
+    result = load_matches(write_matches(tmp_path, [make_match()]), entities_graph, fixture_records)
+    assert result.screenings == ()
 
 
 # ---- Guard: the fixture is synthetic ----------------------------------------------------

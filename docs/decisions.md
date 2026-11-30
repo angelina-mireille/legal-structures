@@ -480,3 +480,40 @@ Open items:
 - DoW and NDAA records: data updates after tasks B and C.
 - Which printed name anchors the affiliate test (open point (i)): still open, now recorded in the record's open_points.
 - DS3 grades a derived fact at the weaker of the match grade and the provided_by edge grade.
+
+## 2026-11-29 (DS3a): attestation coverage and scopes, screening statements, setting facts, counsel flags
+- D66 Attestation coverage: Attestation gains coverage, required, "upstream" or "direct", with no default. direct covers only the subject's own edges of the scope's kinds. upstream covers those edges of the subject and of every node upstream of it (for controllers: every entity above it, through chains). DS3a stores coverage and documents it in the Attestation docstring; DS3b decides how it is used.
+  - Reason: composing component attestations needs each one to say how far it reaches; a default would claim more than the attester said.
+- D67 Attestation scopes: lineage, developers, providers, controllers. Each scope is one edge-kind family over an exact set of nodes and is never widened later; more coverage means a new scope.
+  - LINEAGE_SCOPE_KINDS (graph.py) = derived_from, distilled_from, trained_on_output_of, trained_on, uses_code_from, developed_with_tool, incorporates. It differs from LINEAGE_KINDS (the cycle check), which is unchanged.
+  - lineage: the edges of LINEAGE_SCOPE_KINDS out of the subject (direct), or out of the subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream). Incorporates edges are covered: without that, nothing vouches that a component list is complete, and no fact about a component could be FALSE.
+  - developers: the developed_by edges of the subject (direct), or of the subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).
+  - providers: the provided_by edges of the subject (direct), or of the subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).
+  - controllers: the controls edges into the subject entity (direct), or into it and every entity above it, through chains (upstream). It covers control however it arises, including through ownership; owns edges are not read as control.
+  - Subjects: controllers needs an entity; lineage, developers and providers need a model, dataset or software node.
+  - provider_and_control is removed. Reason: a software node's components may be provided by the named source (the DS3 fact software.incorporates_named_source_software), and no scope covered the provided_by edges of upstream nodes; and the control record around a provider is better attested on the provider entity itself, through controllers, by someone who can know it. Each scope is now one edge-kind family. This amends D52's scope list; nothing outside Product X and test fixtures used provider_and_control.
+  - Reason for developers: without it, no attestation covers who developed upstream models, so a lineage fact ending at the named source could never be FALSE; a separate scope keeps its grade separate.
+  - Reason for controllers on entities: "a third party controls both" can be FALSE only if the named source's controllers are known, and a vendor cannot vouch for them. This amends D52 (never an entity subject) for this scope only.
+- D68 Attestation subject checks (whole graph, one GraphError listing every problem): controllers needs an entity subject; every other scope needs a model, dataset or software subject (unchanged). One attestation per scope and subject (unchanged). Ids unique across nodes, edges and attestations (unchanged).
+- D69 schema_version stays 1. Making coverage required invalidates older graph files; the only real one is Product X, updated here. The test fixtures with attestations (valid/12, invalid/12-15) gained coverage: upstream and still fail only for their own reason; valid/12's provider_and_control attestation became providers. schemas/graph.schema.json and schemas/rule.schema.json are regenerated.
+- D70 Screening statements: the match file gains an optional top-level list, screenings (default empty), each {id, excluded_source, evidence}. Meaning: every entity node in this graph was checked against that excluded-source record, so an entity with no match counts as "checked, not matched" at the screening's grade. At most one screening per excluded_source. excluded_source must name a loaded record, as a match's does. Ids are unique across matches and screenings. Evidence uses the graph's evidence model.
+  - Reason: a missing match is as uninformative as a missing edge (D33); without a screening statement no named-source fact could be FALSE.
+- D71 Setting-facts file: src/downstream/settings.py. One YAML file per deployment setting, next to the graph (examples/product-x/setting-<id>.yaml), with setting_id, graph_id, subject and facts (fact string to {value, evidence}). value is YAML true or false only; a fact left out is UNKNOWN, and there is no "unknown" value. load_settings(path, graph, today, allowed) refuses, in one error listing every problem: a fact not in allowed; a fact not starting "context." or not matching D32's pattern; graph_id not matching the graph; a subject missing from the graph or not a software node; recorded_on after today; unknown fields; duplicate keys. The caller passes allowed (DS3b's fact-spec table will supply it); the loader hard-codes no fact names. It returns, keyed by fact string, a core Fact (TRUE or FALSE, graded from the evidence) plus the evidence. As in load_matches, schema errors are reported before the cross-checks run.
+- D72 Counsel flags: Rule gains counsel_flags, a tuple of CounselFlag {id, text}, default empty. id matches ^[a-z][a-z0-9_]{0,63}$; text is non-empty; ids are unique within a rule, and a duplicate is a RuleError naming the rule. Nothing renders them in DS3a.
+  - Reason: flags must travel with the rule to the output, not live only in docs.
+- D73 Product X:
+  - att-lineage gains coverage: upstream.
+  - att-provider becomes scope providers, coverage upstream; evidence unchanged.
+  - New att-developers (developers, product-x, upstream, documented), att-controllers-source-co (controllers, source-co, upstream, documented) and att-controllers-vendor-co (controllers, vendor-co, the entity e-provided points to; upstream, declared).
+  - matches.yaml gains screening scr-dhs (us-dhs-2026-01-named-source, documented).
+  - New setting-agency-it.yaml: context.civilian_agency_it_or_procurement true, context.nss_or_sci_system false, context.used_to_provide_to_civilian_agencies true, each declared.
+  - Nodes and edges unchanged (9 and 10); 5 attestations. New evidence blocks are recorded_on 2026-11-29, which amends D55's single date for these blocks only.
+- D74 Identity terms: no new property in the graph, match or setting schemas contains name, label, nationality, citizen, ethnic, language or country (D56). The D56 test now also covers the MatchFile and SettingFile schemas. Setting facts are keyed by the fact string, not by a "name" field.
+  - One exemption, keyed to its exact location: the printed_names property of the Match model in the match schema. Reason (D62, D63): printed_names refers to the order's own printed text, not an identity field. A property named printed_names anywhere else (graph schema, setting schema, or another model in the match schema) still fails. The test also fails if the exempted property no longer exists, saying the exemption is stale and should be removed.
+- This closes the D48 open item on the user-supplied setting-facts file.
+
+Open items:
+- DS3b uses coverage, the scopes and screenings in the FALSE walk.
+- DS3b renames the register's software.provider_and_control_record_declared_complete to match the providers and controllers scopes, and the FALSE walk for the affiliate facts uses providers on the software, controllers on each provider and on the named source, and the screening.
+- DS6 renders counsel flags (JSON and memo).
+- Multiple attestations per scope and subject stay out of v0 (D52 item).

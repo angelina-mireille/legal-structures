@@ -578,3 +578,46 @@ def test_node_kinds_match_graph() -> None:
 def test_committed_rule_schema_matches_model() -> None:
     """schemas/rule.schema.json is exactly what export_schema produces now."""
     assert RULE_SCHEMA_PATH.read_text(encoding="utf-8") == build_rule_schema()
+
+
+# ---- Counsel flags (DS3a: D72) -------------------------------------------------------------
+
+FLAG_A = {"id": "reading_open", "text": "Synthetic flag: which reading applies is for counsel."}
+FLAG_B = {"id": "date_reading", "text": "Synthetic flag: the start date is a reading."}
+
+
+def test_counsel_flags_absent_is_empty(pack: tuple[Path, Path]) -> None:
+    """A rule without counsel_flags loads with an empty tuple."""
+    write_rule(pack[0], make_rule())
+    assert load(pack).rules[0].counsel_flags == ()
+
+
+def test_counsel_flags_load(pack: tuple[Path, Path]) -> None:
+    """Valid flags load, in file order, as (id, text)."""
+    write_rule(pack[0], make_rule(counsel_flags=[FLAG_A, FLAG_B]))
+    flags = load(pack).rules[0].counsel_flags
+    assert [(f.id, f.text) for f in flags] == [
+        (FLAG_A["id"], FLAG_A["text"]),
+        (FLAG_B["id"], FLAG_B["text"]),
+    ]
+
+
+def test_duplicate_counsel_flag_id_names_the_rule(pack: tuple[Path, Path]) -> None:
+    """A repeated flag id is a RuleError naming the rule, not only its file."""
+    duplicate = {**FLAG_B, "id": FLAG_A["id"]}
+    write_rule(pack[0], make_rule(counsel_flags=[FLAG_A, duplicate]), name="other-file.yaml")
+    assert "TEST-MADE-001: duplicate counsel flag id: reading_open" in load_error(pack)
+
+
+@pytest.mark.parametrize("flag_id", ["Reading", "1reading", "reading-open", "", "a" * 65])
+def test_bad_counsel_flag_id_fails(pack: tuple[Path, Path], flag_id: str) -> None:
+    """A flag id is lowercase letters, digits and underscores, starting with a letter."""
+    write_rule(pack[0], make_rule(counsel_flags=[{**FLAG_A, "id": flag_id}]))
+    assert "counsel_flags.0.id" in load_error(pack)
+
+
+@pytest.mark.parametrize("text", ["", "   "])
+def test_empty_counsel_flag_text_fails(pack: tuple[Path, Path], text: str) -> None:
+    """A flag's text is never empty or blank."""
+    write_rule(pack[0], make_rule(counsel_flags=[{**FLAG_A, "text": text}]))
+    assert "counsel_flags.0.text" in load_error(pack)

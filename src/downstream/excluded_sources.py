@@ -6,7 +6,8 @@ this module holds no names. Which printed name anchors any test is not decided h
 
 A match file sits next to a graph and links a graph entity to a record, with an evidence
 block grading how well the user has shown that the entity is the one behind the cited
-printed names. The graph itself never holds names.
+printed names. It may also hold screening statements (DS3a): graded statements that every
+entity in the graph was checked against a record. The graph itself never holds names.
 
 Both loaders fail closed: they return a whole, valid result or raise one
 ExcludedSourceError listing every problem.
@@ -289,11 +290,27 @@ class Match(_Frozen):
         return names
 
 
+class Screening(_Frozen):
+    """A graded statement that every entity node in the graph was checked against a record.
+
+    An entity with no match for that record counts as "checked, not matched" at the
+    screening's grade (D70). How that is used is decided by the graph-to-facts mapping.
+    """
+
+    id: Id
+    excluded_source: SourceId
+    evidence: Evidence
+
+
 class MatchFile(_Frozen):
-    """A whole match file: the graph it belongs to and its matches."""
+    """A whole match file: the graph it belongs to, its matches and its screenings.
+
+    screenings is optional and defaults to empty.
+    """
 
     graph_id: Id
     matches: tuple[Match, ...]
+    screenings: tuple[Screening, ...] = ()
 
 
 def _match_problems(
@@ -339,6 +356,29 @@ def _match_problems(
             for name in match.printed_names
             if name not in known
         ]
+    return problems + _screening_problems(match_file.screenings, seen_ids, by_id)
+
+
+def _screening_problems(
+    screenings: tuple[Screening, ...], seen_ids: set[str], by_id: dict[str, ExcludedSource]
+) -> list[str]:
+    """Ids unique across matches and screenings; one screening per loaded record (D70)."""
+    problems: list[str] = []
+    first_by_record: dict[str, str] = {}
+    for screening in screenings:
+        if screening.id in seen_ids:
+            problems.append(f"duplicate id: {screening.id}")
+        seen_ids.add(screening.id)
+        record_id = screening.excluded_source
+        if record_id in first_by_record:
+            problems.append(
+                f"duplicate screening: {screening.id} repeats {first_by_record[record_id]}"
+                f" ({record_id})"
+            )
+        else:
+            first_by_record[record_id] = screening.id
+        if record_id not in by_id:
+            problems.append(f"screening {screening.id}: excluded source {record_id} is not loaded")
     return problems
 
 
