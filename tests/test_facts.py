@@ -24,6 +24,7 @@ from downstream.facts import (
     FactSet,
     Supplied,
     derive_facts,
+    scope_coverage,
 )
 from downstream.settings import LoadedSetting, SettingFact
 
@@ -140,6 +141,7 @@ _EDGE_EXTRAS: dict[str, dict[str, Any]] = {
     "derived_from": {"method": "fine_tune"},
     "owns": {"percent": 10, "basis": "equity"},
     "controls": {"means": "synthetic: board appointment right"},
+    "supports": {"means": "synthetic: shared office space"},
 }
 
 
@@ -167,11 +169,19 @@ class Case:
         return self
 
     def edge(
-        self, edge_id: str, kind: str, src: str, dst: str, grade: EvidenceGrade = DOCUMENTED
+        self,
+        edge_id: str,
+        kind: str,
+        src: str,
+        dst: str,
+        grade: EvidenceGrade = DOCUMENTED,
+        through: tuple[str, ...] = (),
     ) -> Case:
-        """Add an edge from src to dst."""
+        """Add an edge from src to dst; through is written only when non-empty."""
         item = {"id": edge_id, "kind": kind, "from": src, "to": dst, "evidence": evidence(grade)}
         item.update(_EDGE_EXTRAS.get(kind, {}))
+        if through:
+            item["through"] = list(through)
         self.edges.append(item)
         return self
 
@@ -939,3 +949,118 @@ def test_affiliate_true_path_edges_are_removed() -> None:
     assert result.facts[PROVIDED_AFF].value is TRUE
     assert result.facts[DEVELOPED_AFF].value is TRUE
     assert result.unassessed_paths == ()
+
+
+# ---- Owners, funders and supporters coverage (DS4b-core: D104, D105) --------------------
+
+OLD_SCOPES = ("lineage", "developers", "providers", "controllers")
+NEW_SCOPES = ("owners", "funders", "supporters")
+
+
+def mixed(new_coverage: str = "upstream", with_new: bool = True) -> Case:
+    """A graph mixing lineage, owns, controls, funds and supports edges around ven.
+
+    Owners of ven: a, then b above a. Controllers: c, then d above c. Funders: f (traced
+    through t), then g above f. Supporters: h (traced through t), then c above h. t appears
+    only in through lists. with_new=False leaves out the funds and supports edges and the
+    owners, funders and supporters attestations.
+    """
+    case = Case().node("sw", "software").node("m1", "model").node("m0", "model")
+    for entity in ("ven", "a", "b", "c", "d", "f", "g", "h", "t"):
+        case.node(entity, "entity")
+    (
+        case.edge("e-inc", "incorporates", "sw", "m1")
+        .edge("e-der", "derived_from", "m1", "m0")
+        .edge("e-dev", "developed_by", "sw", "ven")
+        .edge("e-prov", "provided_by", "sw", "ven")
+        .edge("e-dev-m0", "developed_by", "m0", "a")
+        .edge("e-own-a-ven", "owns", "a", "ven")
+        .edge("e-own-b-a", "owns", "b", "a")
+        .edge("e-ctl-c-ven", "controls", "c", "ven")
+        .edge("e-ctl-d-c", "controls", "d", "c")
+        .att("att-lin", "lineage", "sw")
+        .att("att-dev", "developers", "sw")
+        .att("att-prov", "providers", "sw")
+        .att("att-ctl", "controllers", "ven")
+    )
+    if with_new:
+        (
+            case.edge("e-fund-f-ven", "funds", "f", "ven", through=("t",))
+            .edge("e-fund-g-f", "funds", "g", "f")
+            .edge("e-sup-h-ven", "supports", "h", "ven", through=("t",))
+            .edge("e-sup-c-h", "supports", "c", "h")
+            .att("att-own", "owners", "ven", coverage=new_coverage)
+            .att("att-fund", "funders", "ven", coverage=new_coverage)
+            .att("att-sup", "supporters", "ven", coverage=new_coverage)
+        )
+    return case
+
+
+def covered(case: Case) -> dict[str, set[str]]:
+    """Scope -> the set of nodes it covers."""
+    return {scope: set(nodes) for scope, nodes in scope_coverage(case.graph()).items()}
+
+
+def test_new_scopes_direct_cover_only_the_subject() -> None:
+    """direct owners, funders and supporters cover exactly the subject entity."""
+    result = covered(mixed(new_coverage="direct"))
+    for scope in NEW_SCOPES:
+        assert result[scope] == {"ven"}, scope
+
+
+def test_new_scopes_upstream_walk_their_own_kind_only() -> None:
+    """upstream walks backwards over the scope's own edge kind and nothing else (D104)."""
+    result = covered(mixed())
+    assert result["owners"] == {"ven", "a", "b"}
+    assert result["funders"] == {"ven", "f", "g"}
+    assert result["supporters"] == {"ven", "h", "c"}
+    assert result["controllers"] == {"ven", "c", "d"}
+
+
+def test_new_scopes_cover_strongest_attestation() -> None:
+    """Each covered node maps to the scope's attestation, as for the existing scopes."""
+    coverage = scope_coverage(mixed().graph())
+    assert {node: att.id for node, att in coverage["owners"].items()} == {
+        "ven": "att-own",
+        "a": "att-own",
+        "b": "att-own",
+    }
+
+
+def test_through_only_entity_is_never_covered() -> None:
+    """An entity named only in a through list is covered by no scope (D104)."""
+    for coverage in ("upstream", "direct"):
+        result = covered(mixed(new_coverage=coverage))
+        for scope, nodes in result.items():
+            assert "t" not in nodes, (coverage, scope)
+
+
+def test_existing_scope_coverage_unchanged_by_new_edges() -> None:
+    """lineage, developers, providers and controllers cover the same nodes as without them."""
+    with_new = scope_coverage(mixed().graph())
+    without = scope_coverage(mixed(with_new=False).graph())
+    for scope in OLD_SCOPES:
+        assert {n: a.id for n, a in with_new[scope].items()} == {
+            n: a.id for n, a in without[scope].items()
+        }, scope
+    assert set(without["lineage"]) == {"sw", "m1", "m0"}
+    assert set(without["controllers"]) == {"ven", "c", "d"}
+
+
+def test_derive_facts_unchanged_by_new_scopes_and_edges() -> None:
+    """derive_facts runs with the new scopes present, and its facts do not move (D105)."""
+    plain = base().derive()
+    extended = (
+        base()
+        .node("fun", "entity")
+        .node("sup", "entity")
+        .node("via", "entity")
+        .edge("e-fund", "funds", "fun", "ven", through=("via",))
+        .edge("e-sup", "supports", "sup", "ven")
+        .edge("e-fund-src", "funds", "src", "fun")
+        .att("att-own", "owners", "ven")
+        .att("att-fund", "funders", "ven")
+        .att("att-sup", "supporters", "src", coverage="direct")
+        .derive()
+    )
+    assert extended.facts == plain.facts

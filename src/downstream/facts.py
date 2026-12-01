@@ -409,23 +409,56 @@ def _closure(entity: str, ctx: _Context) -> set[str]:
     return {entity} | _controllers_above(entity, ctx.in_edges)
 
 
+# Entity scope -> the one edge kind its upstream coverage walks backwards (D77, D104).
+_ENTITY_SCOPE_EDGE: Final[Mapping[str, str]] = {
+    "controllers": "controls",
+    "owners": "owns",
+    "funders": "funds",
+    "supporters": "supports",
+}
+
+
+def _entities_above(entity: str, in_edges: Mapping[str, tuple[Edge, ...]], kind: str) -> set:
+    """Every entity with a chain of edges of kind leading to entity (not entity itself).
+
+    Only edge endpoints are read; through lists are never walked (D104).
+    """
+    seen: set[str] = set()
+    todo = [entity]
+    while todo:
+        for edge in in_edges.get(todo.pop(), ()):
+            if edge.kind == kind and edge.from_ not in seen and edge.from_ != entity:
+                seen.add(edge.from_)
+                todo.append(edge.from_)
+    return seen
+
+
 def _coverage(
     graph: Graph,
     out_edges: Mapping[str, tuple[Edge, ...]],
     in_edges: Mapping[str, tuple[Edge, ...]],
 ) -> dict[str, dict[str, Attestation]]:
-    """For each scope, each covered node mapped to its strongest attestation (D77).
+    """For each scope, each covered node mapped to its strongest attestation (D77, D105).
 
     Ties keep the attestation with the smallest id.
     """
     coverage: dict[str, dict[str, Attestation]] = {
-        scope: {} for scope in ("lineage", "developers", "providers", "controllers")
+        scope: {}
+        for scope in (
+            "lineage",
+            "developers",
+            "providers",
+            "controllers",
+            "owners",
+            "funders",
+            "supporters",
+        )
     }
     for att in sorted(graph.attestations, key=lambda a: a.id):
         nodes = {att.subject}
         if att.coverage == "upstream":
-            if att.scope == "controllers":
-                nodes |= _controllers_above(att.subject, in_edges)
+            if att.scope in _ENTITY_SCOPE_EDGE:
+                nodes |= _entities_above(att.subject, in_edges, _ENTITY_SCOPE_EDGE[att.scope])
             else:
                 nodes |= _reach(att.subject, out_edges, LINEAGE_SCOPE_KINDS)
         by_node = coverage[att.scope]
@@ -454,6 +487,20 @@ def _context(graph: Graph, subject_id: str, matches: MatchFile, record: Excluded
         named={m.entity: m for m in matches.matches if m.excluded_source == record.id},
         screening=next((s for s in matches.screenings if s.excluded_source == record.id), None),
         coverage=_coverage(graph, out_t, in_t),
+    )
+
+
+def scope_coverage(graph: Graph) -> dict[str, dict[str, Attestation]]:
+    """Scope -> covered node -> its strongest attestation, for every scope (D77, D105)."""
+    out_edges: dict[str, list[Edge]] = {}
+    in_edges: dict[str, list[Edge]] = {}
+    for edge in graph.edges:
+        out_edges.setdefault(edge.from_, []).append(edge)
+        in_edges.setdefault(edge.to, []).append(edge)
+    return _coverage(
+        graph,
+        {node: tuple(edges) for node, edges in out_edges.items()},
+        {node: tuple(edges) for node, edges in in_edges.items()},
     )
 
 

@@ -2,7 +2,7 @@
   "$defs": {
     "Attestation": {
       "additionalProperties": false,
-      "description": "A graded statement that the graph's record for this scope around the subject is complete.\n\ncoverage (required, no default; D66) says how far the statement reaches:\n- direct: only the subject's own edges of the scope's kinds;\n- upstream: those edges of the subject and of every node upstream of it (for\n  controllers: every entity above it, through chains).\n\nEach scope is an exact set of edge kinds over an exact set of nodes and is never\nwidened later; more coverage means a new scope (D67).\n- lineage: the edges of LINEAGE_SCOPE_KINDS out of the subject (direct), or out of the\n  subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- developers: the developed_by edges of the subject (direct), or of the subject and\n  every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- providers: the provided_by edges of the subject (direct), or of the subject and every\n  node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- controllers: the controls edges into the subject entity (direct), or into it and every\n  entity above it, through chains (upstream). It covers control however it arises,\n  including through ownership; owns edges are not read as control.\n\ncontrollers is about an entity; the other scopes are about a model, dataset or software\nnode. An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3b,\nD33) decides how it is used.",
+      "description": "A graded statement that the graph's record for this scope around the subject is complete.\n\ncoverage (required, no default; D66) says how far the statement reaches:\n- direct: only the subject's own edges of the scope's kinds;\n- upstream: those edges of the subject and of every node upstream of it (for\n  controllers: every entity above it, through chains).\n\nEach scope is an exact set of edge kinds over an exact set of nodes and is never\nwidened later; more coverage means a new scope (D67).\n- lineage: the edges of LINEAGE_SCOPE_KINDS out of the subject (direct), or out of the\n  subject and every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- developers: the developed_by edges of the subject (direct), or of the subject and\n  every node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- providers: the provided_by edges of the subject (direct), or of the subject and every\n  node reached from it over LINEAGE_SCOPE_KINDS edges (upstream).\n- controllers: the controls edges into the subject entity (direct), or into it and every\n  entity above it, through chains (upstream). It covers control however it arises,\n  including through ownership; owns edges are not read as control.\n- owners: the owns edges into the subject entity (direct), or into it and every entity\n  above it, through chains of owns edges (upstream) (D104).\n- funders: the funds edges into the subject entity (direct), or into it and every entity\n  above it, through chains of funds edges (upstream) (D104).\n- supporters: the supports edges into the subject entity (direct), or into it and every\n  entity above it, through chains of supports edges (upstream) (D104).\nEach of owners, funders and supporters covers exactly one edge kind; through lists are\nnot walked and confer no coverage.\n\ncontrollers, owners, funders and supporters are about an entity; the other scopes are\nabout a model, dataset or software node. An attestation makes nothing FALSE by itself;\nthe graph-to-facts mapping (DS3b, D33) decides how it is used.",
       "properties": {
         "coverage": {
           "enum": [
@@ -25,7 +25,10 @@
             "lineage",
             "developers",
             "providers",
-            "controllers"
+            "controllers",
+            "owners",
+            "funders",
+            "supporters"
           ],
           "title": "Scope",
           "type": "string"
@@ -356,6 +359,53 @@
       "title": "Evidence",
       "type": "object"
     },
+    "FundsEdge": {
+      "additionalProperties": false,
+      "description": "One entity funds another: from the backer to the backed, as for controls (D100).\n\nthrough is the ordered route of traced funding, as entity ids; empty means direct.\nthrough ids are not edges and create no edges (D102).",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "from": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "From",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "funds",
+          "title": "Kind",
+          "type": "string"
+        },
+        "through": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Through",
+          "type": "array"
+        },
+        "to": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "evidence",
+        "kind"
+      ],
+      "title": "FundsEdge",
+      "type": "object"
+    },
     "IncorporatesEdge": {
       "additionalProperties": false,
       "description": "Software that contains a model, dataset or other software.",
@@ -557,6 +607,60 @@
       "title": "SoftwareNode",
       "type": "object"
     },
+    "SupportsEdge": {
+      "additionalProperties": false,
+      "description": "One entity supports another: from the backer to the backed (D101).\n\nmeans describes the support. through is the ordered route of traced support, as\nentity ids; empty means direct. through ids are not edges and create no edges (D102).",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "from": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "From",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "supports",
+          "title": "Kind",
+          "type": "string"
+        },
+        "means": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Means",
+          "type": "string"
+        },
+        "through": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "type": "string"
+          },
+          "title": "Through",
+          "type": "array"
+        },
+        "to": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "evidence",
+        "kind",
+        "means"
+      ],
+      "title": "SupportsEdge",
+      "type": "object"
+    },
     "TrainedOnEdge": {
       "additionalProperties": false,
       "description": "A model trained on a dataset.",
@@ -692,9 +796,11 @@
             "developed_by": "#/$defs/DevelopedByEdge",
             "developed_with_tool": "#/$defs/DevelopedWithToolEdge",
             "distilled_from": "#/$defs/DistilledFromEdge",
+            "funds": "#/$defs/FundsEdge",
             "incorporates": "#/$defs/IncorporatesEdge",
             "owns": "#/$defs/OwnsEdge",
             "provided_by": "#/$defs/ProvidedByEdge",
+            "supports": "#/$defs/SupportsEdge",
             "trained_on": "#/$defs/TrainedOnEdge",
             "trained_on_output_of": "#/$defs/TrainedOnOutputOfEdge",
             "uses_code_from": "#/$defs/UsesCodeFromEdge"
@@ -734,6 +840,12 @@
           },
           {
             "$ref": "#/$defs/ControlsEdge"
+          },
+          {
+            "$ref": "#/$defs/FundsEdge"
+          },
+          {
+            "$ref": "#/$defs/SupportsEdge"
           }
         ]
       },

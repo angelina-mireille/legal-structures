@@ -49,9 +49,11 @@ EDGE_ENDPOINTS: Final[dict[str, tuple[frozenset[str], frozenset[str]]]] = {
     "provided_by": (frozenset({"model", "dataset", "software"}), frozenset({"entity"})),
     "owns": (frozenset({"entity"}), frozenset({"entity"})),
     "controls": (frozenset({"entity"}), frozenset({"entity"})),
+    "funds": (frozenset({"entity"}), frozenset({"entity"})),
+    "supports": (frozenset({"entity"}), frozenset({"entity"})),
 }
 
-# Edge kinds that must not form a cycle (owns and controls may be circular).
+# Edge kinds that must not form a cycle (owns, controls, funds and supports may be circular).
 LINEAGE_KINDS: Final[frozenset[str]] = frozenset(
     {"derived_from", "distilled_from", "trained_on_output_of", "trained_on"}
 )
@@ -74,8 +76,12 @@ LINEAGE_SCOPE_KINDS: Final[frozenset[str]] = frozenset(
 # Node kinds a lineage, developers or providers attestation may be about.
 ATTESTATION_SUBJECT_KINDS: Final[frozenset[str]] = frozenset({"model", "dataset", "software"})
 
-# Node kinds a controllers attestation may be about (D68).
+# Node kinds a controllers, owners, funders or supporters attestation may be about (D68, D104).
 CONTROLLERS_SUBJECT_KINDS: Final[frozenset[str]] = frozenset({"entity"})
+
+# Scopes whose subject is an entity (D68, D104); every other scope needs a model, dataset or
+# software subject.
+ENTITY_SCOPES: Final[frozenset[str]] = frozenset({"controllers", "owners", "funders", "supporters"})
 
 MISSING_GRADE_MESSAGE: Final[str] = "a stated fact cannot be graded missing; leave it out instead"
 
@@ -259,6 +265,29 @@ class ControlsEdge(_EdgeBase):
     means: NonEmptyText
 
 
+class FundsEdge(_EdgeBase):
+    """One entity funds another: from the backer to the backed, as for controls (D100).
+
+    through is the ordered route of traced funding, as entity ids; empty means direct.
+    through ids are not edges and create no edges (D102).
+    """
+
+    kind: Literal["funds"]
+    through: tuple[Id, ...] = ()
+
+
+class SupportsEdge(_EdgeBase):
+    """One entity supports another: from the backer to the backed (D101).
+
+    means describes the support. through is the ordered route of traced support, as
+    entity ids; empty means direct. through ids are not edges and create no edges (D102).
+    """
+
+    kind: Literal["supports"]
+    means: NonEmptyText
+    through: tuple[Id, ...] = ()
+
+
 Edge = Annotated[
     DerivedFromEdge
     | DistilledFromEdge
@@ -270,7 +299,9 @@ Edge = Annotated[
     | DevelopedByEdge
     | ProvidedByEdge
     | OwnsEdge
-    | ControlsEdge,
+    | ControlsEdge
+    | FundsEdge
+    | SupportsEdge,
     Field(discriminator="kind"),
 ]
 
@@ -297,14 +328,24 @@ class Attestation(_Frozen):
     - controllers: the controls edges into the subject entity (direct), or into it and every
       entity above it, through chains (upstream). It covers control however it arises,
       including through ownership; owns edges are not read as control.
+    - owners: the owns edges into the subject entity (direct), or into it and every entity
+      above it, through chains of owns edges (upstream) (D104).
+    - funders: the funds edges into the subject entity (direct), or into it and every entity
+      above it, through chains of funds edges (upstream) (D104).
+    - supporters: the supports edges into the subject entity (direct), or into it and every
+      entity above it, through chains of supports edges (upstream) (D104).
+    Each of owners, funders and supporters covers exactly one edge kind; through lists are
+    not walked and confer no coverage.
 
-    controllers is about an entity; the other scopes are about a model, dataset or software
-    node. An attestation makes nothing FALSE by itself; the graph-to-facts mapping (DS3b,
-    D33) decides how it is used.
+    controllers, owners, funders and supporters are about an entity; the other scopes are
+    about a model, dataset or software node. An attestation makes nothing FALSE by itself;
+    the graph-to-facts mapping (DS3b, D33) decides how it is used.
     """
 
     id: Id
-    scope: Literal["lineage", "developers", "providers", "controllers"]
+    scope: Literal[
+        "lineage", "developers", "providers", "controllers", "owners", "funders", "supporters"
+    ]
     subject: Id
     coverage: Literal["upstream", "direct"]
     evidence: Evidence
@@ -331,6 +372,7 @@ class Graph(_Frozen):
         problems = (
             _duplicate_ids(self.nodes, self.edges, self.attestations)
             + _endpoint_problems(self.nodes, self.edges)
+            + _through_problems(self.nodes, self.edges)
             + _duplicate_edges(self.edges)
             + _lineage_cycles(self.nodes, self.edges)
             + _attestation_problems(self.nodes, self.attestations)
@@ -372,13 +414,42 @@ def _endpoint_problems(nodes: tuple[Node, ...], edges: tuple[Edge, ...]) -> list
     return problems
 
 
-def _duplicate_edges(edges: tuple[Edge, ...]) -> list[str]:
-    """No two edges share kind, from and to; owns edges may differ by basis."""
-    first_by_key: dict[tuple[str, str, str, str | None], str] = {}
+def _through_problems(nodes: tuple[Node, ...], edges: tuple[Edge, ...]) -> list[str]:
+    """Each through id exists, is an entity, is neither endpoint, and appears once (D102)."""
+    kind_of = {node.id: node.kind for node in nodes}
     problems: list[str] = []
     for edge in edges:
-        basis = edge.basis if isinstance(edge, OwnsEdge) else None
-        key = (edge.kind, edge.from_, edge.to, basis)
+        if not isinstance(edge, (FundsEdge, SupportsEdge)):
+            continue
+        prefix = f"edge {edge.id} ({edge.kind}): through id"
+        seen: set[str] = set()
+        for ref in edge.through:
+            if ref not in kind_of:
+                problems.append(f"{prefix} {ref} does not exist")
+            elif kind_of[ref] != "entity":
+                problems.append(f"{prefix} {ref} has kind {kind_of[ref]}; allowed: entity")
+            if ref == edge.from_:
+                problems.append(f"{prefix} {ref} is the edge's from-node")
+            if ref == edge.to:
+                problems.append(f"{prefix} {ref} is the edge's to-node")
+            if ref in seen:
+                problems.append(f"{prefix} {ref} is repeated")
+            seen.add(ref)
+    return problems
+
+
+def _duplicate_edges(edges: tuple[Edge, ...]) -> list[str]:
+    """No two edges share kind, from and to; owns edges may differ by basis, and funds and
+    supports edges by through (D103)."""
+    first_by_key: dict[tuple[str, str, str, str | tuple[str, ...] | None], str] = {}
+    problems: list[str] = []
+    for edge in edges:
+        extra: str | tuple[str, ...] | None = None
+        if isinstance(edge, OwnsEdge):
+            extra = edge.basis
+        elif isinstance(edge, (FundsEdge, SupportsEdge)):
+            extra = edge.through
+        key = (edge.kind, edge.from_, edge.to, extra)
         if key in first_by_key:
             problems.append(
                 f"duplicate edge: {edge.id} repeats {first_by_key[key]}"
@@ -435,7 +506,7 @@ def _attestation_problems(
     problems: list[str] = []
     for att in attestations:
         allowed = (
-            CONTROLLERS_SUBJECT_KINDS if att.scope == "controllers" else ATTESTATION_SUBJECT_KINDS
+            CONTROLLERS_SUBJECT_KINDS if att.scope in ENTITY_SCOPES else ATTESTATION_SUBJECT_KINDS
         )
         if att.subject not in kind_of:
             problems.append(f"attestation {att.id}: subject {att.subject} does not exist")

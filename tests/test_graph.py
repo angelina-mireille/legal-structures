@@ -459,3 +459,193 @@ def test_identity_term_exemptions_are_not_stale() -> None:
     triples = all_schema_triples()
     for exemption in sorted(IDENTITY_TERM_EXEMPTIONS):
         assert exemption in triples, f"identity-term exemption {exemption} is stale; remove it"
+
+
+# ---- Funds and supports edges, through lists, entity scopes (DS4b-core: D100-D104) ----
+
+# Three entities, one model, one dataset, one software node; edges and attestations appended.
+TRACED_NODES = f"""\
+schema_version: 1
+graph_id: inline-traced
+nodes:
+  - id: backer-1
+    kind: entity
+    entity_type: organisation
+    evidence: {EVIDENCE}
+  - id: backed-1
+    kind: entity
+    entity_type: organisation
+    evidence: {EVIDENCE}
+  - id: route-1
+    kind: entity
+    entity_type: organisation
+    evidence: {EVIDENCE}
+  - id: route-2
+    kind: entity
+    entity_type: individual
+    evidence: {EVIDENCE}
+  - id: model-1
+    kind: model
+    evidence: {EVIDENCE}
+  - id: dataset-1
+    kind: dataset
+    evidence: {EVIDENCE}
+  - id: product-1
+    kind: software
+    form: application
+    evidence: {EVIDENCE}
+"""
+
+ENTITY_SCOPES = ("owners", "funders", "supporters")
+
+
+def traced_edge(
+    edge_id: str,
+    kind: str,
+    src: str = "backer-1",
+    dst: str = "backed-1",
+    through: list[str] | None = None,
+    means: str | None = "synthetic: shared office space",
+) -> str:
+    """One funds or supports edge as YAML list text; means is written for supports only."""
+    lines = [
+        f"  - id: {edge_id}",
+        f"    kind: {kind}",
+        f"    from: {src}",
+        f"    to: {dst}",
+    ]
+    if kind == "supports" and means is not None:
+        lines.append(f"    means: {json.dumps(means)}")
+    if through is not None:
+        lines.append(f"    through: [{', '.join(through)}]")
+    lines.append(f"    evidence: {EVIDENCE}")
+    return "\n".join(lines) + "\n"
+
+
+def traced_graph(*edges: str, attestations: tuple[str, ...] = ()) -> str:
+    """TRACED_NODES plus the given edges and attestations."""
+    text = TRACED_NODES + ("edges:\n" + "".join(edges) if edges else "edges: []\n")
+    if attestations:
+        text += "attestations:\n" + "".join(attestations)
+    return text
+
+
+@pytest.mark.parametrize("through", [None, ["route-1", "route-2"]])
+def test_funds_edge_loads(tmp_path: Path, through: list[str] | None) -> None:
+    """A funds edge loads with or without through; through defaults to empty (direct)."""
+    graph = load_graph(write(tmp_path, traced_graph(traced_edge("e-1", "funds", through=through))))
+    edge = graph.edges[0]
+    assert (edge.kind, edge.from_, edge.to) == ("funds", "backer-1", "backed-1")
+    assert edge.through == (tuple(through) if through else ())
+
+
+@pytest.mark.parametrize("through", [None, ["route-1"]])
+def test_supports_edge_loads(tmp_path: Path, through: list[str] | None) -> None:
+    """A supports edge loads with means, with or without through."""
+    graph = load_graph(
+        write(tmp_path, traced_graph(traced_edge("e-1", "supports", through=through)))
+    )
+    edge = graph.edges[0]
+    assert (edge.kind, edge.from_, edge.to) == ("supports", "backer-1", "backed-1")
+    assert edge.means == "synthetic: shared office space"
+    assert edge.through == (tuple(through) if through else ())
+
+
+@pytest.mark.parametrize("means", [None, "", "   "])
+def test_supports_needs_non_empty_means(tmp_path: Path, means: str | None) -> None:
+    """supports without means, or with empty or whitespace-only means, is refused."""
+    message = load_error(tmp_path, traced_graph(traced_edge("e-1", "supports", means=means)))
+    assert "supports.means" in message
+
+
+@pytest.mark.parametrize("kind", ["funds", "supports"])
+@pytest.mark.parametrize(
+    ("end", "src", "dst", "bad"),
+    [("from", "model-1", "backed-1", "model-1"), ("to", "backer-1", "dataset-1", "dataset-1")],
+)
+def test_traced_edge_endpoints_must_be_entities(
+    tmp_path: Path, kind: str, end: str, src: str, dst: str, bad: str
+) -> None:
+    """funds and supports run entity -> entity; any other endpoint kind is refused."""
+    message = load_error(tmp_path, traced_graph(traced_edge("e-1", kind, src=src, dst=dst)))
+    bad_kind = "model" if bad == "model-1" else "dataset"
+    assert f"edge e-1 ({kind}): {end}-node {bad} has kind {bad_kind}; allowed: entity" in message
+
+
+@pytest.mark.parametrize("kind", ["funds", "supports"])
+@pytest.mark.parametrize(
+    ("through", "expected"),
+    [
+        (["route-9"], "edge e-1 ({kind}): through id route-9 does not exist"),
+        (["model-1"], "edge e-1 ({kind}): through id model-1 has kind model; allowed: entity"),
+        (["backer-1"], "edge e-1 ({kind}): through id backer-1 is the edge's from-node"),
+        (["backed-1"], "edge e-1 ({kind}): through id backed-1 is the edge's to-node"),
+        (["route-1", "route-2", "route-1"], "edge e-1 ({kind}): through id route-1 is repeated"),
+    ],
+)
+def test_through_problems(tmp_path: Path, kind: str, through: list[str], expected: str) -> None:
+    """Each through problem has its own error naming the offending id (D102)."""
+    message = load_error(tmp_path, traced_graph(traced_edge("e-1", kind, through=through)))
+    assert expected.format(kind=kind) in message
+
+
+@pytest.mark.parametrize("kind", ["funds", "supports"])
+@pytest.mark.parametrize("through", [None, ["route-1"]])
+def test_exact_duplicate_traced_edge_refused(
+    tmp_path: Path, kind: str, through: list[str] | None
+) -> None:
+    """Two edges with the same kind, from, to and through are refused (D103)."""
+    message = load_error(
+        tmp_path,
+        traced_graph(
+            traced_edge("e-1", kind, through=through), traced_edge("e-2", kind, through=through)
+        ),
+    )
+    assert f"duplicate edge: e-2 repeats e-1 ({kind} backer-1 -> backed-1)" in message
+
+
+@pytest.mark.parametrize("kind", ["funds", "supports"])
+def test_traced_edges_differing_by_through_coexist(tmp_path: Path, kind: str) -> None:
+    """Same from and to with different through lists, one empty, all load (D103)."""
+    graph = load_graph(
+        write(
+            tmp_path,
+            traced_graph(
+                traced_edge("e-1", kind),
+                traced_edge("e-2", kind, through=["route-1"]),
+                traced_edge("e-3", kind, through=["route-1", "route-2"]),
+                traced_edge("e-4", kind, through=["route-2", "route-1"]),
+            ),
+        )
+    )
+    assert [edge.id for edge in graph.edges] == ["e-1", "e-2", "e-3", "e-4"]
+
+
+@pytest.mark.parametrize("coverage", COVERAGES)
+@pytest.mark.parametrize("scope", ENTITY_SCOPES)
+def test_entity_scopes_accepted_on_entity(tmp_path: Path, scope: str, coverage: str) -> None:
+    """owners, funders and supporters are about an entity (D104)."""
+    graph = load_graph(
+        write(
+            tmp_path,
+            traced_graph(attestations=(attestation("att-1", scope, "backed-1", coverage),)),
+        )
+    )
+    att = graph.attestations[0]
+    assert (att.scope, att.subject, att.coverage) == (scope, "backed-1", coverage)
+
+
+@pytest.mark.parametrize(
+    ("subject", "kind"),
+    [("model-1", "model"), ("dataset-1", "dataset"), ("product-1", "software")],
+)
+@pytest.mark.parametrize("scope", ENTITY_SCOPES)
+def test_entity_scopes_refused_on_non_entity(
+    tmp_path: Path, scope: str, subject: str, kind: str
+) -> None:
+    """owners, funders and supporters on a model, dataset or software node are refused."""
+    message = load_error(
+        tmp_path, traced_graph(attestations=(attestation("att-1", scope, subject),))
+    )
+    assert f"attestation att-1 ({scope}): subject {subject} has kind {kind}" in message
+    assert "allowed: entity" in message
