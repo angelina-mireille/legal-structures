@@ -1,0 +1,13 @@
+# Source record: P.L. 115-232, whole PDF stored (copied byte for byte with cp; hash re-checked after the copy).
+# Star Print: a corrected reprint, per the cover (p. 1).
+# s. 238(g) is not marked amended in the current statutory note and is identical to the enacted text (checked 2026-12-01 against a secondary reproduction; official OLRC check pending).
+# A FY2027 NDAA floor amendment (16 Jun 2026) would redesignate s. 238(f) and (g); enactment not checked. Re-check before publishing.
+# Title read from p. 1 with macOS PDFKit (pdftotext is not installed here); line 1 and the title (lines 2-3, joined with a space) joined with ': ' (not printed).
+id: pl-115-232
+title: "PUBLIC LAW 115–232—AUG. 13, 2018: JOHN S. MCCAIN NATIONAL DEFENSE AUTHORIZATION ACT FOR FISCAL YEAR 2019"
+publisher: "U.S. Government Publishing Office, via govinfo.gov"
+url: "https://www.govinfo.gov/content/pkg/PLAW-115publ232/pdf/PLAW-115publ232.pdf"
+retrieved: 2026-12-01
+sha256: 46927b5a8580d24789fde05d95a9b6b2edabda4396fe1c2d30545a7352c7563c
+stored: true
+text_file: sources/text/pl-115-232.pdf

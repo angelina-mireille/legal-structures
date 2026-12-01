@@ -897,3 +897,63 @@ usual two-space indent, which is not part of the text.
   - Active Date: Jul 10, 2025
   - Termination Date: Indefinite"
 - For: DS4c (US-DOW); DS4a excluded-source records
+
+## P.L. 115-232 (pl-115-232)
+
+The stored PDF (SHA-256 checked against its record first) has a text layer. The entry
+is copied by script; see its Capture line. One text-layer line per line; continuation
+lines carry the usual two-space indent, which is not part of the text.
+
+### P.L. 115-232 s. 238(g)
+- Source: pl-115-232 (retrieved 2026-12-01)
+- Page: PDF p.63-64 / 132 Stat. 1697-1698
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; cut by script 2026-12-01 from '(g) ARTIFICIAL INTELLIGENCE DEFINED' to the end of s. 238; line breaks as the text layer stores them (hyphen-broken words at printed line ends, including 'communication' and 'communicating', stored whole); printed curly double quotes as two single quotes (‘‘ ’’); small capitals as capitals; printer's tracking text and running heads removed; page break left out (range in Page); checked by AM against the page images 2026-12-01; copied into this file by script from AM's checked extract (sha256 d84819bac36be8ce832c06404faa8db971c83295f501ee69b35486b49eaa5c10)
+- Text: "(g) ARTIFICIAL INTELLIGENCE DEFINED.—In this section, the
+  term ‘‘artificial intelligence’’ includes the following:
+  (1) Any artificial system that performs tasks under varying
+  and unpredictable circumstances without significant human
+  oversight, or that can learn from experience and improve
+  performance when exposed to data sets.
+  (2) An artificial system developed in computer software,
+  physical hardware, or other context that solves tasks requiring
+  human-like perception, cognition, planning, learning, communication, or physical action.
+  (3) An artificial system designed to think or act like a
+  human, including cognitive architectures and neural networks.
+  (4) A set of techniques, including machine learning, that
+  is designed to approximate a cognitive task.
+  (5) An artificial system designed to act rationally, including
+  an intelligent software agent or embodied robot that achieves
+  goals using perception, planning, reasoning, learning, communicating, decision making, and acting."
+- For: DS4c (s. 1532(c)(1) definition)
+
+## 15 U.S.C. 9401 (usc-15-9401)
+
+The stored PDF (SHA-256 checked against its record first) has a text layer, set in two
+columns. The entry is copied by script; see its Capture line. One text-layer line per
+line; continuation lines carry the usual two-space indent, which is not part of the text.
+
+### 15 U.S.C. 9401(1)-(3)
+- Source: usc-15-9401 (retrieved 2026-12-01)
+- Page: PDF p.1 / US Code 2024 ed. p.2569
+- Capture: PDF text layer (pdftotext, default mode) of the stored source; each column of p. 2569 cut by script 2026-12-01 with a crop box, because default mode interleaves the two columns; column break left out; one labelled correction: the text layer reads 'humanbased', the page prints 'human-' at a line end, and the entry reads 'human-based' (AM's check against the page image, 2026-12-01); checked by AM against the page images 2026-12-01; copied into this file by script from AM's checked extract (sha256 89c4ccf1392961809dd3f56789010c7eb0552bb55a6ac377821df105eafe9b75)
+- Text: "§ 9401. Definitions
+  In this chapter:
+  (1) Advisory Committee
+  The term ‘‘Advisory Committee’’ means the
+  National Artificial Intelligence Advisory Committee established under section 9414(a) of this
+  title.
+  (2) Agency head
+  The term ‘‘agency head’’ means the head of
+  any Executive agency (as defined in section
+  105 of title 5).
+  (3) Artificial intelligence
+  The term ‘‘artificial intelligence’’ means a
+  machine-based system that can, for a given set
+  of human-defined objectives, make predictions, recommendations or decisions influencing real or virtual environments. Artificial
+  intelligence systems use machine and human-based inputs to—
+  (A) perceive real and virtual environments;
+  (B) abstract such perceptions into models
+  through analysis in an automated manner;
+  and
+  (C) use model inference to formulate options for information or action."
+- For: DS4c (s. 1532(c)(1) definition)
