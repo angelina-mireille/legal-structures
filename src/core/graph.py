@@ -4,8 +4,10 @@ The graph records facts only (what was built from what, who owns or controls who
 and how well each fact is evidenced). It holds no legal tests, thresholds, readings
 or source names; those belong to rules.
 
-Edge direction runs from the dependent thing to its source: "B distilled_from T"
-is written from: B, to: T.
+Lineage and party edges run from the dependent thing to its source: "B distilled_from T"
+is written from: B, to: T. owns, controls, funds and supports edges run from the owner,
+controller or backer to the entity owned, controlled or backed (owns D122, controls D77,
+funds D100, supports D101).
 
 Attestations are graded statements that part of the record is complete; what they imply
 is decided by the graph-to-facts mapping, not here.

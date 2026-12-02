@@ -13,6 +13,7 @@ htmlcov/
 # Local secrets and notes
 .env
 CLAUDE.local.md
+.claude/settings.local.json
 
 # macOS
 .DS_Store
