@@ -18,7 +18,9 @@ from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph
 from downstream.excluded_sources import ExcludedSource, MatchFile, load_excluded_sources
 from downstream.facts import (
+    ALL_FACT_SPECS,
     FACT_SPECS,
+    FACT_TABLES,
     SUPPLIED_FACTS,
     FactsError,
     FactSet,
@@ -122,6 +124,12 @@ EXPECTED_FLAGS = {
     DATASET: ("lineage_depth",),
     **{name: () for name in CONTEXT_FACTS},
 }
+
+
+@pytest.fixture(autouse=True)
+def _test_regime_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The synthetic TEST record reads the DHS table (D123); production has no TEST entry."""
+    monkeypatch.setitem(FACT_TABLES, "TEST", FACT_SPECS)
 
 
 # ---- Builders ------------------------------------------------------------------------
@@ -814,9 +822,11 @@ def test_every_table_fact_is_emitted() -> None:
 
 
 def test_supplied_facts_constant() -> None:
-    """SUPPLIED_FACTS equals the table's supplied entries."""
-    expected = {spec.fact for spec in FACT_SPECS if isinstance(spec.pattern, Supplied)}
-    assert SUPPLIED_FACTS == frozenset(expected) == frozenset(CONTEXT_FACTS)
+    """SUPPLIED_FACTS is every table's supplied entries; the DHS ones are its three."""
+    expected = {spec.fact for spec in ALL_FACT_SPECS if isinstance(spec.pattern, Supplied)}
+    assert SUPPLIED_FACTS == frozenset(expected)
+    dhs = {spec.fact for spec in FACT_SPECS if isinstance(spec.pattern, Supplied)}
+    assert dhs == set(CONTEXT_FACTS)
 
 
 def register_facts(section: str) -> set[str]:
@@ -828,8 +838,8 @@ def register_facts(section: str) -> set[str]:
 
 
 def test_table_equals_register() -> None:
-    """The table's software. and context. facts equal the register's rows."""
-    table = {spec.fact for spec in FACT_SPECS}
+    """All tables' software. and context. facts equal the register's rows (D123)."""
+    table = {spec.fact for spec in ALL_FACT_SPECS}
     assert {f for f in table if f.startswith("software.")} == register_facts("software.")
     assert {f for f in table if f.startswith("context.")} == register_facts("context.")
 

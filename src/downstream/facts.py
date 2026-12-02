@@ -4,27 +4,38 @@ derive_facts turns a graph, a match file, one excluded-source record and a loade
 into the evaluator's facts for one software subject, with a derivation record for each
 fact and a list of unassessed paths. It decides no legal outcome; rules do (DS3c).
 
-The fact-spec table (FACT_SPECS) is data only: each entry names a fact, one of four
-pattern types with its parameters, a memo label and the fact-level counsel flags.
+The fact-spec tables are data only: each entry names a fact, one of five pattern types
+with its parameters, a memo label and the fact-level counsel flags. FACT_SPECS is the DHS
+table; S1532_FACT_SPECS is the P.L. 119-60 s. 1532 table (DS4b-mapping-1, D123), and
+derive_facts picks the table by the record's regime (FACT_TABLES).
 
 Fail closed (D33, D76): a derived fact is TRUE when a qualifying path exists, graded at
 the weakest link of the strongest path (the match counts as the last link). It is FALSE
 only when no path exists and the completeness evidence for its pattern (attestations and
 the record's screening) is present, graded at the weakest piece used. Otherwise UNKNOWN.
+A legal gap (D126) or a fact gap also makes a fact UNKNOWN, never FALSE.
 
 Pure: no I/O, no clock, and inputs are never changed. This module names no source.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Annotated, Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.evaluator import GRADE_RANK, Fact, TriValue
-from core.graph import LINEAGE_SCOPE_KINDS, Attestation, Edge, EvidenceGrade, Graph
+from core.graph import (
+    LINEAGE_SCOPE_KINDS,
+    Attestation,
+    Edge,
+    EvidenceGrade,
+    Graph,
+    OwnsEdge,
+)
 from core.rules import CounselFlag
 from downstream.excluded_sources import ExcludedSource, Match, MatchFile, Screening
 from downstream.settings import LoadedSetting
@@ -93,9 +104,64 @@ class Supplied(_Frozen):
     type: Literal["supplied"] = "supplied"
 
 
-Pattern = Annotated[
-    DirectParty | AffiliateParty | LineageWalk | Supplied, Field(discriminator="type")
+Reach = Literal["is_or_incorporates", "incorporates_derived"]
+Limb = Literal[
+    "developed_by",
+    "owned_by",
+    "stake_equity",
+    "stake_any_basis",
+    "funded_by",
+    "funded_through_chain",
+    "supported_by",
+    "supported_through_chain",
 ]
+_STAKE_LIMBS: Final[frozenset[str]] = frozenset({"stake_equity", "stake_any_basis"})
+
+
+class DeveloperLimb(_Frozen):
+    """TRUE if the reach leads from the subject to an end node whose developer D is linked
+    to a named source by the limb (D125). threshold is used by the two stake limbs only."""
+
+    type: Literal["developer_limb"] = "developer_limb"
+    reach: Reach
+    limb: Limb
+    threshold: Decimal | None = None
+
+    @model_validator(mode="after")
+    def _threshold_for_stake_limbs_only(self) -> DeveloperLimb:
+        """A stake limb needs a threshold; every other limb refuses one."""
+        if (self.limb in _STAKE_LIMBS) != (self.threshold is not None):
+            raise ValueError(
+                f"limb {self.limb}: a threshold is required for the stake limbs and refused"
+                " for every other limb"
+            )
+        return self
+
+
+Pattern = Annotated[
+    DirectParty | AffiliateParty | LineageWalk | DeveloperLimb | Supplied,
+    Field(discriminator="type"),
+]
+
+
+class CitedThreshold(_Frozen):
+    """A threshold held as data (D29): its value, citation, extract heading and the words
+    the source prints."""
+
+    value: Decimal
+    citation: str
+    extract_heading: str
+    printed: str
+
+
+# The only place the s. 1532 stake figure is written (D129); everything else reads it here.
+STAKE_THRESHOLD: Final = CitedThreshold(
+    value=Decimal("20"),
+    citation="P.L. 119-60 s. 1532(c)(2)(B), 139 Stat. 1158",
+    extract_heading="P.L. 119-60 s. 1532(c)(2)",
+    printed="at least a 20 percent stake",
+)
+_T: Final[Decimal] = STAKE_THRESHOLD.value
 
 
 class FactSpec(_Frozen):
@@ -153,6 +219,73 @@ FLAG_CODE_FIRST: Final = CounselFlag(
         " the broad reading only. A reading, for counsel."
     ),
 )
+
+# s. 1532 flags (D128). Situational: listed only with their legal-gap code.
+FLAG_INDIRECT_STAKE: Final = CounselFlag(
+    id="indirect_stake",
+    text=(
+        'Section 1532(c)(2)(B) reaches a stake that [the named source] "directly or indirectly'
+        ' owns" but states no method for measuring an indirect stake. v0 computes no indirect'
+        " stake, records this limb as unknown, and draws no conclusion."
+    ),
+)
+FLAG_STAKE_AGGREGATION: Final = CounselFlag(
+    id="stake_aggregation",
+    text=(
+        "Two or more entities matched to the record of [the named source] each hold a direct"
+        f" stake below {_T} percent in the developer. Section 1532(c)(2)(B) does not state"
+        " whether such stakes are aggregated. v0 does not aggregate them, records this limb as"
+        " unknown, and draws no conclusion."
+    ),
+)
+# Static: on every derivation of the facts that carry them.
+FLAG_FUNDED_BY_UNDEFINED: Final = CounselFlag(
+    id="funded_by_undefined",
+    text=(
+        'Section 1532(c)(2)(B) defines neither "funded by" nor any threshold for it. v0 treats'
+        " any funding recorded from [the named source] to the developer, including funding"
+        " recorded as passing through a named intermediary, as within the term, and draws no"
+        " conclusion on whether funding of a given amount or kind falls within it."
+    ),
+)
+FLAG_SUPPORTED_BY_UNDEFINED: Final = CounselFlag(
+    id="supported_by_undefined",
+    text=(
+        'Section 1532(c)(2)(B) defines neither "supported by" nor any threshold for it. v0'
+        " treats any support recorded from [the named source] to the developer, including"
+        " support recorded as passing through a named intermediary, as within the term, prints"
+        " the recorded means of support, and draws no conclusion on whether the recorded"
+        " support falls within it."
+    ),
+)
+FLAG_FUNDING_CHAIN: Final = CounselFlag(
+    id="funding_chain",
+    text=(
+        'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of funding.'
+        " Under the broad reading, v0 treats a chain of separately recorded funding"
+        " relationships from [the named source] to the developer as funding by [the named"
+        " source]; the narrow reading does not. No conclusion is drawn."
+    ),
+)
+FLAG_SUPPORT_CHAIN: Final = CounselFlag(
+    id="support_chain",
+    text=(
+        'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of support.'
+        " Under the broad reading, v0 treats a chain of separately recorded support"
+        " relationships from [the named source] to the developer as support by [the named"
+        " source], and prints the recorded means of support at each link; the narrow reading"
+        " does not. No conclusion is drawn."
+    ),
+)
+
+# Legal-gap codes (D126) and the situational flag each one brings.
+LegalGap = Literal["indirect_stake_method_not_stated", "stake_aggregation_not_stated"]
+INDIRECT_STAKE_GAP: Final = "indirect_stake_method_not_stated"
+STAKE_AGGREGATION_GAP: Final = "stake_aggregation_not_stated"
+_GAP_FLAGS: Final[Mapping[str, CounselFlag]] = {
+    INDIRECT_STAKE_GAP: FLAG_INDIRECT_STAKE,
+    STAKE_AGGREGATION_GAP: FLAG_STAKE_AGGREGATION,
+}
 
 # ---- The fact-spec table (D79) ------------------------------------------------------------
 
@@ -277,8 +410,109 @@ FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     ),
 )
 
+# ---- The s. 1532 table (D123, D125) -------------------------------------------------------
+
+# (limb, fact-name ending, memo-label ending, static flags), in table order.
+_S1532_LIMBS: Final[tuple[tuple[Limb, str, str, tuple[CounselFlag, ...]], ...]] = (
+    ("developed_by", "named_source", "the named source", ()),
+    (
+        "owned_by",
+        "entity_owned_by_named_source",
+        "an entity in which the named source directly holds an ownership interest of any size",
+        (),
+    ),
+    (
+        "stake_equity",
+        "entity_with_named_source_stake_equity",
+        f"an entity in which the named source holds an equity stake of at least {_T} percent",
+        (),
+    ),
+    (
+        "stake_any_basis",
+        "entity_with_named_source_stake_any_basis",
+        f"an entity in which the named source holds a stake of at least {_T} percent on any"
+        " recorded basis (equity, voting or unknown)",
+        (),
+    ),
+    (
+        "funded_by",
+        "entity_funded_by_named_source",
+        "an entity funded by the named source, directly or through a named intermediary",
+        (FLAG_FUNDED_BY_UNDEFINED,),
+    ),
+    (
+        "funded_through_chain",
+        "entity_funded_through_chain",
+        "an entity linked to the named source by a chain of separately recorded funding"
+        " relationships",
+        (FLAG_FUNDED_BY_UNDEFINED, FLAG_FUNDING_CHAIN),
+    ),
+    (
+        "supported_by",
+        "entity_supported_by_named_source",
+        "an entity supported by the named source, directly or through a named intermediary",
+        (FLAG_SUPPORTED_BY_UNDEFINED,),
+    ),
+    (
+        "supported_through_chain",
+        "entity_supported_through_chain",
+        "an entity linked to the named source by a chain of separately recorded support"
+        " relationships",
+        (FLAG_SUPPORTED_BY_UNDEFINED, FLAG_SUPPORT_CHAIN),
+    ),
+)
+
+# (reach, fact-name beginning, memo-label beginning).
+_S1532_REACHES: Final[tuple[tuple[Reach, str, str], ...]] = (
+    (
+        "is_or_incorporates",
+        "software.is_or_incorporates_ai_developed_by_",
+        "Is or incorporates artificial intelligence developed by ",
+    ),
+    (
+        "incorporates_derived",
+        "software.incorporates_model_derived_from_model_developed_by_",
+        "Incorporates a model derived from a model developed by ",
+    ),
+)
+
+S1532_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
+    *(
+        FactSpec(
+            fact=fact_start + fact_end,
+            pattern=DeveloperLimb(
+                reach=reach, limb=limb, threshold=_T if limb in _STAKE_LIMBS else None
+            ),
+            memo_label=label_start + label_end,
+            flags=flags,
+        )
+        for reach, fact_start, label_start in _S1532_REACHES
+        for limb, fact_end, label_end, flags in _S1532_LIMBS
+    ),
+    FactSpec(
+        fact="context.dod_system_or_device",
+        pattern=Supplied(),
+        memo_label="In a system or device of the Department of Defense",
+    ),
+    FactSpec(
+        fact="context.dod_contract_performance_use",
+        pattern=Supplied(),
+        memo_label=(
+            "Used by a contractor, during its period of performance, with respect to the"
+            " performance of a Department of Defense contract"
+        ),
+    ),
+)
+
+# Regime -> its fact table (D123). A plain dict: tests add a synthetic TEST entry.
+FACT_TABLES: Final[dict[str, tuple[FactSpec, ...]]] = {
+    "US-DHS": FACT_SPECS,
+    "US-NDAA-1532": S1532_FACT_SPECS,
+}
+ALL_FACT_SPECS: Final[tuple[FactSpec, ...]] = FACT_SPECS + S1532_FACT_SPECS
+
 SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
-    spec.fact for spec in FACT_SPECS if isinstance(spec.pattern, Supplied)
+    spec.fact for spec in ALL_FACT_SPECS if isinstance(spec.pattern, Supplied)
 )
 
 
@@ -289,7 +523,8 @@ class Derivation(_Frozen):
     """How one fact was reached.
 
     TRUE: path (ordered edge ids), match_id and path_length (edges). FALSE: evidence_ids
-    (attestations and screening used). UNKNOWN: reasons in plain words. Always flag_ids.
+    (attestations and screening used). UNKNOWN: reasons in plain words, and legal_gaps (sorted
+    codes, D126) where the source leaves the question open. Always flag_ids.
     """
 
     fact: str
@@ -300,6 +535,7 @@ class Derivation(_Frozen):
     path_length: int | None = None
     evidence_ids: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
+    legal_gaps: tuple[LegalGap, ...] = ()
     flag_ids: tuple[str, ...] = ()
 
 
@@ -340,6 +576,7 @@ class _Context:
     named: Mapping[str, Match]  # S: entity id -> its match to the record
     screening: Screening | None
     coverage: Mapping[str, Mapping[str, Attestation]]  # scope -> node -> strongest
+    upstream_coverage: Mapping[str, Mapping[str, Attestation]]  # same, upstream ones only
 
 
 @dataclass(frozen=True)
@@ -434,11 +671,11 @@ def _entities_above(entity: str, in_edges: Mapping[str, tuple[Edge, ...]], kind:
 
 
 def _coverage(
-    graph: Graph,
+    attestations: Iterable[Attestation],
     out_edges: Mapping[str, tuple[Edge, ...]],
     in_edges: Mapping[str, tuple[Edge, ...]],
 ) -> dict[str, dict[str, Attestation]]:
-    """For each scope, each covered node mapped to its strongest attestation (D77, D105).
+    """For each scope, each node the attestations cover mapped to the strongest (D77, D105).
 
     Ties keep the attestation with the smallest id.
     """
@@ -454,7 +691,7 @@ def _coverage(
             "supporters",
         )
     }
-    for att in sorted(graph.attestations, key=lambda a: a.id):
+    for att in sorted(attestations, key=lambda a: a.id):
         nodes = {att.subject}
         if att.coverage == "upstream":
             if att.scope in _ENTITY_SCOPE_EDGE:
@@ -486,7 +723,10 @@ def _context(graph: Graph, subject_id: str, matches: MatchFile, record: Excluded
         in_edges=in_t,
         named={m.entity: m for m in matches.matches if m.excluded_source == record.id},
         screening=next((s for s in matches.screenings if s.excluded_source == record.id), None),
-        coverage=_coverage(graph, out_t, in_t),
+        coverage=_coverage(graph.attestations, out_t, in_t),
+        upstream_coverage=_coverage(
+            [att for att in graph.attestations if att.coverage == "upstream"], out_t, in_t
+        ),
     )
 
 
@@ -498,7 +738,7 @@ def scope_coverage(graph: Graph) -> dict[str, dict[str, Attestation]]:
         out_edges.setdefault(edge.from_, []).append(edge)
         in_edges.setdefault(edge.to, []).append(edge)
     return _coverage(
-        graph,
+        graph.attestations,
         {node: tuple(edges) for node, edges in out_edges.items()},
         {node: tuple(edges) for node, edges in in_edges.items()},
     )
@@ -507,17 +747,26 @@ def scope_coverage(graph: Graph) -> dict[str, dict[str, Attestation]]:
 # ---- Completeness and derivations -----------------------------------------------------------
 
 
+# A completeness need: (node, scope), or (node, scope, "upstream") when only an attestation
+# with coverage upstream meets it (D127).
+Need = tuple[str, str] | tuple[str, str, str]
+
+
 def _completeness(
-    ctx: _Context, needs: Iterable[tuple[str, str]]
+    ctx: _Context, needs: Iterable[Need]
 ) -> tuple[list[EvidenceGrade], set[str], set[str]]:
-    """Check each (node, scope) need and the screening: grades used, ids used, reasons."""
+    """Check each need and the screening: grades used, ids used, reasons."""
     grades: list[EvidenceGrade] = []
     ids: set[str] = set()
     reasons: set[str] = set()
-    for node, scope in needs:
-        att = ctx.coverage[scope].get(node)
+    for need in needs:
+        node, scope = need[0], need[1]
+        upstream = len(need) == 3
+        att = (ctx.upstream_coverage if upstream else ctx.coverage)[scope].get(node)
         if att is None:
-            reasons.add(f"{node} is not covered by a {scope} attestation")
+            kind = f"upstream {scope}" if upstream else scope
+            article = "an" if kind[0] in "aeiou" else "a"
+            reasons.add(f"{node} is not covered by {article} {kind} attestation")
         else:
             grades.append(att.evidence.grade)
             ids.add(att.id)
@@ -530,9 +779,16 @@ def _completeness(
 
 
 def _derive(
-    spec: FactSpec, ctx: _Context, candidates: Iterable[_Candidate], needs: Iterable[tuple]
+    spec: FactSpec,
+    ctx: _Context,
+    candidates: Iterable[_Candidate],
+    needs: Iterable[Need],
+    *,
+    legal_gaps: Iterable[str] = (),
+    gap_reasons: Iterable[str] = (),
 ) -> tuple[Derivation, _Candidate | None]:
-    """TRUE from the best candidate; else FALSE if every need is met; else UNKNOWN."""
+    """TRUE from the best candidate; else UNKNOWN on any legal gap, fact gap (gap_reasons) or
+    unmet need; else FALSE (D126). Situational flags come only with their legal-gap code."""
     flag_ids = tuple(flag.id for flag in spec.flags)
     best = _best(candidates)
     if best is not None:
@@ -547,13 +803,16 @@ def _derive(
         )
         return derivation, best
     grades, ids, reasons = _completeness(ctx, needs)
-    if reasons:
+    reasons |= set(gap_reasons)
+    gaps = tuple(sorted(set(legal_gaps)))
+    if reasons or gaps:
         derivation = Derivation(
             fact=spec.fact,
             value=TriValue.UNKNOWN,
             grade=None,
             reasons=tuple(sorted(reasons)),
-            flag_ids=flag_ids,
+            legal_gaps=gaps,  # type: ignore[arg-type]
+            flag_ids=flag_ids + tuple(_GAP_FLAGS[gap].id for gap in gaps),
         )
     else:
         derivation = Derivation(
@@ -667,17 +926,16 @@ def _can_end(pattern: LineageWalk, seg: int, count: int) -> bool:
     )
 
 
-def _lineage_candidates(pattern: LineageWalk, ctx: _Context) -> list[_Candidate]:
-    """Every simple path matching the segments, then an end edge to S."""
-    found: list[_Candidate] = []
+def _segment_walks(pattern: LineageWalk, ctx: _Context) -> list[tuple[str, tuple[Edge, ...]]]:
+    """Every simple path from the subject matching the segments (and containing the kind),
+    ending at a node of an end kind: (end node, edges)."""
+    found: list[tuple[str, tuple[Edge, ...]]] = []
 
     def walk(
         node: str, seg: int, count: int, seen_kind: bool, edges: tuple, visited: frozenset
     ) -> None:
         if _can_end(pattern, seg, count) and seen_kind and ctx.kind_of[node] in pattern.end_kinds:
-            for edge in ctx.out_edges.get(node, ()):
-                if edge.kind in pattern.end_parties and edge.to in ctx.named:
-                    found.append(_Candidate(edges=(*edges, edge), match=ctx.named[edge.to]))
+            found.append((node, edges))
         for edge in ctx.out_edges.get(node, ()):
             if edge.to in visited:
                 continue
@@ -692,6 +950,17 @@ def _lineage_candidates(pattern: LineageWalk, ctx: _Context) -> list[_Candidate]
                 )
 
     walk(ctx.subject, 0, 0, pattern.contains is None, (), frozenset({ctx.subject}))
+    return found
+
+
+def _lineage_candidates(pattern: LineageWalk, ctx: _Context) -> list[_Candidate]:
+    """Every simple path matching the segments, then an end edge to S."""
+    found = [
+        _Candidate(edges=(*edges, edge), match=ctx.named[edge.to])
+        for node, edges in _segment_walks(pattern, ctx)
+        for edge in ctx.out_edges.get(node, ())
+        if edge.kind in pattern.end_parties and edge.to in ctx.named
+    ]
     unique = {tuple(e.id for e in c.edges): c for c in found}
     return list(unique.values())
 
@@ -725,6 +994,224 @@ def _lineage_walk(spec: FactSpec, pattern: LineageWalk, ctx: _Context) -> tuple:
     for party in sorted(pattern.end_parties):
         needs += [(node, _PARTY_SCOPE[party]) for node in ends]
     return _derive(spec, ctx, _lineage_candidates(pattern, ctx), needs)
+
+
+# ---- DEVELOPER_LIMB (D125-D127) -------------------------------------------------------------
+
+_INC_DERIVED_WALK: Final = LineageWalk(
+    segments=(_INCORPORATES_1, _DERIVED_1), end_kinds=_MODEL, end_parties=_DEVELOPED
+)
+_INCORPORATES: Final[frozenset[str]] = frozenset({"incorporates"})
+
+# Limb -> (edge kind its limb edges use, or None; the scope covering D, or None; whether
+# that coverage must be upstream) (D127).
+_LIMB_EDGES: Final[Mapping[str, tuple[str | None, str | None, bool]]] = {
+    "developed_by": (None, None, False),
+    "owned_by": ("owns", "owners", False),
+    "stake_equity": ("owns", "owners", True),
+    "stake_any_basis": ("owns", "owners", True),
+    "funded_by": ("funds", "funders", False),
+    "funded_through_chain": ("funds", "funders", True),
+    "supported_by": ("supports", "supporters", False),
+    "supported_through_chain": ("supports", "supporters", True),
+}
+
+
+def _model_tails(node: str, visited: frozenset[str], ctx: _Context) -> list[tuple[Edge, ...]]:
+    """Every simple incorporates path from node to a model, avoiding visited nodes."""
+    tails: list[tuple[Edge, ...]] = []
+    for edge in ctx.out_edges.get(node, ()):
+        if edge.kind != "incorporates" or edge.to in visited:
+            continue
+        if ctx.kind_of[edge.to] == "model":
+            tails.append((edge,))
+        elif ctx.kind_of[edge.to] == "software":
+            for tail in _model_tails(edge.to, visited | {edge.to}, ctx):
+                tails.append((edge, *tail))
+    return tails
+
+
+def _is_or_incorporates_walks(ctx: _Context) -> list[tuple[str, tuple[Edge, ...]]]:
+    """(end node, edges) for reach is_or_incorporates: walks over incorporates edges to a
+    model (one or more steps), or to a software node (zero or more) followed by an
+    incorporates path to a model. The whole path is simple."""
+    found: list[tuple[str, tuple[Edge, ...]]] = []
+
+    def walk(node: str, edges: tuple[Edge, ...], visited: frozenset[str]) -> None:
+        kind = ctx.kind_of[node]
+        if kind == "model" and edges:
+            found.append((node, edges))
+        elif kind == "software":
+            for tail in _model_tails(node, visited, ctx):
+                found.append((node, (*edges, *tail)))
+        for edge in ctx.out_edges.get(node, ()):
+            if edge.kind == "incorporates" and edge.to not in visited:
+                walk(edge.to, (*edges, edge), visited | {edge.to})
+
+    walk(ctx.subject, (), frozenset({ctx.subject}))
+    return found
+
+
+def _reach_parts(
+    reach: str, ctx: _Context
+) -> tuple[set[str], set[str], list[tuple[str, tuple[Edge, ...]]]]:
+    """The walk set, the end nodes and the candidate walks (end node, edges) of a reach.
+
+    End nodes pass the reach's end test (D125). For is_or_incorporates a software node in
+    the walk set is an end node when any incorporates path from it reaches a model.
+    """
+    if reach == "incorporates_derived":
+        walks = _segment_walks(_INC_DERIVED_WALK, ctx)
+        return _walk_set(_INC_DERIVED_WALK, ctx), {node for node, _ in walks}, walks
+    walk_set = {ctx.subject} | _reach(ctx.subject, ctx.out_edges, _INCORPORATES)
+    ends = {
+        node
+        for node in walk_set
+        if ctx.kind_of[node] == "model"
+        or (
+            ctx.kind_of[node] == "software"
+            and any(ctx.kind_of[n] == "model" for n in _reach(node, ctx.out_edges, _INCORPORATES))
+        )
+    }
+    return walk_set, ends, _is_or_incorporates_walks(ctx)
+
+
+def _developed_by(node: str, ctx: _Context) -> list[Edge]:
+    """The node's developed_by edges."""
+    return [edge for edge in ctx.out_edges.get(node, ()) if edge.kind == "developed_by"]
+
+
+def _backer_chains(
+    target: str, kind: str, ctx: _Context, keep: Callable[[Edge], bool] = lambda _: True
+) -> list[tuple[Edge, ...]]:
+    """Every simple path of two or more edges of kind (each passing keep) from an entity in
+    S to target, listed from the edge into target outward."""
+    found: list[tuple[Edge, ...]] = []
+
+    def walk(node: str, edges: tuple[Edge, ...], visited: frozenset[str]) -> None:
+        for edge in ctx.in_edges.get(node, ()):
+            if edge.kind != kind or edge.from_ in visited or not keep(edge):
+                continue
+            chain = (*edges, edge)
+            if len(chain) >= 2 and edge.from_ in ctx.named:
+                found.append(chain)
+            walk(edge.from_, chain, visited | {edge.from_})
+
+    walk(target, (), frozenset({target}))
+    return found
+
+
+def _stake_ok(pattern: DeveloperLimb, edge: Edge) -> bool:
+    """An owns edge that meets the limb: any for owned_by; at the threshold for a stake."""
+    if not isinstance(edge, OwnsEdge):
+        return False
+    if pattern.limb == "owned_by":
+        return True
+    assert pattern.threshold is not None  # the validator requires it for stake limbs
+    at_threshold = edge.percent >= pattern.threshold
+    return at_threshold and (pattern.limb == "stake_any_basis" or edge.basis == "equity")
+
+
+def _limb_links(pattern: DeveloperLimb, developer: str, ctx: _Context) -> list[tuple]:
+    """(limb edges, match) for each way the limb links developer to S."""
+    if pattern.limb == "developed_by":
+        return [((), ctx.named[developer])] if developer in ctx.named else []
+    kind = _LIMB_EDGES[pattern.limb][0]
+    assert kind is not None
+    if pattern.limb.endswith("_through_chain"):
+        return [
+            (chain, ctx.named[chain[-1].from_]) for chain in _backer_chains(developer, kind, ctx)
+        ]
+    return [
+        ((edge,), ctx.named[edge.from_])
+        for edge in ctx.in_edges.get(developer, ())
+        if edge.kind == kind
+        and edge.from_ in ctx.named
+        and (kind != "owns" or _stake_ok(pattern, edge))
+    ]
+
+
+def _direct_stakes(developer: str, ctx: _Context) -> list[OwnsEdge]:
+    """The owns edges into developer from entities in S."""
+    return [
+        edge
+        for edge in ctx.in_edges.get(developer, ())
+        if isinstance(edge, OwnsEdge) and edge.from_ in ctx.named
+    ]
+
+
+def _stake_gaps(
+    pattern: DeveloperLimb, developers: Iterable[str], ctx: _Context
+) -> tuple[set[str], set[str]]:
+    """Legal-gap codes and fact-gap reasons of a stake limb over the developers (D126).
+
+    An unknown basis is a missing fact, not a basis of its own: for each developer for which
+    no legal-gap code fires, unknown-basis stakes below the threshold that could bring a
+    known basis the limb counts up to the threshold make the fact UNKNOWN (a reason, no code).
+    """
+    assert pattern.threshold is not None
+    threshold = pattern.threshold
+    equity_only = pattern.limb == "stake_equity"
+    bases = ("equity",) if equity_only else ("equity", "voting")
+    codes: set[str] = set()
+    reasons: set[str] = set()
+
+    def chain_link(edge: Edge) -> bool:
+        return not equity_only or (isinstance(edge, OwnsEdge) and edge.basis != "voting")
+
+    for developer in sorted(developers):
+        developer_codes: set[str] = set()
+        if _backer_chains(developer, "owns", ctx, chain_link):
+            developer_codes.add(INDIRECT_STAKE_GAP)
+        direct = _direct_stakes(developer, ctx)
+        below = [edge for edge in direct if edge.percent < threshold]
+        for basis in bases:
+            same = [edge for edge in below if edge.basis == basis]
+            if len(same) >= 2 and sum(edge.percent for edge in same) >= threshold:
+                developer_codes.add(STAKE_AGGREGATION_GAP)
+        codes |= developer_codes
+        if equity_only:
+            for edge in direct:
+                if edge.basis == "unknown" and edge.percent >= threshold:
+                    reasons.add(
+                        f"owns edge {edge.id}: {edge.from_} holds {edge.percent} percent of"
+                        f" {developer} on an unknown basis"
+                    )
+        unknown = [edge for edge in below if edge.basis == "unknown"]
+        if developer_codes or not unknown:
+            continue
+        for basis in bases:
+            counted = [edge for edge in below if edge.basis == basis] + unknown
+            if sum(edge.percent for edge in counted) >= threshold:
+                ids = ", ".join(sorted(edge.id for edge in counted))
+                reasons.add(
+                    f"{developer}: owns edges {ids} reach {threshold} percent only if the"
+                    f" stakes on an unknown basis are {basis} stakes"
+                )
+    return codes, reasons
+
+
+def _developer_limb(spec: FactSpec, pattern: DeveloperLimb, ctx: _Context) -> tuple:
+    """D125-D127: a reach to an end node whose developer the limb links to S."""
+    walk_set, ends, walks = _reach_parts(pattern.reach, ctx)
+    candidates = [
+        _Candidate(edges=(*edges, dev, *links), match=match)
+        for node, edges in walks
+        for dev in _developed_by(node, ctx)
+        for links, match in _limb_links(pattern, dev.to, ctx)
+    ]
+    unique = list({tuple(e.id for e in c.edges): c for c in candidates}.values())
+    developers = {dev.to for node in ends for dev in _developed_by(node, ctx)}
+    needs: list[Need] = [(node, "lineage") for node in sorted(walk_set)]
+    needs += [(node, "developers") for node in sorted(ends)]
+    _, scope, upstream = _LIMB_EDGES[pattern.limb]
+    if scope is not None:
+        needs += [(d, scope, "upstream") if upstream else (d, scope) for d in sorted(developers)]
+    codes: set[str] = set()
+    gap_reasons: set[str] = set()
+    if pattern.limb in _STAKE_LIMBS:
+        codes, gap_reasons = _stake_gaps(pattern, developers, ctx)
+    return _derive(spec, ctx, unique, needs, legal_gaps=codes, gap_reasons=gap_reasons)
 
 
 # ---- SUPPLIED ----------------------------------------------------------------------------------
@@ -853,19 +1340,22 @@ def derive_facts(
     record: ExcludedSource,
     setting: LoadedSetting,
 ) -> FactSet:
-    """Derive every table fact for the software subject, with derivations (D75-D81).
+    """Derive every fact of the record's regime table for the software subject, with
+    derivations (D75-D81, D123).
 
-    Only matches and screenings for record's id count. Any input problem raises one
-    FactsError listing all problems.
+    Only matches and screenings for record's id count. Any input problem, including a
+    regime with no table, raises one FactsError listing all problems.
     """
     problems = _input_problems(graph, subject_id, matches, setting)
+    if record.regime not in FACT_TABLES:
+        problems.append(f"record {record.id} has regime {record.regime}, which has no fact table")
     problems += _unread_record_problems(matches, record)
     if problems:
         raise FactsError(problems)
     ctx = _context(graph, subject_id, matches, record)
     derivations: dict[str, Derivation] = {}
     explained: set[str] = set()
-    for spec in FACT_SPECS:
+    for spec in FACT_TABLES[record.regime]:
         pattern = spec.pattern
         best: _Candidate | None = None
         if isinstance(pattern, Supplied):
@@ -874,6 +1364,8 @@ def derive_facts(
             derivation, best = _direct_party(spec, pattern, ctx)
         elif isinstance(pattern, AffiliateParty):
             derivation, best = _affiliate_party(spec, pattern, ctx)
+        elif isinstance(pattern, DeveloperLimb):
+            derivation, best = _developer_limb(spec, pattern, ctx)
         else:
             derivation, best = _lineage_walk(spec, pattern, ctx)
         if best is not None:

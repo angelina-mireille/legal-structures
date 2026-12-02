@@ -24,7 +24,7 @@ from downstream.excluded_sources import (
     load_excluded_sources,
     load_matches,
 )
-from downstream.facts import SUPPLIED_FACTS, FactsError, derive_facts
+from downstream.facts import FACT_SPECS, FACT_TABLES, SUPPLIED_FACTS, FactsError, derive_facts
 from downstream.settings import load_setting_file
 
 TODAY = date(2026, 11, 28)
@@ -36,6 +36,12 @@ EXAMPLE = REPO / "examples" / "product-x"
 DHS_RECORD_ID = "us-dhs-2026-01-named-source"
 ENTITY_ID = "test-entity-source"
 ASSET_ID = "test-asset-source"
+
+
+@pytest.fixture(autouse=True)
+def _test_regime_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The synthetic TEST records read the DHS table (D123); production has no TEST entry."""
+    monkeypatch.setitem(FACT_TABLES, "TEST", FACT_SPECS)
 
 
 # ---- Helpers ------------------------------------------------------------------------
