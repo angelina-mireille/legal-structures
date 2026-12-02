@@ -1,0 +1,71 @@
+# Excluded-source record: the AI models and applications listed in the DoW FASCSA order's SAM.gov exclusion record (record text, not the signed order).
+# Printed names copied by script from notes/b1-extracts.md (DS4b-match); never retyped.
+id: us-dow-fascsa-listed-models-apps
+regime: US-DOW
+order_source_id: sam-dow-exclusion-2026-11-27
+listed_kind: asset
+printed_names:
+  - id: listed_01
+    text: "DeepSeek Rl and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_02
+    text: "DeepSeek V3 and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_03
+    text: "DeepSeek Coder (and DeepSeek Coder-V2) and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_04
+    text: "Janus, Janus-Pro, Janus-Pro-7B and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_05
+    text: "DeepSeek VL2 and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_06
+    text: "DeepSeek-Prover-V2 and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_07
+    text: "DeepSeek-Math and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_08
+    text: "DeepSeek-LLM and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_09
+    text: "DeepSeek-MoE and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_10
+    text: "DeepSeek App and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_11
+    text: "DeepSeek Chat and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_12
+    text: "DeepSeek API and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - id: listed_13
+    text: "DeepSeek Platform and variants"
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+open_points:
+  - "The list is expressly non-exhaustive (\"include, but are not limited to\")."
+  - "Entries are kept as printed, including \"and variants\" and \"Rl\"; matches are graded by the recorder, not by string comparison."
+  - "The list names both models and applications or services; v0 lets a model or software node match any entry."
+  - "The text is the SAM.gov record, not the signed order."
+search_terms:
+  - deepseek
+  - janus
+verification:
+  status: secondary
+  last_verified: 2026-12-01
+  verified_by: AM

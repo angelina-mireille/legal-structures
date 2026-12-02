@@ -6,8 +6,10 @@ this module holds no names. Which printed name anchors any test is not decided h
 
 A match file sits next to a graph and links a graph entity to a record, with an evidence
 block grading how well the user has shown that the entity is the one behind the cited
-printed names. It may also hold screening statements (DS3a): graded statements that every
-entity in the graph was checked against a record. The graph itself never holds names.
+printed names, on the printed names or on a basis the record declares (DS4b-match). Asset
+matches link a model or software node to an asset record in the same way. It may also hold
+screening statements (DS3a): graded statements that the graph was checked against a record.
+The graph itself never holds names.
 
 Both loaders fail closed: they return a whole, valid result or raise one
 ExcludedSourceError listing every problem.
@@ -35,8 +37,14 @@ from core.rules import IGNORED_NAMES, STALE_AFTER_DAYS, Regime, SourceId, Verifi
 from core.yaml_strict import StrictYAMLError, load_yaml
 
 PrintedNameId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
+ListedKind = Literal["entity", "asset"]
+EntityBasis = Literal["successor", "documented_affiliate", "documented_alias"]
+MatchBasisName = Literal["printed_name", "successor", "documented_affiliate", "documented_alias"]
+AssetBasis = Literal["declared_name", "published_hash"]
 
 _ENTITY_KIND: Final[str] = "entity"
+_ASSET_NODE_KINDS: Final[frozenset[str]] = frozenset({"model", "software"})
+_ASSET_BASES: Final[tuple[str, ...]] = ("declared_name", "published_hash")
 
 
 class ExcludedSourceError(Exception):
@@ -65,13 +73,28 @@ class PrintedName(_Frozen):
     page: NonEmptyText
 
 
+class MatchBasis(_Frozen):
+    """A basis, beyond the printed names, on which an entity may be matched to the record,
+    with the extracts entry and page that support it (D113)."""
+
+    basis: EntityBasis
+    extract_heading: NonEmptyText
+    page: NonEmptyText
+
+
 class ExcludedSource(_Frozen):
-    """One named source of one order: its printed names and the terms code must not use."""
+    """One named source of one order: its printed names and the terms code must not use.
+
+    listed_kind says what the printed names list: entities (the default) or assets, that
+    is models or applications, matched from model and software nodes (D112).
+    """
 
     id: SourceId
     regime: Regime
     order_source_id: SourceId
+    listed_kind: ListedKind = "entity"
     printed_names: Annotated[tuple[PrintedName, ...], Field(min_length=1)]
+    match_bases: tuple[MatchBasis, ...] = ()
     open_points: tuple[NonEmptyText, ...]
     search_terms: Annotated[tuple[NonEmptyText, ...], Field(min_length=1)]
     verification: Verification
@@ -87,13 +110,21 @@ class ExcludedSource(_Frozen):
 
     @model_validator(mode="after")
     def _check_record(self) -> ExcludedSource:
-        """Unique printed-name ids; every search term appears in some printed name."""
+        """Unique printed-name ids; every search term appears in some printed name;
+        match_bases only on entity records, each basis declared once."""
         problems: list[str] = []
         seen: set[str] = set()
         for name in self.printed_names:
             if name.id in seen:
                 problems.append(f"duplicate printed-name id: {name.id}")
             seen.add(name.id)
+        if self.listed_kind == "asset" and self.match_bases:
+            problems.append("match_bases is not allowed on an asset record")
+        declared: set[str] = set()
+        for entry in self.match_bases:
+            if entry.basis in declared:
+                problems.append(f"basis {entry.basis} is declared twice")
+            declared.add(entry.basis)
         texts = [name.text.lower() for name in self.printed_names]
         for term in self.search_terms:
             if not any(term in text for text in texts):
@@ -101,6 +132,10 @@ class ExcludedSource(_Frozen):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def declared_bases(self) -> frozenset[str]:
+        """The bases in match_bases."""
+        return frozenset(entry.basis for entry in self.match_bases)
 
 
 class ExcludedSourceWarning(_Frozen):
@@ -265,51 +300,102 @@ def load_excluded_sources(
 # ---- Match files --------------------------------------------------------------------
 
 
-class Match(_Frozen):
-    """A graph entity matched to an excluded-source record, on the cited printed names.
+def _check_unique_names(names: tuple[str, ...]) -> tuple[str, ...]:
+    """Each printed-name id is cited once."""
+    seen: set[str] = set()
+    for name in names:
+        if name in seen:
+            raise ValueError(f"duplicate printed name: {name}")
+        seen.add(name)
+    return names
 
-    The evidence grade says how well the user has shown that this entity is the entity
-    behind those printed names. It is not a grade on the order.
+
+class Match(_Frozen):
+    """A graph entity matched to an entity record, on the cited printed names.
+
+    basis is printed_name (the default) or a basis the record declares (D114); a
+    non-default basis needs a note, and printed_names then cites the names the entity
+    succeeds, is affiliated with, or is another name of. The evidence grade says how well
+    the user has shown the match. It is not a grade on the order.
     """
 
     id: Id
     entity: Id
     excluded_source: SourceId
     printed_names: Annotated[tuple[PrintedNameId, ...], Field(min_length=1)]
+    basis: MatchBasisName = "printed_name"
+    note: NonEmptyText | None = None
     evidence: Evidence
 
     @field_validator("printed_names")
     @classmethod
     def _unique_names(cls, names: tuple[str, ...]) -> tuple[str, ...]:
         """Each printed-name id is cited once."""
-        seen: set[str] = set()
-        for name in names:
-            if name in seen:
-                raise ValueError(f"duplicate printed name: {name}")
-            seen.add(name)
-        return names
+        return _check_unique_names(names)
+
+    @model_validator(mode="after")
+    def _note_for_basis(self) -> Match:
+        """A basis other than printed_name needs a note."""
+        if self.basis != "printed_name" and self.note is None:
+            raise ValueError(f"note is required when basis is {self.basis}")
+        return self
+
+
+class AssetMatch(_Frozen):
+    """A model or software node matched to an asset record's printed names (D115)."""
+
+    id: Id
+    node: Id
+    excluded_source: SourceId
+    printed_names: Annotated[tuple[PrintedNameId, ...], Field(min_length=1)]
+    basis: AssetBasis
+    note: NonEmptyText
+    evidence: Evidence
+
+    @field_validator("printed_names")
+    @classmethod
+    def _unique_names(cls, names: tuple[str, ...]) -> tuple[str, ...]:
+        """Each printed-name id is cited once."""
+        return _check_unique_names(names)
 
 
 class Screening(_Frozen):
-    """A graded statement that every entity node in the graph was checked against a record.
+    """A graded statement that the graph was checked against a record (D70, D116).
 
-    An entity with no match for that record counts as "checked, not matched" at the
-    screening's grade (D70). How that is used is decided by the graph-to-facts mapping.
+    Entity record: every entity node was checked; an entity with no match counts as
+    "checked, not matched" at the screening's grade. bases_checked lists the bases
+    checked; empty means printed names only. Asset record: every model and software node
+    was checked on bases_checked, which is then required. How this is used is decided by
+    the graph-to-facts mapping.
     """
 
     id: Id
     excluded_source: SourceId
+    bases_checked: tuple[MatchBasisName | AssetBasis, ...] = ()
     evidence: Evidence
+
+    @field_validator("bases_checked")
+    @classmethod
+    def _unique_bases(cls, bases: tuple[str, ...]) -> tuple[str, ...]:
+        """Each basis is listed once."""
+        seen: set[str] = set()
+        for basis in bases:
+            if basis in seen:
+                raise ValueError(f"duplicate basis in bases_checked: {basis}")
+            seen.add(basis)
+        return bases
 
 
 class MatchFile(_Frozen):
-    """A whole match file: the graph it belongs to, its matches and its screenings.
+    """A whole match file: the graph it belongs to, its matches, asset matches and
+    screenings.
 
-    screenings is optional and defaults to empty.
+    asset_matches and screenings are optional and default to empty.
     """
 
     graph_id: Id
     matches: tuple[Match, ...]
+    asset_matches: tuple[AssetMatch, ...] = ()
     screenings: tuple[Screening, ...] = ()
 
 
@@ -350,19 +436,79 @@ def _match_problems(
                 f"match {match.id}: excluded source {match.excluded_source} is not loaded"
             )
             continue
+        problems += _match_record_problems(match, record)
+    problems += _asset_match_problems(match_file.asset_matches, seen_ids, kind_of, by_id)
+    return problems + _screening_problems(match_file.screenings, seen_ids, by_id)
+
+
+def _match_record_problems(match: Match, record: ExcludedSource) -> list[str]:
+    """An entity record, a declared basis, and printed names in the record."""
+    problems: list[str] = []
+    if record.listed_kind == "asset":
+        problems.append(f"match {match.id}: {record.id} is an asset record; use asset_matches")
+    if match.basis != "printed_name" and match.basis not in record.declared_bases():
+        problems.append(
+            f"match {match.id}: basis {match.basis} is not declared in {record.id}'s match_bases"
+        )
+    known = {name.id for name in record.printed_names}
+    problems += [
+        f"match {match.id}: printed name {name} is not in {record.id}"
+        for name in match.printed_names
+        if name not in known
+    ]
+    return problems
+
+
+def _asset_match_problems(
+    asset_matches: tuple[AssetMatch, ...],
+    seen_ids: set[str],
+    kind_of: dict[str, str],
+    by_id: dict[str, ExcludedSource],
+) -> list[str]:
+    """Model or software nodes, asset records, known printed names, one per pair (D115)."""
+    problems: list[str] = []
+    first_by_pair: dict[tuple[str, str], str] = {}
+    for item in asset_matches:
+        if item.id in seen_ids:
+            problems.append(f"duplicate asset match id: {item.id}")
+        seen_ids.add(item.id)
+        pair = (item.node, item.excluded_source)
+        if pair in first_by_pair:
+            problems.append(
+                f"duplicate asset match: {item.id} repeats {first_by_pair[pair]}"
+                f" ({item.node} -> {item.excluded_source})"
+            )
+        else:
+            first_by_pair[pair] = item.id
+        if item.node not in kind_of:
+            problems.append(f"asset match {item.id}: node {item.node} does not exist in the graph")
+        elif kind_of[item.node] not in _ASSET_NODE_KINDS:
+            problems.append(
+                f"asset match {item.id}: {item.node} has kind {kind_of[item.node]},"
+                " not model or software"
+            )
+        record = by_id.get(item.excluded_source)
+        if record is None:
+            problems.append(
+                f"asset match {item.id}: excluded source {item.excluded_source} is not loaded"
+            )
+            continue
+        if record.listed_kind != "asset":
+            problems.append(f"asset match {item.id}: {record.id} is not an asset record")
         known = {name.id for name in record.printed_names}
         problems += [
-            f"match {match.id}: printed name {name} is not in {record.id}"
-            for name in match.printed_names
+            f"asset match {item.id}: printed name {name} is not in {record.id}"
+            for name in item.printed_names
             if name not in known
         ]
-    return problems + _screening_problems(match_file.screenings, seen_ids, by_id)
+    return problems
 
 
 def _screening_problems(
     screenings: tuple[Screening, ...], seen_ids: set[str], by_id: dict[str, ExcludedSource]
 ) -> list[str]:
-    """Ids unique across matches and screenings; one screening per loaded record (D70)."""
+    """Ids unique across matches, asset matches and screenings; one screening per loaded
+    record (D70); bases_checked fits the record (D116)."""
     problems: list[str] = []
     first_by_record: dict[str, str] = {}
     for screening in screenings:
@@ -379,7 +525,30 @@ def _screening_problems(
             first_by_record[record_id] = screening.id
         if record_id not in by_id:
             problems.append(f"screening {screening.id}: excluded source {record_id} is not loaded")
+        else:
+            problems += _bases_checked_problems(screening, by_id[record_id])
     return problems
+
+
+def _bases_checked_problems(screening: Screening, record: ExcludedSource) -> list[str]:
+    """Entity record: printed_name or declared bases. Asset record: required, asset bases."""
+    if record.listed_kind == "asset":
+        if not screening.bases_checked:
+            return [
+                f"screening {screening.id}: bases_checked is required for asset record {record.id}"
+            ]
+        return [
+            f"screening {screening.id}: basis {basis} is not an asset basis"
+            f" ({', '.join(_ASSET_BASES)})"
+            for basis in screening.bases_checked
+            if basis not in _ASSET_BASES
+        ]
+    allowed = record.declared_bases() | {"printed_name"}
+    return [
+        f"screening {screening.id}: basis {basis} is not declared in {record.id}'s match_bases"
+        for basis in screening.bases_checked
+        if basis not in allowed
+    ]
 
 
 def load_matches(path: str | Path, graph: Graph, records: Sequence[ExcludedSource]) -> MatchFile:

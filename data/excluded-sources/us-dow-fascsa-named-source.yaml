@@ -16,6 +16,16 @@ printed_names:
     text: "Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”"
     extract_heading: "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)"
     page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+match_bases:
+  - basis: successor
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - basis: documented_affiliate
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - basis: documented_alias
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
 open_points:
   - "The comments define \"DeepSeek\" to include the named source's subordinate, subsidiary, or affiliated offices or entities; whether matching treats the defined term as the company alone is open."
   - "cross_reference_aka comes from a separate Air Force exclusion cross-referenced as AKA and has the DHS notice's name form."
@@ -24,5 +34,5 @@ search_terms:
   - deepseek
 verification:
   status: secondary
-  last_verified: 2026-11-30
+  last_verified: 2026-12-01
   verified_by: AM

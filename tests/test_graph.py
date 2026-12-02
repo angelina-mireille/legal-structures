@@ -402,7 +402,11 @@ def test_one_attestation_per_scope_and_subject(tmp_path: Path, scope: str) -> No
 # (schema, model, property) triples allowed to contain an identity term.
 # D62/D63: Match.printed_names refers to the order's own printed text, not an identity
 # field. The exemption is keyed to this exact location only.
-IDENTITY_TERM_EXEMPTIONS = frozenset({("match", "Match", "printed_names")})
+# AssetMatch.printed_names: holds ids of entries printed in an order's list of models and
+# applications (D115), not name text; same basis as Match.printed_names (D62, D63).
+IDENTITY_TERM_EXEMPTIONS = frozenset(
+    {("match", "Match", "printed_names"), ("match", "AssetMatch", "printed_names")}
+)
 
 
 def schema_property_triples(label: str, schema: Any) -> set[tuple[str, str, str]]:

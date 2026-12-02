@@ -60,6 +60,13 @@ printed_names:
     text: "Shanghai Huiyi Jiangchen Enterprise Management Consulting Partnership (Limited Partnership)"
     extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
     page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+match_bases:
+  - basis: successor
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
+  - basis: documented_alias
+    extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+    page: "PDF p.1 / SAM.gov record (saved print, not stored)"
 open_points:
   - "The list is expressly non-exhaustive (\"include, but are not limited to\") and the record gives no test for unlisted affiliates (open, DS4b)."
   - "affiliate_12 repeats affiliate_08, kept as printed."
@@ -79,5 +86,5 @@ search_terms:
   - "huiyi jiangchen"
 verification:
   status: secondary
-  last_verified: 2026-11-30
+  last_verified: 2026-12-01
   verified_by: AM

@@ -833,6 +833,19 @@ def _input_problems(
     return sorted(problems)
 
 
+def _unread_record_problems(matches: MatchFile, record: ExcludedSource) -> list[str]:
+    """Fail closed (D117): asset records and non-default-basis matches are not yet read."""
+    later = "not yet read by the graph-to-facts mapping (DS4b-mapping)"
+    if record.listed_kind == "asset":
+        return [f"record {record.id} is an asset record; asset records are {later}"]
+    return [
+        f"record {record.id}: match {m.id} has basis {m.basis}; matches on a basis other than"
+        f" printed_name are {later}"
+        for m in matches.matches
+        if m.excluded_source == record.id and m.basis != "printed_name"
+    ]
+
+
 def derive_facts(
     graph: Graph,
     subject_id: str,
@@ -846,6 +859,7 @@ def derive_facts(
     FactsError listing all problems.
     """
     problems = _input_problems(graph, subject_id, matches, setting)
+    problems += _unread_record_problems(matches, record)
     if problems:
         raise FactsError(problems)
     ctx = _context(graph, subject_id, matches, record)

@@ -614,7 +614,7 @@ def dhs_record() -> ExcludedSource:
 
 
 def test_real_records_load_with_expected_warnings() -> None:
-    """The real data folder loads with exactly five records; only the two DoW records warn.
+    """The real data folder loads with exactly six records; only the three DoW records warn.
 
     The DoW records have status "secondary" (record text, not the signed order), so each
     gets NOT_VERIFIED and nothing else; no verified record gets any warning.
@@ -623,12 +623,14 @@ def test_real_records_load_with_expected_warnings() -> None:
     assert {r.id for r in pack.records} == {
         DHS_RECORD_ID,
         "us-dow-fascsa-listed-affiliates",
+        "us-dow-fascsa-listed-models-apps",
         "us-dow-fascsa-named-source",
         "us-pl-119-60-s1532-c2a",
         "us-pl-119-60-s1532-c2b",
     }
     assert warning_pairs(pack) == [
         ("us-dow-fascsa-listed-affiliates", "NOT_VERIFIED"),
+        ("us-dow-fascsa-listed-models-apps", "NOT_VERIFIED"),
         ("us-dow-fascsa-named-source", "NOT_VERIFIED"),
     ]
     verified = {r.id for r in pack.records if r.verification.status == "verified"}
