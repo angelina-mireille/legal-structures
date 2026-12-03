@@ -24,6 +24,8 @@ from core.graph import EvidenceGrade, load_graph
 from downstream.excluded_sources import ExcludedSource, load_excluded_sources, load_matches
 from downstream.facts import (
     ALL_FACT_SPECS,
+    DOW_ASSET_FACT_SPECS,
+    DOW_ENTITY_FACT_SPECS,
     FACT_SPECS,
     FACT_TABLES,
     S1532_FACT_SPECS,
@@ -41,7 +43,6 @@ REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "examples" / "product-x"
 C2A = "us-pl-119-60-s1532-c2a"
 C2B = "us-pl-119-60-s1532-c2b"
-DOW_RECORD = "us-dow-fascsa-named-source"
 PRINTED = {C2A: "c2a", C2B: "c2b"}
 
 DECLARED = EvidenceGrade.DECLARED
@@ -124,39 +125,41 @@ FLAG_TEXTS = {
     "indirect_stake": (
         'Section 1532(c)(2)(B) reaches a stake that [the named source] "directly or indirectly'
         ' owns" but states no method for measuring an indirect stake. v0 computes no indirect'
-        " stake, records this limb as unknown, and draws no conclusion."
+        " stake, records this limb as unknown, and expresses no view on whether it is met."
     ),
     "stake_aggregation": (
         "Two or more entities matched to the record of [the named source] each hold a direct"
         " stake below 20 percent in the developer. Section 1532(c)(2)(B) does not state whether"
-        " such stakes are aggregated. v0 does not aggregate them, records this limb as unknown,"
-        " and draws no conclusion."
+        " separate stakes are aggregated. v0 does not aggregate them, records this limb as"
+        " unknown, and expresses no view on whether it is met."
     ),
     "funded_by_undefined": (
         'Section 1532(c)(2)(B) defines neither "funded by" nor any threshold for it. v0 treats'
         " any funding recorded from [the named source] to the developer, including funding"
-        " recorded as passing through a named intermediary, as within the term, and draws no"
-        " conclusion on whether funding of a given amount or kind falls within it."
+        " recorded as passing through a named intermediary, as within the term, and expresses"
+        " no view on whether funding of a given amount or kind falls within it."
     ),
     "supported_by_undefined": (
         'Section 1532(c)(2)(B) defines neither "supported by" nor any threshold for it. v0'
         " treats any support recorded from [the named source] to the developer, including"
         " support recorded as passing through a named intermediary, as within the term, prints"
-        " the recorded means of support, and draws no conclusion on whether the recorded"
-        " support falls within it."
+        " the recorded means of support, and expresses no view on whether the recorded support"
+        " falls within it."
     ),
     "funding_chain": (
         'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of funding.'
-        " Under the broad reading, v0 treats a chain of separately recorded funding"
+        " Under the broad interpretation, v0 treats a chain of separately recorded funding"
         " relationships from [the named source] to the developer as funding by [the named"
-        " source]; the narrow reading does not. No conclusion is drawn."
+        " source]; the narrow interpretation does not. v0 expresses no view on whether the"
+        " provision reaches indirect funding."
     ),
     "support_chain": (
         'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of support.'
-        " Under the broad reading, v0 treats a chain of separately recorded support"
+        " Under the broad interpretation, v0 treats a chain of separately recorded support"
         " relationships from [the named source] to the developer as support by [the named"
-        " source], and prints the recorded means of support at each link; the narrow reading"
-        " does not. No conclusion is drawn."
+        " source], and prints the recorded means of support at each link; the narrow"
+        " interpretation does not. v0 expresses no view on whether the provision reaches"
+        " indirect support."
     ),
 }
 STATIC_FLAGS = {
@@ -793,11 +796,19 @@ def test_s1532_table_order_and_labels() -> None:
 
 
 def test_fact_tables_keys() -> None:
-    """With no test fixture active, FACT_TABLES has exactly the two production regimes."""
-    assert set(FACT_TABLES) == {"US-DHS", "US-NDAA-1532"}
-    assert FACT_TABLES["US-DHS"] is FACT_SPECS
-    assert FACT_TABLES["US-NDAA-1532"] is S1532_FACT_SPECS
-    assert ALL_FACT_SPECS == FACT_SPECS + S1532_FACT_SPECS
+    """With no test fixture active, FACT_TABLES has exactly the four production keys."""
+    assert set(FACT_TABLES) == {
+        ("US-DHS", "entity"),
+        ("US-NDAA-1532", "entity"),
+        ("US-DOW", "entity"),
+        ("US-DOW", "asset"),
+    }
+    assert FACT_TABLES[("US-DHS", "entity")] is FACT_SPECS
+    assert FACT_TABLES[("US-NDAA-1532", "entity")] is S1532_FACT_SPECS
+    assert FACT_TABLES[("US-DOW", "entity")] is DOW_ENTITY_FACT_SPECS
+    assert FACT_TABLES[("US-DOW", "asset")] is DOW_ASSET_FACT_SPECS
+    head = len(FACT_SPECS) + len(S1532_FACT_SPECS)
+    assert ALL_FACT_SPECS[:head] == FACT_SPECS + S1532_FACT_SPECS
 
 
 def test_supplied_facts_union() -> None:
@@ -834,17 +845,18 @@ def test_no_source_name_in_table() -> None:
 
 
 def test_record_without_table_is_refused() -> None:
-    """A DoW record is refused, naming the record and its regime."""
+    """A record whose (regime, listed_kind) has no table is refused, naming all three."""
     graph = load_graph(EXAMPLE / "graph.yaml")
     records = real_records()
     matches = load_matches(EXAMPLE / "matches.yaml", graph, list(records.values()))
     setting = load_setting_file(
         EXAMPLE / "setting-agency-it.yaml", graph, RECORDS_TODAY, SUPPLIED_FACTS
     )
+    asset_c2b = records[C2B].model_copy(update={"listed_kind": "asset"})
     with pytest.raises(FactsError) as excinfo:
-        derive_facts(graph, "product-x", matches, records[DOW_RECORD], setting)
+        derive_facts(graph, "product-x", matches, asset_c2b, setting)
     assert excinfo.value.problems == (
-        f"record {DOW_RECORD} has regime US-DOW, which has no fact table",
+        f"record {C2B} (regime US-NDAA-1532, listed_kind asset) has no fact table",
     )
 
 

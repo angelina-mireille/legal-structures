@@ -129,7 +129,7 @@ EXPECTED_FLAGS = {
 @pytest.fixture(autouse=True)
 def _test_regime_table(monkeypatch: pytest.MonkeyPatch) -> None:
     """The synthetic TEST record reads the DHS table (D123); production has no TEST entry."""
-    monkeypatch.setitem(FACT_TABLES, "TEST", FACT_SPECS)
+    monkeypatch.setitem(FACT_TABLES, ("TEST", "entity"), FACT_SPECS)
 
 
 # ---- Builders ------------------------------------------------------------------------

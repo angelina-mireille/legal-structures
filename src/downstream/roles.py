@@ -5,6 +5,10 @@ two sources). derive_role_facts runs derive_facts once per record and keys each 
 fact "<role>.<fact>", so facts about different records never collide. Supplied context.
 facts come from the setting, not a record, so they stay unprefixed and appear once.
 
+A role may omit facts of its table (ROLE_OMITTED_FACTS); those are not derived at all.
+ROLE_TERMS fills the "{matched}" slot of memo labels and flag texts (resolve_text), and
+ROLE_LABELS names each DoW role; rendering is DS6.
+
 Pure: no I/O, no clock, and inputs are never changed. This module names no source.
 """
 
@@ -32,7 +36,52 @@ RECORD_ROLES: Final[dict[str, str]] = {
     "us-dhs-2026-01-named-source": "dhs",
     "us-pl-119-60-s1532-c2a": "c2a",
     "us-pl-119-60-s1532-c2b": "c2b",
+    "us-dow-fascsa-named-source": "dow_named",
+    "us-dow-fascsa-listed-affiliates": "dow_listed",
+    "us-dow-fascsa-listed-models-apps": "dow_assets",
 }
+
+# Role -> facts of its table that are not derived for it (data only, DS4b-mapping-2).
+ROLE_OMITTED_FACTS: Final[dict[str, frozenset[str]]] = {
+    "dow_listed": frozenset(
+        {
+            "software.incorporates_model_developed_or_provided_by_control_affiliate_of"
+            "_named_source",
+            "software.incorporates_model_derived_from_model_developed_or_provided_by_control"
+            "_affiliate_of_named_source",
+        }
+    ),
+}
+
+# The slot in memo labels and flag texts that a role's term fills.
+SLOT: Final[str] = "{matched}"
+
+# Role -> the words that fill SLOT (data only). dow_assets has none.
+ROLE_TERMS: Final[dict[str, str]] = {
+    "dhs": "the named source",
+    "c2a": "the named source",
+    "c2b": "the named source",
+    "dow_named": "the named source",
+    "dow_listed": "a listed entity",
+}
+
+# Role -> its label (data only).
+ROLE_LABELS: Final[dict[str, str]] = {
+    "dow_named": "Named source",
+    "dow_listed": "Listed entity",
+    "dow_assets": "Listed model or application",
+}
+
+
+def resolve_text(role: str, text: str) -> str:
+    """text with SLOT filled by the role's term; raises ValueError if text has the slot
+    and the role has no term."""
+    if SLOT not in text:
+        return text
+    term = ROLE_TERMS.get(role)
+    if term is None:
+        raise ValueError(f"role {role} has no term for {SLOT}")
+    return text.replace(SLOT, term)
 
 
 class RoleFactSet(BaseModel):
@@ -86,7 +135,8 @@ def derive_role_facts(
     truncated: dict[str, bool] = {}
     for record in records:
         role = RECORD_ROLES[record.id]
-        result = derive_facts(graph, subject_id, matches, record, setting)
+        omit = ROLE_OMITTED_FACTS.get(role, frozenset())
+        result = derive_facts(graph, subject_id, matches, record, setting, omit=omit)
         for fact, derivation in result.derivations.items():
             key = fact if fact in SUPPLIED_FACTS else f"{role}.{fact}"
             held = derivations.get(key)

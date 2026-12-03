@@ -41,7 +41,7 @@ ASSET_ID = "test-asset-source"
 @pytest.fixture(autouse=True)
 def _test_regime_table(monkeypatch: pytest.MonkeyPatch) -> None:
     """The synthetic TEST records read the DHS table (D123); production has no TEST entry."""
-    monkeypatch.setitem(FACT_TABLES, "TEST", FACT_SPECS)
+    monkeypatch.setitem(FACT_TABLES, ("TEST", "entity"), FACT_SPECS)
 
 
 # ---- Helpers ------------------------------------------------------------------------
@@ -479,11 +479,10 @@ def facts_error(record: ExcludedSource, matches: MatchFile | None = None) -> Fac
 
 
 def test_guard_refuses_asset_record(records) -> None:
-    """An asset record is refused, naming the record."""
+    """An asset record of a regime with no asset table is refused, naming the record."""
     error = facts_error(records[1])
     assert error.problems == (
-        f"record {ASSET_ID} is an asset record; asset records are not yet read by the"
-        " graph-to-facts mapping (DS4b-mapping)",
+        f"record {ASSET_ID} (regime TEST, listed_kind asset) has no fact table",
     )
 
 
@@ -503,8 +502,8 @@ def test_guard_refuses_non_default_basis_match(records) -> None:
     data["matches"].append(extra)
     error = facts_error(records[0], MatchFile.model_validate(data))
     assert error.problems == (
-        f"record {ENTITY_ID}: match m-successor has basis successor; matches on a basis other"
-        " than printed_name are not yet read by the graph-to-facts mapping (DS4b-mapping)",
+        f"record {ENTITY_ID}: match m-successor has basis successor; the record's fact table"
+        " does not read match bases",
     )
 
 

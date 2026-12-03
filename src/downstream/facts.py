@@ -4,10 +4,11 @@ derive_facts turns a graph, a match file, one excluded-source record and a loade
 into the evaluator's facts for one software subject, with a derivation record for each
 fact and a list of unassessed paths. It decides no legal outcome; rules do (DS3c).
 
-The fact-spec tables are data only: each entry names a fact, one of five pattern types
+The fact-spec tables are data only: each entry names a fact, one of seven pattern types
 with its parameters, a memo label and the fact-level counsel flags. FACT_SPECS is the DHS
-table; S1532_FACT_SPECS is the P.L. 119-60 s. 1532 table (DS4b-mapping-1, D123), and
-derive_facts picks the table by the record's regime (FACT_TABLES).
+table; S1532_FACT_SPECS is the P.L. 119-60 s. 1532 table (DS4b-mapping-1, D123);
+DOW_ENTITY_FACT_SPECS and DOW_ASSET_FACT_SPECS are the DoW tables (DS4b-mapping-2).
+derive_facts picks the table by the record's regime and listed_kind (FACT_TABLES).
 
 Fail closed (D33, D76): a derived fact is TRUE when a qualifying path exists, graded at
 the weakest link of the strongest path (the match counts as the last link). It is FALSE
@@ -37,13 +38,23 @@ from core.graph import (
     OwnsEdge,
 )
 from core.rules import CounselFlag
-from downstream.excluded_sources import ExcludedSource, Match, MatchFile, Screening
+from downstream.excluded_sources import (
+    AssetBasis,
+    AssetMatch,
+    ExcludedSource,
+    Match,
+    MatchBasisName,
+    MatchFile,
+    Screening,
+)
 from downstream.settings import LoadedSetting
 
 Party = Literal["provided_by", "developed_by"]
 
 _SUBJECT_KIND: Final[str] = "software"
 _PARTY_SCOPE: Final[Mapping[str, str]] = {"provided_by": "providers", "developed_by": "developers"}
+_PRINTED_NAME: Final[str] = "printed_name"
+_ASSET_SCREENING_BASES: Final[frozenset[str]] = frozenset({"declared_name", "published_hash"})
 MAX_UNASSESSED_PATHS: Final[int] = 20
 
 
@@ -98,6 +109,28 @@ class LineageWalk(_Frozen):
     end_parties: frozenset[Party]
 
 
+class AffiliateLineage(_Frozen):
+    """TRUE if ordered segments lead from the subject to an end node whose end edge (one of
+    end_parties) reaches an entity V not matched to the record, and V is linked by chains of
+    controls edges (either way, or through a common controller) to an anchor: an entity
+    matched to the record on one of anchor_bases."""
+
+    type: Literal["affiliate_lineage"] = "affiliate_lineage"
+    segments: tuple[Segment, ...]
+    end_kinds: frozenset[str]
+    end_parties: frozenset[Party]
+    anchor_bases: frozenset[MatchBasisName]
+
+
+class AssetWalk(_Frozen):
+    """TRUE if ordered segments lead from the subject (which may itself be the end) to an
+    end node with an asset match to the record."""
+
+    type: Literal["asset_walk"] = "asset_walk"
+    segments: tuple[Segment, ...]
+    end_kinds: frozenset[str]
+
+
 class Supplied(_Frozen):
     """Taken from the setting file; UNKNOWN when the setting leaves it out."""
 
@@ -139,7 +172,13 @@ class DeveloperLimb(_Frozen):
 
 
 Pattern = Annotated[
-    DirectParty | AffiliateParty | LineageWalk | DeveloperLimb | Supplied,
+    DirectParty
+    | AffiliateParty
+    | LineageWalk
+    | DeveloperLimb
+    | AffiliateLineage
+    | AssetWalk
+    | Supplied,
     Field(discriminator="type"),
 ]
 
@@ -226,7 +265,7 @@ FLAG_INDIRECT_STAKE: Final = CounselFlag(
     text=(
         'Section 1532(c)(2)(B) reaches a stake that [the named source] "directly or indirectly'
         ' owns" but states no method for measuring an indirect stake. v0 computes no indirect'
-        " stake, records this limb as unknown, and draws no conclusion."
+        " stake, records this limb as unknown, and expresses no view on whether it is met."
     ),
 )
 FLAG_STAKE_AGGREGATION: Final = CounselFlag(
@@ -234,8 +273,8 @@ FLAG_STAKE_AGGREGATION: Final = CounselFlag(
     text=(
         "Two or more entities matched to the record of [the named source] each hold a direct"
         f" stake below {_T} percent in the developer. Section 1532(c)(2)(B) does not state"
-        " whether such stakes are aggregated. v0 does not aggregate them, records this limb as"
-        " unknown, and draws no conclusion."
+        " whether separate stakes are aggregated. v0 does not aggregate them, records this limb"
+        " as unknown, and expresses no view on whether it is met."
     ),
 )
 # Static: on every derivation of the facts that carry them.
@@ -244,8 +283,8 @@ FLAG_FUNDED_BY_UNDEFINED: Final = CounselFlag(
     text=(
         'Section 1532(c)(2)(B) defines neither "funded by" nor any threshold for it. v0 treats'
         " any funding recorded from [the named source] to the developer, including funding"
-        " recorded as passing through a named intermediary, as within the term, and draws no"
-        " conclusion on whether funding of a given amount or kind falls within it."
+        " recorded as passing through a named intermediary, as within the term, and expresses"
+        " no view on whether funding of a given amount or kind falls within it."
     ),
 )
 FLAG_SUPPORTED_BY_UNDEFINED: Final = CounselFlag(
@@ -254,29 +293,97 @@ FLAG_SUPPORTED_BY_UNDEFINED: Final = CounselFlag(
         'Section 1532(c)(2)(B) defines neither "supported by" nor any threshold for it. v0'
         " treats any support recorded from [the named source] to the developer, including"
         " support recorded as passing through a named intermediary, as within the term, prints"
-        " the recorded means of support, and draws no conclusion on whether the recorded"
-        " support falls within it."
+        " the recorded means of support, and expresses no view on whether the recorded support"
+        " falls within it."
     ),
 )
 FLAG_FUNDING_CHAIN: Final = CounselFlag(
     id="funding_chain",
     text=(
         'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of funding.'
-        " Under the broad reading, v0 treats a chain of separately recorded funding"
+        " Under the broad interpretation, v0 treats a chain of separately recorded funding"
         " relationships from [the named source] to the developer as funding by [the named"
-        " source]; the narrow reading does not. No conclusion is drawn."
+        " source]; the narrow interpretation does not. v0 expresses no view on whether the"
+        " provision reaches indirect funding."
     ),
 )
 FLAG_SUPPORT_CHAIN: Final = CounselFlag(
     id="support_chain",
     text=(
         'Section 1532(c)(2)(B) says "directly or indirectly" of a stake but not of support.'
-        " Under the broad reading, v0 treats a chain of separately recorded support"
+        " Under the broad interpretation, v0 treats a chain of separately recorded support"
         " relationships from [the named source] to the developer as support by [the named"
-        " source], and prints the recorded means of support at each link; the narrow reading"
-        " does not. No conclusion is drawn."
+        " source], and prints the recorded means of support at each link; the narrow"
+        " interpretation does not. v0 expresses no view on whether the provision reaches"
+        " indirect support."
     ),
 )
+
+# DoW flags (DS4b-mapping-2). "{matched}" is the role slot (roles.resolve_text); these are
+# plain strings, never f-strings. Static: on every derivation of the facts that carry them.
+FLAG_OTHERWISE_PROVIDED: Final = CounselFlag(
+    id="otherwise_provided",
+    text=(
+        'The record covers models "developed or otherwise provided by" the named source and'
+        ' does not define "otherwise provided". v0 treats a model or application recorded as'
+        " provided by {matched} as within the term and expresses no view on whether other forms"
+        " of provision fall within it."
+    ),
+)
+FLAG_OWNERSHIP_NOT_CONTROL: Final = CounselFlag(
+    id="ownership_not_control",
+    text=(
+        'The record states no test for a "subordinate, subsidiary, or affiliated" entity. Under'
+        " the broad interpretation, v0 links an entity to [the named source] only through"
+        " recorded control, does not treat ownership of any size as control, and expresses no"
+        " view on whether ownership alone brings an entity within the definition. v0 reports"
+        " routes to [the named source] through ownership that no fact found true explains. The"
+        " report is not exhaustive."
+    ),
+)
+# Situational: listed only on a TRUE derivation whose reported path's match has the basis.
+FLAG_SUCCESSOR_MATCH: Final = CounselFlag(
+    id="successor_match",
+    text=(
+        'The record extends to "any successor entity" and does not define the term. This fact'
+        " rests on an entity recorded as a successor of {matched} on the evidence cited in the"
+        " match, not on a name the record prints. v0 does not assess that evidence and"
+        " expresses no view on succession."
+    ),
+)
+FLAG_DOCUMENTED_AFFILIATE_MATCH: Final = CounselFlag(
+    id="documented_affiliate_match",
+    text=(
+        "This fact rests on an entity recorded, on the evidence cited in the match, as a"
+        " subordinate, subsidiary or affiliated entity of the named source; the record does not"
+        " list that entity. v0 does not assess that evidence and expresses no view on"
+        " affiliation."
+    ),
+)
+FLAG_DOCUMENTED_ALIAS_MATCH: Final = CounselFlag(
+    id="documented_alias_match",
+    text=(
+        'The record refers to entities "doing business under various names". This fact rests'
+        " on a name that the record does not print, recorded as used by {matched} on the"
+        " evidence cited in the match. v0 does not assess that evidence and expresses no view"
+        " on whether that name is so used."
+    ),
+)
+FLAG_LISTED_ASSET_MATCH: Final = CounselFlag(
+    id="listed_asset_match",
+    text=(
+        "This fact rests on a model or application matched to an entry in the record's list,"
+        " on the basis cited in the match (a declared name or a hash stated by the publisher)."
+        " The list is non-exhaustive. v0 does not assess the match evidence beyond its recorded"
+        " grade."
+    ),
+)
+# Match basis -> its situational flag (an asset match always brings listed_asset_match).
+_BASIS_FLAGS: Final[Mapping[str, CounselFlag]] = {
+    "successor": FLAG_SUCCESSOR_MATCH,
+    "documented_affiliate": FLAG_DOCUMENTED_AFFILIATE_MATCH,
+    "documented_alias": FLAG_DOCUMENTED_ALIAS_MATCH,
+}
 
 # Legal-gap codes (D126) and the situational flag each one brings.
 LegalGap = Literal["indirect_stake_method_not_stated", "stake_aggregation_not_stated"]
@@ -292,10 +399,12 @@ _GAP_FLAGS: Final[Mapping[str, CounselFlag]] = {
 _INCORPORATES_1 = Segment(kinds=frozenset({"incorporates"}), min_count=1)
 _DERIVED_1 = Segment(kinds=frozenset({"derived_from"}), min_count=1)
 _DERIVED_0 = Segment(kinds=frozenset({"derived_from"}), min_count=0)
+_INCORPORATES_0 = Segment(kinds=frozenset({"incorporates"}), min_count=0)
 _LINEAGE_1 = Segment(kinds=LINEAGE_SCOPE_KINDS, min_count=1)
 _MODEL = frozenset({"model"})
 _ANY_END = frozenset({"model", "dataset", "software"})
 _DEVELOPED = frozenset({"developed_by"})
+_PARTIES: Final[frozenset[Party]] = frozenset({"developed_by", "provided_by"})
 
 
 def _reading_b(kind: str) -> LineageWalk:
@@ -504,12 +613,124 @@ S1532_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     ),
 )
 
-# Regime -> its fact table (D123). A plain dict: tests add a synthetic TEST entry.
-FACT_TABLES: Final[dict[str, tuple[FactSpec, ...]]] = {
-    "US-DHS": FACT_SPECS,
-    "US-NDAA-1532": S1532_FACT_SPECS,
+# ---- The DoW tables (DS4b-mapping-2) ------------------------------------------------------
+
+_DOW_SETTING_SPECS: Final[tuple[FactSpec, ...]] = (
+    FactSpec(
+        fact="context.dow_system",
+        pattern=Supplied(),
+        memo_label="For a DoW system (the record's term)",
+    ),
+    FactSpec(
+        fact="context.civilian_nss",
+        pattern=Supplied(),
+        memo_label="For a national security system of a federal civilian executive branch agency",
+    ),
+    FactSpec(
+        fact="context.sci_system",
+        pattern=Supplied(),
+        memo_label="A sensitive compartmented information (SCI) system",
+    ),
+    FactSpec(
+        fact="context.federal_contract_performance",
+        pattern=Supplied(),
+        memo_label=(
+            "Provided or used in the performance of a federal contract, as prime contractor or"
+            " subcontractor at any tier"
+        ),
+    ),
+)
+_ANCHOR_BASES: Final[frozenset[MatchBasisName]] = frozenset({"printed_name", "documented_alias"})
+_CONTROL_FLAGS: Final = (FLAG_OTHERWISE_PROVIDED, FLAG_OWNERSHIP_NOT_CONTROL)
+
+DOW_ENTITY_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
+    FactSpec(
+        fact="software.incorporates_model_developed_or_provided_by_named_source",
+        pattern=LineageWalk(segments=(_INCORPORATES_1,), end_kinds=_MODEL, end_parties=_PARTIES),
+        memo_label="Incorporates a model developed or provided by {matched}",
+        flags=(FLAG_OTHERWISE_PROVIDED,),
+    ),
+    FactSpec(
+        fact="software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+        pattern=LineageWalk(
+            segments=(_INCORPORATES_1, _DERIVED_1), end_kinds=_MODEL, end_parties=_PARTIES
+        ),
+        memo_label="Incorporates a model derived from a model developed or provided by {matched}",
+        flags=(FLAG_OTHERWISE_PROVIDED,),
+    ),
+    FactSpec(
+        fact=(
+            "software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source"
+        ),
+        pattern=AffiliateLineage(
+            segments=(_INCORPORATES_1,),
+            end_kinds=_MODEL,
+            end_parties=_PARTIES,
+            anchor_bases=_ANCHOR_BASES,
+        ),
+        memo_label=(
+            "Incorporates a model developed or provided by an entity linked to the named source"
+            " by a chain of control"
+        ),
+        flags=_CONTROL_FLAGS,
+    ),
+    FactSpec(
+        fact=(
+            "software.incorporates_model_derived_from_model_developed_or_provided_by_control"
+            "_affiliate_of_named_source"
+        ),
+        pattern=AffiliateLineage(
+            segments=(_INCORPORATES_1, _DERIVED_1),
+            end_kinds=_MODEL,
+            end_parties=_PARTIES,
+            anchor_bases=_ANCHOR_BASES,
+        ),
+        memo_label=(
+            "Incorporates a model derived from a model developed or provided by an entity linked"
+            " to the named source by a chain of control"
+        ),
+        flags=_CONTROL_FLAGS,
+    ),
+    *_DOW_SETTING_SPECS,
+)
+
+DOW_ASSET_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
+    FactSpec(
+        fact="software.is_or_incorporates_listed_model_or_application",
+        pattern=AssetWalk(segments=(_INCORPORATES_0,), end_kinds=frozenset({"model", "software"})),
+        memo_label="Is or incorporates a listed model or application",
+    ),
+    FactSpec(
+        fact="software.incorporates_model_derived_from_listed_model",
+        pattern=AssetWalk(segments=(_INCORPORATES_1, _DERIVED_1), end_kinds=_MODEL),
+        memo_label="Incorporates a model derived from a listed model",
+    ),
+    *_DOW_SETTING_SPECS,
+)
+
+# (regime, listed_kind) -> its fact table (D123, DS4b-mapping-2). A plain dict: tests add
+# a synthetic ("TEST", "entity") entry.
+FACT_TABLES: Final[dict[tuple[str, str], tuple[FactSpec, ...]]] = {
+    ("US-DHS", "entity"): FACT_SPECS,
+    ("US-NDAA-1532", "entity"): S1532_FACT_SPECS,
+    ("US-DOW", "entity"): DOW_ENTITY_FACT_SPECS,
+    ("US-DOW", "asset"): DOW_ASSET_FACT_SPECS,
 }
-ALL_FACT_SPECS: Final[tuple[FactSpec, ...]] = FACT_SPECS + S1532_FACT_SPECS
+# Every distinct spec once, in table order (the DoW setting specs sit in both DoW tables).
+ALL_FACT_SPECS: Final[tuple[FactSpec, ...]] = tuple(
+    {
+        spec.fact: spec
+        for table in (FACT_SPECS, S1532_FACT_SPECS, DOW_ENTITY_FACT_SPECS, DOW_ASSET_FACT_SPECS)
+        for spec in table
+    }.values()
+)
+# The tables whose facts read match bases other than printed_name (D117 as amended).
+MATCH_BASIS_TABLES: Final[frozenset[tuple[str, str]]] = frozenset({("US-DOW", "entity")})
+# (fact, other): fact TRUE requires other not FALSE; checked only when both are present.
+SETTING_IMPLICATIONS: Final[tuple[tuple[str, str], ...]] = (
+    ("context.civilian_nss", "context.nss_or_sci_system"),
+    ("context.sci_system", "context.nss_or_sci_system"),
+)
 
 SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
     spec.fact for spec in ALL_FACT_SPECS if isinstance(spec.pattern, Supplied)
@@ -522,7 +743,8 @@ SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
 class Derivation(_Frozen):
     """How one fact was reached.
 
-    TRUE: path (ordered edge ids), match_id and path_length (edges). FALSE: evidence_ids
+    TRUE: path (ordered edge ids), match_id, match_basis (the basis of the match or asset
+    match ending the path) and path_length (edges). FALSE: evidence_ids
     (attestations and screening used). UNKNOWN: reasons in plain words, and legal_gaps (sorted
     codes, D126) where the source leaves the question open. Always flag_ids.
     """
@@ -532,6 +754,7 @@ class Derivation(_Frozen):
     grade: EvidenceGrade | None
     path: tuple[str, ...] = ()
     match_id: str | None = None
+    match_basis: MatchBasisName | AssetBasis | None = None
     path_length: int | None = None
     evidence_ids: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
@@ -573,7 +796,10 @@ class _Context:
     kind_of: Mapping[str, str]
     out_edges: Mapping[str, tuple[Edge, ...]]
     in_edges: Mapping[str, tuple[Edge, ...]]
-    named: Mapping[str, Match]  # S: entity id -> its match to the record
+    named: Mapping[str, Match]  # S: entity id -> its match (entity records only)
+    asset_named: Mapping[str, AssetMatch]  # node id -> its asset match (asset records only)
+    required_bases: frozenset[str]  # bases the screening must have checked (D116)
+    targets: frozenset[str]  # where unassessed paths end (D81)
     screening: Screening | None
     coverage: Mapping[str, Mapping[str, Attestation]]  # scope -> node -> strongest
     upstream_coverage: Mapping[str, Mapping[str, Attestation]]  # same, upstream ones only
@@ -581,10 +807,10 @@ class _Context:
 
 @dataclass(frozen=True)
 class _Candidate:
-    """A qualifying path: its edges in walk order and the match at its end."""
+    """A qualifying path: its edges in walk order and the match (or asset match) at its end."""
 
     edges: tuple[Edge, ...]
-    match: Match
+    match: Match | AssetMatch
 
 
 def _rank(grade: EvidenceGrade) -> int:
@@ -605,11 +831,13 @@ def _candidate_grade(candidate: _Candidate) -> EvidenceGrade:
 
 
 def _best(candidates: Iterable[_Candidate]) -> _Candidate | None:
-    """The strongest path, then fewest edges, then smallest sorted edge ids."""
+    """The strongest path, then a printed_name match, then fewest edges, then smallest sorted
+    edge ids."""
     return min(
         candidates,
         key=lambda c: (
             -_rank(_candidate_grade(c)),
+            c.match.basis != _PRINTED_NAME,
             len(c.edges),
             tuple(sorted(edge.id for edge in c.edges)),
         ),
@@ -707,7 +935,8 @@ def _coverage(
 
 
 def _context(graph: Graph, subject_id: str, matches: MatchFile, record: ExcludedSource) -> _Context:
-    """Index the graph and select the record's matches and screening."""
+    """Index the graph and select the record's matches (entity record) or asset matches
+    (asset record), its screening, the bases it must check and the unassessed targets."""
     out_edges: dict[str, list[Edge]] = {}
     in_edges: dict[str, list[Edge]] = {}
     for edge in graph.edges:
@@ -715,13 +944,29 @@ def _context(graph: Graph, subject_id: str, matches: MatchFile, record: Excluded
         in_edges.setdefault(edge.to, []).append(edge)
     out_t = {node: tuple(edges) for node, edges in out_edges.items()}
     in_t = {node: tuple(edges) for node, edges in in_edges.items()}
+    asset = record.listed_kind == "asset"
+    named = (
+        {} if asset else {m.entity: m for m in matches.matches if m.excluded_source == record.id}
+    )
+    asset_named = (
+        {a.node: a for a in matches.asset_matches if a.excluded_source == record.id}
+        if asset
+        else {}
+    )
     return _Context(
         subject=subject_id,
         record_id=record.id,
         kind_of={node.id: node.kind for node in graph.nodes},
         out_edges=out_t,
         in_edges=in_t,
-        named={m.entity: m for m in matches.matches if m.excluded_source == record.id},
+        named=named,
+        asset_named=asset_named,
+        required_bases=(
+            _ASSET_SCREENING_BASES
+            if asset
+            else frozenset({_PRINTED_NAME}) | record.declared_bases()
+        ),
+        targets=frozenset(asset_named) - {subject_id} if asset else frozenset(named),
         screening=next((s for s in matches.screenings if s.excluded_source == record.id), None),
         coverage=_coverage(graph.attestations, out_t, in_t),
         upstream_coverage=_coverage(
@@ -755,7 +1000,8 @@ Need = tuple[str, str] | tuple[str, str, str]
 def _completeness(
     ctx: _Context, needs: Iterable[Need]
 ) -> tuple[list[EvidenceGrade], set[str], set[str]]:
-    """Check each need and the screening: grades used, ids used, reasons."""
+    """Check each need and the screening, including every basis it must have checked
+    (D116): grades used, ids used, reasons."""
     grades: list[EvidenceGrade] = []
     ids: set[str] = set()
     reasons: set[str] = set()
@@ -775,7 +1021,19 @@ def _completeness(
     else:
         grades.append(ctx.screening.evidence.grade)
         ids.add(ctx.screening.id)
+        checked = set(ctx.screening.bases_checked) or {_PRINTED_NAME}
+        for basis in sorted(ctx.required_bases - checked):
+            reasons.add(f"screening {ctx.screening.id} did not check basis {basis}")
     return grades, ids, reasons
+
+
+def _match_flag_ids(match: Match | AssetMatch) -> tuple[str, ...]:
+    """The situational flag a TRUE path's match brings: listed_asset_match for an asset
+    match; the basis flag for a match on a basis other than printed_name; else none."""
+    if isinstance(match, AssetMatch):
+        return (FLAG_LISTED_ASSET_MATCH.id,)
+    flag = _BASIS_FLAGS.get(match.basis)
+    return (flag.id,) if flag is not None else ()
 
 
 def _derive(
@@ -788,7 +1046,8 @@ def _derive(
     gap_reasons: Iterable[str] = (),
 ) -> tuple[Derivation, _Candidate | None]:
     """TRUE from the best candidate; else UNKNOWN on any legal gap, fact gap (gap_reasons) or
-    unmet need; else FALSE (D126). Situational flags come only with their legal-gap code."""
+    unmet need; else FALSE (D126). Situational flags come only with their legal-gap code, or,
+    on TRUE, with the basis of the reported path's match."""
     flag_ids = tuple(flag.id for flag in spec.flags)
     best = _best(candidates)
     if best is not None:
@@ -798,8 +1057,9 @@ def _derive(
             grade=_candidate_grade(best),
             path=tuple(edge.id for edge in best.edges),
             match_id=best.match.id,
+            match_basis=best.match.basis,
             path_length=len(best.edges),
-            flag_ids=flag_ids,
+            flag_ids=flag_ids + _match_flag_ids(best.match),
         )
         return derivation, best
     grades, ids, reasons = _completeness(ctx, needs)
@@ -994,6 +1254,79 @@ def _lineage_walk(spec: FactSpec, pattern: LineageWalk, ctx: _Context) -> tuple:
     for party in sorted(pattern.end_parties):
         needs += [(node, _PARTY_SCOPE[party]) for node in ends]
     return _derive(spec, ctx, _lineage_candidates(pattern, ctx), needs)
+
+
+# ---- AFFILIATE_LINEAGE and ASSET_WALK (DS4b-mapping-2) --------------------------------------
+
+
+def _walker(
+    segments: tuple[Segment, ...],
+    end_kinds: frozenset[str],
+    end_parties: frozenset[Party] = frozenset(),
+) -> LineageWalk:
+    """A LineageWalk with these segments and end, so the segment-walk helpers can be reused."""
+    return LineageWalk(segments=segments, end_kinds=end_kinds, end_parties=end_parties)
+
+
+def _end_kind_nodes(walker: LineageWalk, walk_set: set[str], ctx: _Context) -> list[str]:
+    """End-kind nodes of the walk set; the subject only when the first segment allows zero."""
+    skip_subject = walker.segments[0].min_count >= 1
+    return sorted(
+        node
+        for node in walk_set
+        if ctx.kind_of[node] in walker.end_kinds and not (skip_subject and node == ctx.subject)
+    )
+
+
+def _affiliate_lineage(spec: FactSpec, pattern: AffiliateLineage, ctx: _Context) -> tuple:
+    """A segment path to an end node, its end edge to V outside S, and a controls walk from V
+    to an anchor (an S entity matched on an anchor basis). FALSE needs W's lineage, the end
+    nodes' developers and providers, controllers on C(V) for every such V and on C(a) for
+    every anchor, and the screening."""
+    walker = _walker(pattern.segments, pattern.end_kinds, pattern.end_parties)
+    walk_set = _walk_set(walker, ctx)
+    ends = _end_kind_nodes(walker, walk_set, ctx)
+    anchors = sorted(s for s, m in ctx.named.items() if m.basis in pattern.anchor_bases)
+    candidates: list[_Candidate] = []
+    for node, edges in _segment_walks(walker, ctx):
+        for edge in ctx.out_edges.get(node, ()):
+            if edge.kind not in pattern.end_parties or edge.to in ctx.named:
+                continue
+            for anchor in anchors:
+                for walk in _affiliate_walks(edge.to, anchor, ctx):
+                    path = (*edges, edge, *walk)
+                    nodes = _walk_nodes(ctx.subject, path)
+                    if len(nodes) == len(set(nodes)):
+                        candidates.append(_Candidate(edges=path, match=ctx.named[anchor]))
+    unique = list({tuple(e.id for e in c.edges): c for c in candidates}.values())
+    needs: list[Need] = [(node, "lineage") for node in sorted(walk_set)]
+    for party in sorted(pattern.end_parties):
+        needs += [(node, _PARTY_SCOPE[party]) for node in ends]
+    outside = sorted(
+        {
+            edge.to
+            for node in ends
+            for edge in ctx.out_edges.get(node, ())
+            if edge.kind in pattern.end_parties and edge.to not in ctx.named
+        }
+    )
+    for entity in outside + anchors:
+        needs += [(member, "controllers") for member in sorted(_closure(entity, ctx))]
+    return _derive(spec, ctx, unique, needs)
+
+
+def _asset_walk(spec: FactSpec, pattern: AssetWalk, ctx: _Context) -> tuple:
+    """A segment path (possibly empty) to a node with an asset match to the record. FALSE
+    needs W's lineage and the screening."""
+    walker = _walker(pattern.segments, pattern.end_kinds)
+    candidates = [
+        _Candidate(edges=edges, match=ctx.asset_named[node])
+        for node, edges in _segment_walks(walker, ctx)
+        if node in ctx.asset_named
+    ]
+    unique = list({tuple(e.id for e in c.edges): c for c in candidates}.values())
+    needs: list[Need] = [(node, "lineage") for node in sorted(_walk_set(walker, ctx))]
+    return _derive(spec, ctx, unique, needs)
 
 
 # ---- DEVELOPER_LIMB (D125-D127) -------------------------------------------------------------
@@ -1238,7 +1571,7 @@ def _supplied(spec: FactSpec, setting: LoadedSetting) -> Derivation:
 
 
 def _shortest_route(ctx: _Context, edges: Sequence[Edge]) -> tuple[Edge, ...] | None:
-    """The shortest simple undirected route from the subject to S over edges.
+    """The shortest simple undirected route from the subject to a target over edges.
 
     Ties: fewer edges, then smallest sorted edge ids. None if there is no route.
     """
@@ -1256,7 +1589,7 @@ def _shortest_route(ctx: _Context, edges: Sequence[Edge]) -> tuple[Edge, ...] | 
                 if other not in depth:
                     depth[other] = depth[node] + 1
                     nxt.append(other)
-                    if other in ctx.named and length is None:
+                    if other in ctx.targets and length is None:
                         length = depth[other]
         frontier = nxt
     if length is None:
@@ -1265,7 +1598,7 @@ def _shortest_route(ctx: _Context, edges: Sequence[Edge]) -> tuple[Edge, ...] | 
 
     def walk(node: str, route: tuple[Edge, ...], visited: frozenset[str]) -> None:
         if len(route) == length:
-            if node in ctx.named:
+            if node in ctx.targets:
                 routes.append(route)
             return
         for edge, other in adjacent.get(node, ()):
@@ -1279,7 +1612,8 @@ def _shortest_route(ctx: _Context, edges: Sequence[Edge]) -> tuple[Edge, ...] | 
 def _unassessed(
     graph: Graph, ctx: _Context, explained: set[str]
 ) -> tuple[tuple[UnassessedPath, ...], bool]:
-    """Routes to S left after removing every TRUE fact's path edges; at most 20.
+    """Routes to a target (S, or the asset-matched nodes other than the subject) left after
+    removing every TRUE fact's path edges; at most 20.
 
     Each reported route's edges are removed before the next search, so the paths share
     no edges and overlapping routes are not all shown: the list is for visibility, not
@@ -1320,17 +1654,45 @@ def _input_problems(
     return sorted(problems)
 
 
-def _unread_record_problems(matches: MatchFile, record: ExcludedSource) -> list[str]:
-    """Fail closed (D117): asset records and non-default-basis matches are not yet read."""
-    later = "not yet read by the graph-to-facts mapping (DS4b-mapping)"
-    if record.listed_kind == "asset":
-        return [f"record {record.id} is an asset record; asset records are {later}"]
+def _record_problems(record: ExcludedSource, omit: frozenset[str]) -> list[str]:
+    """The record's (regime, listed_kind) has a table, and every omit entry is in it."""
+    table = FACT_TABLES.get((record.regime, record.listed_kind))
+    if table is None:
+        return [
+            f"record {record.id} (regime {record.regime}, listed_kind {record.listed_kind})"
+            " has no fact table"
+        ]
+    names = {spec.fact for spec in table}
     return [
-        f"record {record.id}: match {m.id} has basis {m.basis}; matches on a basis other than"
-        f" printed_name are {later}"
-        for m in matches.matches
-        if m.excluded_source == record.id and m.basis != "printed_name"
+        f"omit: fact {fact} is not in the fact table for record {record.id}"
+        for fact in sorted(omit)
+        if fact not in names
     ]
+
+
+def _basis_problems(matches: MatchFile, record: ExcludedSource) -> list[str]:
+    """Fail closed (D117 as amended): only the tables in MATCH_BASIS_TABLES read matches on
+    a basis other than printed_name."""
+    if (record.regime, record.listed_kind) in MATCH_BASIS_TABLES:
+        return []
+    return [
+        f"record {record.id}: match {m.id} has basis {m.basis}; the record's fact table does"
+        " not read match bases"
+        for m in matches.matches
+        if m.excluded_source == record.id and m.basis != _PRINTED_NAME
+    ]
+
+
+def _setting_problems(setting: LoadedSetting) -> list[str]:
+    """Each SETTING_IMPLICATIONS pair present in the setting: fact TRUE, other not FALSE."""
+    problems: list[str] = []
+    for fact, other in SETTING_IMPLICATIONS:
+        first, second = setting.facts.get(fact), setting.facts.get(other)
+        if first is None or second is None:
+            continue
+        if first.fact.value is TriValue.TRUE and second.fact.value is TriValue.FALSE:
+            problems.append(f"setting {setting.setting_id}: {fact} is true but {other} is false")
+    return problems
 
 
 def derive_facts(
@@ -1339,23 +1701,29 @@ def derive_facts(
     matches: MatchFile,
     record: ExcludedSource,
     setting: LoadedSetting,
+    *,
+    omit: frozenset[str] = frozenset(),
 ) -> FactSet:
-    """Derive every fact of the record's regime table for the software subject, with
-    derivations (D75-D81, D123).
+    """Derive every fact of the record's table for the software subject, with derivations
+    (D75-D81, D123, DS4b-mapping-2). Facts in omit are not derived and do not appear.
 
-    Only matches and screenings for record's id count. Any input problem, including a
-    regime with no table, raises one FactsError listing all problems.
+    Only matches (entity record) or asset matches (asset record) and the screening for
+    record's id count. Any input problem, including a (regime, listed_kind) with no table,
+    an omit entry not in the table, an unread match basis or a setting that breaks a
+    SETTING_IMPLICATIONS pair, raises one FactsError listing all problems.
     """
     problems = _input_problems(graph, subject_id, matches, setting)
-    if record.regime not in FACT_TABLES:
-        problems.append(f"record {record.id} has regime {record.regime}, which has no fact table")
-    problems += _unread_record_problems(matches, record)
+    problems += _record_problems(record, omit)
+    problems += _basis_problems(matches, record)
+    problems += _setting_problems(setting)
     if problems:
         raise FactsError(problems)
     ctx = _context(graph, subject_id, matches, record)
     derivations: dict[str, Derivation] = {}
     explained: set[str] = set()
-    for spec in FACT_TABLES[record.regime]:
+    for spec in FACT_TABLES[(record.regime, record.listed_kind)]:
+        if spec.fact in omit:
+            continue
         pattern = spec.pattern
         best: _Candidate | None = None
         if isinstance(pattern, Supplied):
@@ -1366,6 +1734,10 @@ def derive_facts(
             derivation, best = _affiliate_party(spec, pattern, ctx)
         elif isinstance(pattern, DeveloperLimb):
             derivation, best = _developer_limb(spec, pattern, ctx)
+        elif isinstance(pattern, AffiliateLineage):
+            derivation, best = _affiliate_lineage(spec, pattern, ctx)
+        elif isinstance(pattern, AssetWalk):
+            derivation, best = _asset_walk(spec, pattern, ctx)
         else:
             derivation, best = _lineage_walk(spec, pattern, ctx)
         if best is not None:

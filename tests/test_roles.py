@@ -12,13 +12,21 @@ from test_s1532_facts import C2A, C2B, CONTEXT, DERIVED, EXAMPLE, base, real_rec
 
 from core.evaluator import TriValue
 from core.graph import load_graph
-from downstream.excluded_sources import load_matches
+from downstream.excluded_sources import ExcludedSource, load_matches
 from downstream.facts import SUPPLIED_FACTS, FactsError, derive_facts
 from downstream.roles import RECORD_ROLES, RoleFactSet, derive_role_facts
 from downstream.settings import load_setting_file
 
 DHS = "us-dhs-2026-01-named-source"
 DOW = "us-dow-fascsa-named-source"
+LISTED = "us-dow-fascsa-listed-affiliates"
+ASSETS = "us-dow-fascsa-listed-models-apps"
+NO_ROLE = "test-no-role-record"
+
+
+def no_role_record() -> ExcludedSource:
+    """A copy of a real DoW record under an id that has no role."""
+    return real_records()[DOW].model_copy(update={"id": NO_ROLE})
 
 
 def s1532_run() -> RoleFactSet:
@@ -31,8 +39,15 @@ def s1532_run() -> RoleFactSet:
 
 
 def test_record_roles() -> None:
-    """The three roles, as data."""
-    assert RECORD_ROLES == {DHS: "dhs", C2A: "c2a", C2B: "c2b"}
+    """The six roles, as data."""
+    assert RECORD_ROLES == {
+        DHS: "dhs",
+        C2A: "c2a",
+        C2B: "c2b",
+        DOW: "dow_named",
+        LISTED: "dow_listed",
+        ASSETS: "dow_assets",
+    }
 
 
 def test_derived_facts_are_prefixed_by_role() -> None:
@@ -60,18 +75,11 @@ def test_unassessed_paths_keyed_by_role() -> None:
     assert set(result.unassessed_paths) == set(result.unassessed_truncated) == {"c2a", "c2b"}
 
 
-def refusal(record_ids: list[str]) -> FactsError:
+def refusal(records: list[ExcludedSource]) -> FactsError:
     """derive_role_facts on the base case with these records, expecting FactsError."""
     case = base()
-    records = real_records()
     with pytest.raises(FactsError) as excinfo:
-        derive_role_facts(
-            case.graph(),
-            "sw",
-            case.match_file(),
-            [records[record_id] for record_id in record_ids],
-            case.setting(),
-        )
+        derive_role_facts(case.graph(), "sw", case.match_file(), records, case.setting())
     return excinfo.value
 
 
@@ -82,18 +90,21 @@ def test_empty_records_refused() -> None:
 
 def test_unknown_record_refused() -> None:
     """A record with no role is refused, naming it."""
-    assert refusal([C2B, DOW]).problems == (f"record {DOW} has no role",)
+    c2b = real_records()[C2B]
+    assert refusal([c2b, no_role_record()]).problems == (f"record {NO_ROLE} has no role",)
 
 
 def test_duplicate_role_refused() -> None:
     """The same role twice is refused."""
-    assert refusal([C2B, C2B]).problems == (f"role c2b is given more than once ({C2B}, {C2B})",)
+    c2b = real_records()[C2B]
+    assert refusal([c2b, c2b]).problems == (f"role c2b is given more than once ({C2B}, {C2B})",)
 
 
 def test_problems_reported_together() -> None:
     """An unknown record and a duplicate role are reported in one error."""
-    assert refusal([C2B, DOW, C2B]).problems == (
-        f"record {DOW} has no role",
+    c2b = real_records()[C2B]
+    assert refusal([c2b, no_role_record(), c2b]).problems == (
+        f"record {NO_ROLE} has no role",
         f"role c2b is given more than once ({C2B}, {C2B})",
     )
 
