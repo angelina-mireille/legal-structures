@@ -5,6 +5,11 @@ C3b decisions (docs/decisions.md). Every outcome comes from re-running the C3a
 evaluator, never from guessing: relevance (D1) enumerates hypothetical verified facts,
 and decisive facts (D2) remove one fact at a time.
 
+DS4c-0 (D144-D146): where each unknown fact names one leaf of the rule's formula,
+relevance uses an exact shortcut instead of the truth table. Past the truth table's
+cap, an assessment lists every unknown fact and is marked relevance_capped, instead of
+raising; only the public relevant_facts() still raises.
+
 Exemptions (unless) are not applied here; their ids are carried as exemptions_pending
 for C3c. Pure: no I/O, no logging, no clock, and inputs are never changed.
 """
@@ -12,7 +17,8 @@ for C3c. Pure: no I/O, no logging, no clock, and inputs are never changed.
 from __future__ import annotations
 
 import itertools
-from collections.abc import Callable, Iterable, Mapping
+from collections import Counter
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
@@ -25,13 +31,15 @@ from core.evaluator import (
     LeafReason,
     LeafResult,
     RuleEvaluation,
+    TriggerExpr,
     TriValue,
+    _eval_leaf,
     evaluate_rule,
 )
 from core.graph import EvidenceGrade
-from core.rules import RulePack
+from core.rules import AllExpr, AnyExpr, FactExpr, NotExpr, Rule, RulePack
 
-MAX_RELEVANCE_FACTS: Final[int] = 12
+MAX_RELEVANCE_FACTS: Final[int] = 12  # truth-table cap; the shortcut has none (D144)
 
 Evaluate = Callable[[Mapping[str, Fact]], RuleEvaluation]
 
@@ -75,6 +83,8 @@ class QuestionKind(StrEnum):
 _DEFINITE: Final[frozenset[Outcome]] = frozenset(
     {Outcome.APPLIES, Outcome.DOES_NOT_APPLY, Outcome.CONDITIONAL}
 )
+
+_CAPPABLE: Final[frozenset[Outcome]] = frozenset({Outcome.INSUFFICIENT_FACTS, Outcome.CONDITIONAL})
 
 
 class _Frozen(BaseModel):
@@ -123,8 +133,13 @@ def _check_details(
     decisive: tuple[str, ...],
     confirm: tuple[str, ...],
     questions: tuple[Question, ...],
+    capped: bool = False,
+    cappable: frozenset[Outcome] = _CAPPABLE,
 ) -> None:
     """The "only for" constraints shared by rule and interpretation outcomes."""
+    if capped and outcome not in cappable:
+        names = ", ".join(sorted(o.name for o in cappable))
+        raise ValueError(f"relevance_capped only for {names}")
     if (reason is not None) != (outcome == Outcome.DOES_NOT_APPLY):
         raise ValueError("reason is set exactly when the outcome is DOES_NOT_APPLY")
     if (direction is not None) != (outcome == Outcome.CONDITIONAL):
@@ -151,6 +166,7 @@ class InterpretationOutcome(_Frozen):
     facts_to_confirm: tuple[str, ...]
     questions: tuple[Question, ...]
     evaluation: RuleEvaluation
+    relevance_capped: bool = False
 
     @model_validator(mode="after")
     def _check(self) -> InterpretationOutcome:
@@ -164,6 +180,7 @@ class InterpretationOutcome(_Frozen):
             self.decisive_facts,
             self.facts_to_confirm,
             self.questions,
+            self.relevance_capped,
         )
         return self
 
@@ -183,10 +200,15 @@ class RuleOutcome(_Frozen):
     readings_agree: bool | None = None
     exemptions_pending: tuple[str, ...] = ()
     evaluation: RuleEvaluation | None = None
+    relevance_capped: bool = False
 
     @model_validator(mode="after")
     def _check(self) -> RuleOutcome:
-        """Shared constraints, binding_unresolved (S2), readings, evaluation and sorting."""
+        """Shared constraints, binding_unresolved (S2), readings, evaluation and sorting.
+
+        relevance_capped (D146): only for an open outcome, and for a rule with readings,
+        True exactly when any reading is capped.
+        """
         if self.reason == Reason.EXEMPT:
             raise ValueError("reason EXEMPT exists only at the C3c layer (core.results)")
         _check_details(
@@ -196,7 +218,13 @@ class RuleOutcome(_Frozen):
             self.decisive_facts,
             self.facts_to_confirm,
             self.questions,
+            self.relevance_capped,
+            _CAPPABLE | {Outcome.UNSETTLED},
         )
+        if self.interpretations and self.relevance_capped != any(
+            item.relevance_capped for item in self.interpretations
+        ):
+            raise ValueError("relevance_capped must be True exactly when any reading is capped")
         if self.binding_unresolved and not (
             self.outcome == Outcome.DOES_NOT_APPLY and self.reason == Reason.TEST_NOT_MET
         ):
@@ -246,6 +274,116 @@ def _evaluator(rule_id: str, pack: RulePack, interpretation_id: str | None) -> E
         return evaluate_rule(rule_id, pack, facts, interpretation_id)
 
     return evaluate
+
+
+# ---- D144 the rule's formula ----------------------------------------------------------
+
+
+def _top_trigger(rule: Rule, interpretation_id: str | None) -> TriggerExpr:
+    """The rule's trigger, or the named reading's trigger (the evaluator has checked both)."""
+    if interpretation_id is None:
+        if rule.trigger is None:
+            raise OutcomeError(f"{rule.id}: has interpretations instead of a trigger")
+        return rule.trigger
+    for item in rule.interpretations or ():
+        if item.id == interpretation_id:
+            return item.trigger
+    raise OutcomeError(f"{rule.id}: has no interpretation {interpretation_id!r}")
+
+
+def _formula(rule_id: str, pack: RulePack, interpretation_id: str | None) -> AllExpr:
+    """AND of the top trigger and each binding rule's own trigger, from the pack (D144).
+
+    A rule's value is AND(binding value, trigger value), recursively (C3a D3); AND is
+    associative, so the chain is one flat AND. Called only after the evaluator has
+    accepted the rule, so ids exist and the chain has no cycle.
+    """
+    by_id = {rule.id: rule for rule in pack.rules}
+    rule = by_id[rule_id]
+    parts = [_top_trigger(rule, interpretation_id)]
+    ref = rule.binding
+    while ref is not None:
+        parts.append(_top_trigger(by_id[ref], None))
+        ref = by_id[ref].binding
+    return AllExpr(all=tuple(parts))
+
+
+def _children(expr: AllExpr | AnyExpr) -> tuple[TriggerExpr, ...]:
+    """The children of an all or any node."""
+    return expr.all if isinstance(expr, AllExpr) else expr.any
+
+
+def _leaves(expr: TriggerExpr) -> Iterator[FactExpr]:
+    """Every leaf of an expression, depth-first, left to right."""
+    if isinstance(expr, FactExpr):
+        yield expr
+    elif isinstance(expr, NotExpr):
+        yield from _leaves(expr.not_)
+    else:
+        for child in _children(expr):
+            yield from _leaves(child)
+
+
+def _qualifies(formula: TriggerExpr, unknowns: Iterable[str]) -> bool:
+    """D144: True when every unknown fact names exactly one leaf of the formula.
+
+    Every leaf counts, whatever it reads (known, missing or below min_grade).
+    """
+    counts = Counter(leaf.fact for leaf in _leaves(formula))
+    return all(counts[name] == 1 for name in unknowns)
+
+
+# ---- D144 the exact shortcut ------------------------------------------------------------
+
+_Can = tuple[bool, bool]  # (can be TRUE, can be FALSE)
+
+
+def _can(expr: TriggerExpr, facts: Mapping[str, Fact], free: frozenset[str]) -> _Can:
+    """Whether expr can be TRUE and can be FALSE when the free facts' leaves vary.
+
+    Other leaves keep their C3a value. A leaf reading UNKNOWN whose fact is not free is
+    treated as free: that happens only in a trigger the evaluator skipped because a
+    binding is FALSE, and there the FALSE binding already makes nothing relevant.
+    """
+    if isinstance(expr, FactExpr):
+        if expr.fact in free:
+            return True, True
+        value = _eval_leaf(expr, facts).value
+        return value is not TriValue.FALSE, value is not TriValue.TRUE
+    if isinstance(expr, NotExpr):
+        can_true, can_false = _can(expr.not_, facts, free)
+        return can_false, can_true
+    pairs = [_can(child, facts, free) for child in _children(expr)]
+    if isinstance(expr, AllExpr):
+        return all(t for t, _ in pairs), any(f for _, f in pairs)
+    return any(t for t, _ in pairs), all(f for _, f in pairs)
+
+
+def _open_leaves(
+    expr: TriggerExpr, facts: Mapping[str, Fact], free: frozenset[str]
+) -> Iterator[str]:
+    """Free facts whose leaf can reach the top: every AND sibling can be TRUE and every
+    OR sibling can be FALSE on the way up (NOT passes through)."""
+    if isinstance(expr, FactExpr):
+        if expr.fact in free:
+            yield expr.fact
+        return
+    if isinstance(expr, NotExpr):
+        yield from _open_leaves(expr.not_, facts, free)
+        return
+    children = _children(expr)
+    pairs = [_can(child, facts, free) for child in children]
+    side = 0 if isinstance(expr, AllExpr) else 1  # AND needs TRUE siblings, OR FALSE ones
+    for i, child in enumerate(children):
+        if all(pair[side] for j, pair in enumerate(pairs) if j != i):
+            yield from _open_leaves(child, facts, free)
+
+
+def _shortcut(
+    formula: TriggerExpr, facts: Mapping[str, Fact], unknowns: tuple[str, ...]
+) -> tuple[str, ...]:
+    """D144: the relevant unknown facts when each names one leaf, sorted; equals D1."""
+    return tuple(sorted(set(_open_leaves(formula, facts, frozenset(unknowns)))))
 
 
 # ---- D1 relevance and D2 decisive facts ------------------------------------------------
@@ -303,15 +441,61 @@ def _decisive(
     )
 
 
+@dataclass(frozen=True)
+class _Reading:
+    """One rule, or one reading of it, in a pack: evaluated and turned into a formula."""
+
+    rule_id: str
+    pack: RulePack
+    interpretation_id: str | None
+
+    def evaluate(self, facts: Mapping[str, Fact]) -> RuleEvaluation:
+        """The C3a evaluation of this rule or reading."""
+        return evaluate_rule(self.rule_id, self.pack, facts, self.interpretation_id)
+
+    def formula(self) -> AllExpr:
+        """The D144 formula of this rule or reading."""
+        return _formula(self.rule_id, self.pack, self.interpretation_id)
+
+
+@dataclass(frozen=True)
+class _Relevance:
+    """The relevant facts, and whether the cap was reached (they are then every unknown)."""
+
+    facts: tuple[str, ...]
+    capped: bool = False
+
+
+def _relevance(
+    reading: _Reading, facts: Mapping[str, Fact], evaluation: RuleEvaluation
+) -> _Relevance:
+    """D144/D145: the shortcut, else the truth table, else every unknown fact (capped)."""
+    unknowns = _unknown_facts(evaluation)
+    formula = reading.formula()
+    if _qualifies(formula, unknowns):
+        return _Relevance(_shortcut(formula, facts, unknowns))
+    if len(unknowns) <= MAX_RELEVANCE_FACTS:
+        return _Relevance(_relevant(reading.evaluate, facts, unknowns))
+    return _Relevance(unknowns, capped=True)
+
+
 def relevant_facts(
     rule_id: str,
     pack: RulePack,
     facts: Mapping[str, Fact],
     interpretation_id: str | None = None,
 ) -> tuple[str, ...]:
-    """The unknown facts that could change the rule's value (D1), sorted."""
-    evaluate = _evaluator(rule_id, pack, interpretation_id)
-    return _relevant(evaluate, facts, _unknown_facts(evaluate(facts)))
+    """The unknown facts that could change the rule's value (D1), sorted.
+
+    Uses the shortcut where it applies (D144); otherwise the truth table, which raises
+    OutcomeError past MAX_RELEVANCE_FACTS.
+    """
+    reading = _Reading(rule_id, pack, interpretation_id)
+    unknowns = _unknown_facts(reading.evaluate(facts))
+    formula = reading.formula()
+    if _qualifies(formula, unknowns):
+        return _shortcut(formula, facts, unknowns)
+    return _relevant(reading.evaluate, facts, unknowns)
 
 
 def decisive_facts(
@@ -340,6 +524,7 @@ class _Assessment:
     decisive: tuple[str, ...] = ()
     confirm: tuple[str, ...] = ()
     questions: tuple[Question, ...] = ()
+    capped: bool = False
 
 
 def _questions(
@@ -376,25 +561,30 @@ def _questions(
 
 
 def _to_confirm(
-    evaluate: Evaluate,
+    reading: _Reading,
     reduced_facts: Mapping[str, Fact],
     reduced: RuleEvaluation,
     suspected: frozenset[str],
-) -> tuple[str, ...]:
-    """The removed suspected facts that are relevant (D1) to the reduced result."""
-    relevant = _relevant(evaluate, reduced_facts, _unknown_facts(reduced))
-    return tuple(name for name in relevant if name in suspected)
+) -> tuple[tuple[str, ...], bool]:
+    """The removed suspected facts relevant (D1) to the reduced result, and the cap flag.
+
+    Past the cap (D145), every removed suspected fact in the reduced unknown set.
+    """
+    relevance = _relevance(reading, reduced_facts, reduced)
+    return tuple(name for name in relevance.facts if name in suspected), relevance.capped
 
 
-def _assess_one(evaluate: Evaluate, facts: Mapping[str, Fact]) -> _Assessment:
+def _assess_one(reading: _Reading, facts: Mapping[str, Fact]) -> _Assessment:
     """D3, with step 1 as revised by S1, for one trigger and its binding."""
+    evaluate = reading.evaluate
     evaluation = evaluate(facts)
     if evaluation.value is TriValue.UNKNOWN:
-        relevant = _relevant(evaluate, facts, _unknown_facts(evaluation))
+        relevance = _relevance(reading, facts, evaluation)
         return _Assessment(
             outcome=Outcome.INSUFFICIENT_FACTS,
             evaluation=evaluation,
-            questions=_questions(evaluation, relevant, facts),
+            questions=_questions(evaluation, relevance.facts, facts),
+            capped=relevance.capped,
         )
     decisive = _decisive(evaluate, facts, evaluation)
     suspected = frozenset(n for n, f in facts.items() if f.grade == EvidenceGrade.SUSPECTED)
@@ -433,12 +623,14 @@ def _assess_one(evaluate: Evaluate, facts: Mapping[str, Fact]) -> _Assessment:
             binding_unresolved=evaluation.bound is TriValue.UNKNOWN,
             decisive=decisive,
         )
+    confirm, capped = _to_confirm(reading, reduced_facts, reduced, suspected)
     return _Assessment(
         outcome=Outcome.CONDITIONAL,
         evaluation=evaluation,
         direction=direction,
         decisive=decisive,
-        confirm=_to_confirm(evaluate, reduced_facts, reduced, suspected),
+        confirm=confirm,
+        capped=capped,
     )
 
 
@@ -472,6 +664,7 @@ def _reading(interpretation_id: str, item: _Assessment) -> InterpretationOutcome
         facts_to_confirm=item.confirm,
         questions=item.questions,
         evaluation=item.evaluation,
+        relevance_capped=item.capped,
     )
 
 
@@ -481,6 +674,7 @@ def _combine(
     """D4: collapse readings that agree in (outcome, reason, direction), else UNSETTLED."""
     readings = tuple(_reading(reading_id, item) for reading_id, item in assessed)
     items = [item for _, item in assessed]
+    capped = any(item.capped for item in items)
     keys = {(item.outcome, item.reason, item.direction) for item in items}
     if len(keys) > 1:
         return RuleOutcome(
@@ -489,6 +683,7 @@ def _combine(
             interpretations=readings,
             readings_agree=False,
             exemptions_pending=exemptions,
+            relevance_capped=capped,
         )
     first = items[0]
     shared = set(first.decisive).intersection(*(item.decisive for item in items[1:]))
@@ -504,6 +699,7 @@ def _combine(
         interpretations=readings,
         readings_agree=True,
         exemptions_pending=exemptions,
+        relevance_capped=capped,
     )
 
 
@@ -515,7 +711,7 @@ def assess_rule(rule_id: str, pack: RulePack, facts: Mapping[str, Fact]) -> Rule
     """
     rule = next((r for r in pack.rules if r.id == rule_id), None)
     if rule is None or rule.interpretations is None:
-        item = _assess_one(_evaluator(rule_id, pack, None), facts)  # unknown id raises here
+        item = _assess_one(_Reading(rule_id, pack, None), facts)  # unknown id raises here
         return RuleOutcome(
             rule_id=rule_id,
             outcome=item.outcome,
@@ -527,9 +723,10 @@ def assess_rule(rule_id: str, pack: RulePack, facts: Mapping[str, Fact]) -> Rule
             questions=item.questions,
             exemptions_pending=tuple(sorted(rule.unless)) if rule is not None else (),
             evaluation=item.evaluation,
+            relevance_capped=item.capped,
         )
     assessed = [
-        (reading.id, _assess_one(_evaluator(rule_id, pack, reading.id), facts))
+        (reading.id, _assess_one(_Reading(rule_id, pack, reading.id), facts))
         for reading in sorted(rule.interpretations, key=lambda r: r.id)
     ]
     return _combine(rule_id, assessed, tuple(sorted(rule.unless)))

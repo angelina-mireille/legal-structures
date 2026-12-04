@@ -238,6 +238,8 @@ def _exemption_lines(rule_id: str, ex: ExemptionResult, facts: Mapping[str, Fact
     if label is None:
         raise RenderError(f"{rule_id}: no label for unresolved exemption outcome {ex.outcome}")
     lines = [tpl.EXEMPTION_UNRESOLVED.format(id=rule_id, ex_id=ex.rule_id, ex_label=label)]
+    if ex.relevance_capped and (ex.questions or ex.facts_to_confirm):
+        lines.append(tpl.EXEMPTION_RELEVANCE_CAPPED.format(id=rule_id, ex_id=ex.rule_id))
     for question in ex.questions:
         fact = _fact_text(question.fact, facts)
         if question.kind == QuestionKind.MISSING:
@@ -306,6 +308,8 @@ def _rule_lines(
     if base.interpretations:
         lines += _readings_lines(item)
     lines += _decisive_lines(item, facts)
+    if base.relevance_capped and (base.facts_to_confirm or base.questions):
+        lines.append(tpl.RELEVANCE_CAPPED.format(id=rid))
     if base.facts_to_confirm:
         lines.append(
             tpl.FACTS_TO_CONFIRM.format(id=rid, facts=_facts_text(base.facts_to_confirm, facts))

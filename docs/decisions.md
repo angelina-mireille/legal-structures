@@ -689,3 +689,30 @@ Open items:
 - DS4c: the DoW and s. 1532 rule-level flags from the approved texts, and the DHS flags reworded to the revised style.
 - DS6: rendering of match_basis, situational flags, role terms (resolve_text) and role labels.
 - DS6: legal-gap labels begin "Not resolved:".
+
+## 2026-12-03 (DS4c-0): exact relevance and a contained relevance cap
+- D144 Method. D1's definition is unchanged, S4 included; only the way it is computed changes. The formula is the AND of the rule's trigger and, recursively, each binding rule's own trigger. With an interpretation id, that interpretation's trigger replaces the rule's trigger at the top level only. The formula is built from the rules in the pack, not from the evaluation. Leaves are counted by fact name across the whole formula, whatever each leaf reads (known, missing or below min_grade). If every fact in the unknown set names exactly one leaf, an exact shortcut is used. Unknown leaves are free, and every other leaf keeps its evaluated value, with min_grade applied as in C3a. For each node, whether it can be TRUE and whether it can be FALSE is computed bottom-up: AND can be TRUE if every child can, and FALSE if any child can; OR is the dual; NOT swaps the two. An unknown fact is relevant if and only if every sibling at each AND above its leaf can be TRUE, and every sibling at each OR above it can be FALSE. Because each unknown fact appears once, siblings are independent and this equals D1. A leaf that the evaluator did not trace (a trigger skipped because a binding is FALSE) is treated as free. There the FALSE binding already makes no fact relevant, as the truth table also finds. Otherwise the C3b truth table is used, with MAX_RELEVANCE_FACTS = 12 unchanged.
+  - Why: the s. 1532 rules in DS4c-1 read up to 17 facts under the broad interpretation, and the truth table stops at 12. A seeded test of 2,000 random formulas checks the shortcut against the truth table.
+- D145 Containment. Inside the assessment (D3), when the truth table would exceed the cap, the rule does not raise. INSUFFICIENT_FACTS gets one question per fact in the unknown set, built as in D3 step 4 and sorted by fact. CONDITIONAL gets as facts_to_confirm the removed suspected facts that are in the reduced evaluation's unknown set, sorted. Outcome, reason, direction, decisive facts and binding_unresolved are unchanged, because they are set before relevance runs. The public relevant_facts() still raises OutcomeError, naming the count, when the truth table would exceed the cap. This reverses C3b's rejected alternative "Listing every unknown leaf as a question" for the capped case only, and the marker (D146) says so in the output.
+  - Why: one wide rule stopped the whole assessment, because assess_subject does not catch OutcomeError. A capped rule now affects only its own result.
+- D146 Marker. relevance_capped (default False) on InterpretationOutcome, RuleOutcome and ExemptionResult. A rule with interpretations is capped if any reading is, including when the rule is UNSETTLED. Validators:
+  - InterpretationOutcome refuses True with any outcome other than INSUFFICIENT_FACTS or CONDITIONAL.
+  - RuleOutcome refuses True with any outcome other than INSUFFICIENT_FACTS, CONDITIONAL or UNSETTLED.
+  - A RuleOutcome with interpretations must have relevance_capped equal to whether any reading is capped.
+  - ExemptionResult refuses True unless the exemption is unresolved.
+
+  An exemption is capped if its base is (for an UNSETTLED exemption, any reading, as in D6b). For an APPLIES exemption with an open carve-back, it is capped if any open carve-back is.
+- D147 Diff. DetailField gains relevance_capped. It compares (base.relevance_capped, ((exemption id, that exemption's relevance_capped), ...)), with exemptions sorted by id. A change in either part is a detail change. The exemptions detail is unchanged.
+  - Why the exemption part: the exemptions detail does not read the new field, so without it a change in an exemption's marker would not show in the diff.
+- D148 Memo lines (texts approved by AM).
+  - RELEVANCE_CAPPED = "- [{id}] v0 did not narrow this list: it shows every unknown fact the rule reads, not only those that could change the result." It comes immediately before the rule's facts-to-confirm line and question lines.
+  - EXEMPTION_RELEVANCE_CAPPED = "- [{id}] For exemption [{ex_id}], v0 did not narrow this list: it shows every unknown fact the exemption reads, not only those that could change its result." It comes immediately before that exemption's open-point lines.
+  - Each line is printed only when its marker is True and the list it introduces is non-empty. An UNSETTLED rule's lists live in its readings, so its line is not printed; printing per-reading lists for UNSETTLED rules is left to DS6.
+  - The marker appears in the JSON output either way, as the models dump it.
+- D149 Snapshots. A new tests/snapshots/memo_capped.md renders a small synthetic pack with one capped rule and one capped exemption. The template-coverage and rule-id tests read it too. memo_full.md and memo_small.md are unchanged, and the JSON snapshots change only by the new fields.
+  - Why a third memo: no input of the existing memos is capped, and they stay unchanged; the coverage test needs every template to appear in a memo snapshot. A separate snapshot keeps both rules enforced.
+- D150 Real-pack test. A test loads rules/ and checks that every rule's trigger, and every interpretation's trigger, combined with its binding chain as in D144, names each fact in at most one leaf. Every real rule therefore takes the shortcut whatever facts are supplied.
+- D151 Unchanged: D1's definition; MAX_RELEVANCE_FACTS; every outcome, reason, direction, decisive fact and binding_unresolved; src/downstream/, rules/, data/, examples/, sources/, notes/ and schemas/; Product X results; memo_full.md and memo_small.md.
+
+Open items:
+- DS4c-1: every new rule must pass the D150 test.

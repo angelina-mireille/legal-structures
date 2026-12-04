@@ -258,6 +258,7 @@ def pack(tmp_path_factory: pytest.TempPathFactory) -> RulePack:
             rule_dict("TEST-X2", f_(C)),
             rule_dict("TEST-WIDE12", all_(*(f_(n) for n in WIDE_12))),
             rule_dict("TEST-WIDE13", all_(*(f_(n) for n in WIDE_13))),
+            rule_dict("TEST-REPEAT13", all_(*(f_(n) for n in WIDE_13), f_(WIDE_13[12]))),
         ],
     )
 
@@ -658,10 +659,24 @@ def test_t13_twelve_unknown_facts_work(pack: RulePack) -> None:
     assert got(result) == want(INSUFFICIENT, questions=tuple(missing(n) for n in WIDE_12))
 
 
-def test_t13_thirteen_unknown_facts_fail_closed(pack: RulePack) -> None:
-    """13 distinct unknown facts raise OutcomeError rather than guess."""
+def test_t13_thirteen_unknown_facts_each_once(pack: RulePack) -> None:
+    """13 unknown facts, each in one leaf, take the exact shortcut: no cap is reached."""
+    result = assess_rule("TEST-WIDE13", pack, {})
+    assert got(result) == want(INSUFFICIENT, questions=tuple(missing(n) for n in WIDE_13))
+    assert result.relevance_capped is False
+
+
+def test_t13_thirteen_unknown_facts_with_a_repeat_capped(pack: RulePack) -> None:
+    """13 unknown facts, one in two leaves: every unknown fact is asked, marked capped."""
+    result = assess_rule("TEST-REPEAT13", pack, {})
+    assert got(result) == want(INSUFFICIENT, questions=tuple(missing(n) for n in WIDE_13))
+    assert result.relevance_capped is True
+
+
+def test_t13_relevant_facts_still_raises_past_cap(pack: RulePack) -> None:
+    """The public relevant_facts() keeps failing closed when the fallback passes the cap."""
     with pytest.raises(OutcomeError, match="13"):
-        assess_rule("TEST-WIDE13", pack, {})
+        relevant_facts("TEST-REPEAT13", pack, {})
 
 
 # ---- Public helpers -------------------------------------------------------------------

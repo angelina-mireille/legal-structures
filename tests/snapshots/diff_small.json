@@ -52,7 +52,8 @@
                     ]
                   },
                   "value": "true"
-                }
+                },
+                "relevance_capped": false
               },
               "exemptions": [],
               "exempted_by": [],
@@ -117,7 +118,8 @@
                     ]
                   },
                   "value": "false"
-                }
+                },
+                "relevance_capped": false
               },
               "exemptions": [],
               "exempted_by": [],

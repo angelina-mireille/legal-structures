@@ -86,6 +86,10 @@ NO_DECISIVE: Final[str] = (
     "- [{id}] No single fact is decisive: removing any one fact alone would not change the result."
 )
 DECISIVE_NONE_ALL_READINGS: Final[str] = "- [{id}] No single fact is decisive under every reading."
+RELEVANCE_CAPPED: Final[str] = (
+    "- [{id}] v0 did not narrow this list: it shows every unknown fact the rule reads,"
+    " not only those that could change the result."
+)
 FACTS_TO_CONFIRM: Final[str] = "- [{id}] Facts to confirm: {facts}."
 QUESTION_MISSING: Final[str] = "- [{id}] Missing fact: {fact}."
 QUESTION_STRONGER: Final[str] = (
@@ -104,6 +108,10 @@ EXEMPTION_UNRESOLVED: Final[str] = (
 )
 EXEMPTION_D6A_LABEL: Final[str] = "APPLIES, but an exemption to it is open"
 EXEMPTION_LABEL_CONDITIONAL: Final[str] = "CONDITIONAL"
+EXEMPTION_RELEVANCE_CAPPED: Final[str] = (
+    "- [{id}] For exemption [{ex_id}], v0 did not narrow this list: it shows every unknown"
+    " fact the exemption reads, not only those that could change its result."
+)
 EXEMPTION_OPEN_MISSING: Final[str] = (
     "- [{id}] Open point for exemption [{ex_id}]: missing fact {fact}."
 )

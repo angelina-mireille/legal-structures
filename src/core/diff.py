@@ -6,7 +6,8 @@ Follows the C4 decisions (docs/decisions.md):
   are required; the code never reads the clock.
 - D15 a rule assessed on both sides is a flip when its final (outcome, reason,
   direction) differs, a detail change when only listed detail fields differ, and
-  otherwise unchanged. A rule assessed on one side only is listed in entered_effect or
+  otherwise unchanged. relevance_capped (D147) compares the rule's marker and each
+  exemption's. A rule assessed on one side only is listed in entered_effect or
   left_effect.
 - D16 changed facts compare (value, grade); absent counts as UNKNOWN. The facts a rule
   refers to are read statically from the pack. A changed rule lists the changed facts
@@ -41,6 +42,7 @@ DetailField = Literal[
     "in_force_unpublished",
     "questions",
     "readings",
+    "relevance_capped",
 ]
 ChangeKind = Literal["flip", "detail", "unchanged"]
 
@@ -243,6 +245,10 @@ def _details(result: RuleResult) -> dict[DetailField, object]:
         "questions": base.questions,
         "readings": tuple(
             (i.interpretation_id, i.outcome, i.reason, i.direction) for i in base.interpretations
+        ),
+        "relevance_capped": (
+            base.relevance_capped,
+            tuple((e.rule_id, e.relevance_capped) for e in result.exemptions),
         ),
     }
 

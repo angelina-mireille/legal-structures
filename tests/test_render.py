@@ -377,12 +377,49 @@ def build_divergence_small(tmp_path: Path) -> str:
     return render_json(small_divergence(tmp_path))
 
 
+# ---- memo_capped: a capped rule and a capped exemption (DS4c-0) -------------------------
+
+CAPPED_K = tuple(f"test.k{i:02d}" for i in range(1, 14))
+CAPPED_X = tuple(f"test.x{i:02d}" for i in range(1, 14))
+
+
+def repeat13(names: tuple[str, ...]) -> dict[str, Any]:
+    """all(n01..n12, n13, n13): 13 distinct facts, the 13th in two leaves."""
+    return all_(*(f_(n) for n in names), f_(names[12]))
+
+
+CAPPED_RULES: list[dict[str, Any]] = [
+    rule_dict("TEST-CAP-001", repeat13(CAPPED_K), title="Synthetic rule past the relevance cap"),
+    rule_dict(
+        "TEST-CAP-002",
+        f_("test.alpha"),
+        title="Synthetic rule with an exemption past the relevance cap",
+        unless=["TEST-CAP-X"],
+    ),
+    rule_dict("TEST-CAP-X", repeat13(CAPPED_X)),
+]
+CAPPED_FACTS: dict[str, Fact] = {"test.alpha": fact_of(T)}
+
+
+def capped_case(tmp_path: Path) -> tuple[SubjectResult, RulePack, dict[str, Fact]]:
+    """The memo_capped result, pack and facts."""
+    pack = write_pack(tmp_path, CAPPED_RULES)
+    result = assess_subject(SUBJECT, KIND, pack, CAPPED_FACTS, as_of=AS_OF)
+    return result, pack, CAPPED_FACTS
+
+
+def build_memo_capped(tmp_path: Path) -> str:
+    """memo_capped.md."""
+    return render_memo(*capped_case(tmp_path))
+
+
 OUTPUTS: dict[str, Callable[[Path], str]] = {
     "memo_full.md": build_memo_full,
     "memo_small.md": build_memo_small,
     "result_small.json": build_result_small,
     "diff_small.json": build_diff_small,
     "divergence_small.json": build_divergence_small,
+    "memo_capped.md": build_memo_capped,
 }
 
 
@@ -459,6 +496,10 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "DECISIVE": "- [{id}] Decisive facts (removing any one would change the result): {facts}.",
     "NO_DECISIVE": "- [{id}] " + NO_DECISIVE_TEXT,
     "DECISIVE_NONE_ALL_READINGS": "- [{id}] No single fact is decisive under every reading.",
+    "RELEVANCE_CAPPED": (
+        "- [{id}] v0 did not narrow this list: it shows every unknown fact the rule reads,"
+        " not only those that could change the result."
+    ),
     "FACTS_TO_CONFIRM": "- [{id}] Facts to confirm: {facts}.",
     "QUESTION_MISSING": "- [{id}] Missing fact: {fact}.",
     "QUESTION_STRONGER": (
@@ -472,6 +513,10 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     ),
     "EXEMPTION_D6A_LABEL": "APPLIES, but an exemption to it is open",
     "EXEMPTION_LABEL_CONDITIONAL": "CONDITIONAL",
+    "EXEMPTION_RELEVANCE_CAPPED": (
+        "- [{id}] For exemption [{ex_id}], v0 did not narrow this list: it shows every unknown"
+        " fact the exemption reads, not only those that could change its result."
+    ),
     "EXEMPTION_OPEN_MISSING": "- [{id}] Open point for exemption [{ex_id}]: missing fact {fact}.",
     "EXEMPTION_OPEN_STRONGER": (
         "- [{id}] Open point for exemption [{ex_id}]: stronger evidence needed for {fact};"
@@ -530,9 +575,10 @@ def test_templates_worded_exactly() -> None:
 
 def test_every_template_appears_in_a_snapshot() -> None:
     """Each template, with its placeholders filled, appears in at least one memo snapshot."""
-    text = (SNAPSHOTS / "memo_full.md").read_text(encoding="utf-8") + (
-        SNAPSHOTS / "memo_small.md"
-    ).read_text(encoding="utf-8")
+    text = "".join(
+        (SNAPSHOTS / name).read_text(encoding="utf-8")
+        for name in ("memo_full.md", "memo_small.md", "memo_capped.md")
+    )
     missing = []
     for name, template in template_constants().items():
         parts = re.split(r"\{[a-z_]+\}", template)
@@ -589,6 +635,12 @@ def test_every_statement_carries_rule_id_memo_full() -> None:
 def test_every_statement_carries_rule_id_memo_small() -> None:
     """memo_small: every statement line starts with the id of its rule."""
     memo = (SNAPSHOTS / "memo_small.md").read_text(encoding="utf-8")
+    check_rule_ids(memo, [], [])
+
+
+def test_every_statement_carries_rule_id_memo_capped() -> None:
+    """memo_capped: every statement line starts with the id of its rule."""
+    memo = (SNAPSHOTS / "memo_capped.md").read_text(encoding="utf-8")
     check_rule_ids(memo, [], [])
 
 

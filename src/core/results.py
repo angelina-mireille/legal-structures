@@ -102,10 +102,12 @@ class ExemptionResult(_Frozen):
     unresolved: bool
     questions: tuple[Question, ...] = ()
     facts_to_confirm: tuple[str, ...] = ()
+    relevance_capped: bool = False
 
     @model_validator(mode="after")
     def _check(self) -> ExemptionResult:
-        """D6/D6a flags; questions and facts_to_confirm only when unresolved, sorted."""
+        """D6/D6a flags; questions, facts_to_confirm and relevance_capped (D146) only when
+        unresolved; sorted."""
         if self.outcome == Outcome.APPLIES:
             if self.applied == self.unresolved:
                 raise ValueError("an APPLIES exemption is exactly one of applied or unresolved")
@@ -116,6 +118,8 @@ class ExemptionResult(_Frozen):
             raise ValueError("an open exemption is unresolved and not applied")
         if (self.questions or self.facts_to_confirm) and not self.unresolved:
             raise ValueError("questions and facts_to_confirm only for an unresolved exemption")
+        if self.relevance_capped and not self.unresolved:
+            raise ValueError("relevance_capped only for an unresolved exemption")
         _check_sorted("questions", (q.fact for q in self.questions))
         _check_sorted("facts_to_confirm", self.facts_to_confirm)
         return self
@@ -234,13 +238,15 @@ def _rule(pack: RulePack, rule_id: str) -> Rule:
     return next(r for r in pack.rules if r.id == rule_id)
 
 
-def _open_details(base: RuleOutcome) -> tuple[tuple[Question, ...], tuple[str, ...]]:
-    """An open outcome's questions and facts_to_confirm; for UNSETTLED, across readings (D6b)."""
+def _open_details(base: RuleOutcome) -> tuple[tuple[Question, ...], tuple[str, ...], bool]:
+    """An open outcome's questions, facts_to_confirm and relevance_capped; for UNSETTLED,
+    across readings (D6b). base.relevance_capped already covers every reading (D146)."""
     if base.outcome == Outcome.UNSETTLED:
         readings = base.interpretations
         confirm = sorted({n for item in readings for n in item.facts_to_confirm})
-        return _merge_questions(item.questions for item in readings), tuple(confirm)
-    return base.questions, base.facts_to_confirm
+        questions = _merge_questions(item.questions for item in readings)
+        return questions, tuple(confirm), base.relevance_capped
+    return base.questions, base.facts_to_confirm, base.relevance_capped
 
 
 def _exemption(
@@ -270,8 +276,9 @@ def _exemption(
             unresolved=True,
             questions=_merge_questions(e.questions for e in carve_backs),
             facts_to_confirm=tuple(confirm),
+            relevance_capped=any(e.relevance_capped for e in carve_backs),
         )
-    questions, confirm = _open_details(result.base)
+    questions, confirm, capped = _open_details(result.base)
     return ExemptionResult(
         rule_id=rule_id,
         outcome=result.outcome,
@@ -279,6 +286,7 @@ def _exemption(
         unresolved=True,
         questions=questions,
         facts_to_confirm=confirm,
+        relevance_capped=capped,
     )
 
 
