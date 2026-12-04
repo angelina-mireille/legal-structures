@@ -23,8 +23,10 @@ from core.evaluator import Fact
 from core.graph import Graph
 from downstream.excluded_sources import ExcludedSource, MatchFile
 from downstream.facts import (
+    S1532_FACT_SPECS,
     SUPPLIED_FACTS,
     Derivation,
+    DeveloperLimb,
     FactsError,
     UnassessedPath,
     derive_facts,
@@ -49,6 +51,23 @@ ROLE_OMITTED_FACTS: Final[dict[str, frozenset[str]]] = {
             "_named_source",
             "software.incorporates_model_derived_from_model_developed_or_provided_by_control"
             "_affiliate_of_named_source",
+        }
+    ),
+    # Clause (A) covers only artificial intelligence "developed by" the source it names, so
+    # c2a derives only the two developed_by facts (DS4c-1). Without this, a TRUE owned,
+    # funded or supported fact that no rule reads would remove its edges from the
+    # unassessed-paths search (D81, D139).
+    "c2a": frozenset(
+        spec.fact
+        for spec in S1532_FACT_SPECS
+        if isinstance(spec.pattern, DeveloperLimb) and spec.pattern.limb != "developed_by"
+    ),
+    # No rule reads it: narrow reads no derived-model facts, and broad reads the any-basis
+    # stake fact, which is TRUE on every path that makes this one TRUE (DS4c-1).
+    "c2b": frozenset(
+        {
+            "software.incorporates_model_derived_from_model_developed_by_entity_with_named"
+            "_source_stake_equity"
         }
     ),
 }

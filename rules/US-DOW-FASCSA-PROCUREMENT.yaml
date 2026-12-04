@@ -1,0 +1,60 @@
+id: US-DOW-FASCSA-PROCUREMENT
+version: 1.0.0
+regime: US-DOW
+title: "DoW FASCSA order (SAM.gov record): prohibition on procuring covered articles and on issuing contracts whose performance may involve their use"
+law_status: in_force
+applies_to: software
+binding: US-DOW-FASCSA-APPLIES-SYSTEMS
+interpretations:
+  - id: narrow
+    summary: "The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' refers only to variants that the named source developed or provided. An unlisted entity is within the definition only if recorded, with evidence, as a subordinate, subsidiary or affiliated entity."
+    trigger:
+      any:
+        - fact: dow_named.software.incorporates_model_developed_or_provided_by_named_source
+        - fact: dow_listed.software.incorporates_model_developed_or_provided_by_named_source
+        - fact: dow_assets.software.is_or_incorporates_listed_model_or_application
+  - id: broad
+    summary: "The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' also covers a model that another party derived from a listed model or from a model the named source developed or provided. An unlisted entity linked to the named source by a chain of control is also within the definition."
+    trigger:
+      any:
+        - fact: dow_named.software.incorporates_model_developed_or_provided_by_named_source
+        - fact: dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source
+        - fact: dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source
+        - fact: dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source
+        - fact: dow_listed.software.incorporates_model_developed_or_provided_by_named_source
+        - fact: dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source
+        - fact: dow_assets.software.is_or_incorporates_listed_model_or_application
+        - fact: dow_assets.software.incorporates_model_derived_from_listed_model
+effect: PROHIBIT_PROCUREMENT_OR_CONTRACT_ISSUANCE
+unless: []
+citation:
+  primary: "SAM.gov exclusion record (DoW FASCSA order), Additional Comments"
+  source_id: sam-dow-exclusion-2026-11-27
+  source_url: "https://sam.gov/exclusion/7933c63b-b9ff-41d3-b0a6-6ca982e43c14/view"
+  pinpoint_quote_hash: "sha256:02bd7a6c606f5069541da82d754cf303482dcd23df8c60ae8255a50ff0792427"
+  extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+verification:
+  status: secondary
+  last_verified: 2026-12-04
+  verified_by: AM
+clock: null
+effective:
+  from: 2026-09-08
+  to: null
+  published: 2026-10-16
+  basis: "The record gives no date for the order; its Active Date field reads \"Sep 8, 2026\", its Create Date field reads \"Oct 16, 2026\", and its Termination Date field reads \"Indefinite\". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date."
+counsel_flags:
+  - id: implement
+    text: "The record covers applications or services that \"implement\" one or more artificial intelligence models developed or provided by [the named source], and does not define \"implement\". v0 treats software as implementing a model if the software incorporates that model, directly or through other incorporated software at any level. This is an interpretation, not a conclusion."
+  - id: distillation_not_variant
+    text: "The record lists covered models \"and variants\" but does not define \"variants\". v0 does not treat a model that another party developed through distillation, training on outputs, or use of the named source's code, tools or datasets as a variant of a listed model. v0 treats a model that the named source itself developed by distillation as developed by the named source. This is an interpretation, not a conclusion."
+  - id: defined_term_affiliates
+    text: "The record defines the named source to include its \"subordinate, subsidiary, or affiliated offices or entities\", including those it lists. v0 treats a listed entity as within that definition and reports whether each fact rests on the named source or on a listed entity."
+  - id: unlisted_affiliates
+    text: "The record's list of affiliated entities is non-exhaustive and states no test for a \"subordinate, subsidiary, or affiliated\" entity. Under both interpretations, v0 treats an unlisted entity as within the definition if it is recorded, with evidence, as a subordinate, subsidiary or affiliated entity. Under the broad interpretation, v0 also treats an entity linked to the named source by a chain of control as within it. v0 expresses no view on whether a link by control alone brings an entity within the definition."
+  - id: may_involve_use
+    text: "The record states that the order prohibits procurement of covered articles \"or the issuance of contracts whose performance may involve the use of covered articles\", and does not define \"may involve\". v0 relies on the recorded statement that the procurement is for a system of a class to which the order applies, and does not test separately whether a contract's performance may involve the use of the software. v0 expresses no view on whether a given contract falls within that limb."
+  - id: record_not_order
+    text: "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+  - id: termination_1328
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."

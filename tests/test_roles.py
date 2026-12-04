@@ -8,7 +8,17 @@ from __future__ import annotations
 
 import pytest
 from fixed_dates import RECORDS_TODAY
-from test_s1532_facts import C2A, C2B, CONTEXT, DERIVED, EXAMPLE, base, real_records
+from test_s1532_facts import (
+    C2A,
+    C2B,
+    CONTEXT,
+    DERIVED,
+    EXAMPLE,
+    REACH_1,
+    REACH_2,
+    base,
+    real_records,
+)
 
 from core.evaluator import TriValue
 from core.graph import load_graph
@@ -22,6 +32,11 @@ DOW = "us-dow-fascsa-named-source"
 LISTED = "us-dow-fascsa-listed-affiliates"
 ASSETS = "us-dow-fascsa-listed-models-apps"
 NO_ROLE = "test-no-role-record"
+
+# The facts each s. 1532 role emits (DS4c-1): c2a only its two "developed by" facts; c2b
+# every derived fact except the derived-model equity-stake fact (ROLE_OMITTED_FACTS).
+C2A_EMITTED = (REACH_1["developed_by"], REACH_2["developed_by"])
+C2B_EMITTED = tuple(fact for fact in DERIVED if fact != REACH_2["stake_equity"])
 
 
 def no_role_record() -> ExcludedSource:
@@ -53,7 +68,11 @@ def test_record_roles() -> None:
 def test_derived_facts_are_prefixed_by_role() -> None:
     """Derived facts are keyed '<role>.<fact>'; context facts are unprefixed, once."""
     result = s1532_run()
-    expected = {f"{role}.{fact}" for role in ("c2a", "c2b") for fact in DERIVED} | set(CONTEXT)
+    expected = (
+        {f"c2a.{fact}" for fact in C2A_EMITTED}
+        | {f"c2b.{fact}" for fact in C2B_EMITTED}
+        | set(CONTEXT)
+    )
     assert set(result.facts) == set(result.derivations) == expected
     assert result.derivations[f"c2b.{DERIVED[0]}"].fact == DERIVED[0]
 
@@ -64,8 +83,9 @@ def test_each_role_keeps_its_own_values() -> None:
     records = real_records()
     alone = derive_facts(case.graph(), "sw", case.match_file(), records[C2B], case.setting())
     result = s1532_run()
-    for fact in DERIVED:
+    for fact in C2B_EMITTED:
         assert result.facts[f"c2b.{fact}"] == alone.facts[fact]
+    for fact in C2A_EMITTED:
         assert result.facts[f"c2a.{fact}"].value is TriValue.UNKNOWN
 
 

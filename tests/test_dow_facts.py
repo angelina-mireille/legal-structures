@@ -904,9 +904,32 @@ def test_dow_listed_omits_e3_and_reports_the_route() -> None:
     ]
 
 
+S1532_IS = "software.is_or_incorporates_ai_developed_by_"
+S1532_DER = "software.incorporates_model_derived_from_model_developed_by_"
+C2A_OMITTED = frozenset(
+    start + end
+    for start in (S1532_IS, S1532_DER)
+    for end in (
+        "entity_owned_by_named_source",
+        "entity_with_named_source_stake_equity",
+        "entity_with_named_source_stake_any_basis",
+        "entity_funded_by_named_source",
+        "entity_funded_through_chain",
+        "entity_supported_by_named_source",
+        "entity_supported_through_chain",
+    )
+)
+
+
 def test_role_omitted_facts() -> None:
-    """dow_listed omits E3 and E4; no other role omits anything."""
-    assert roles.ROLE_OMITTED_FACTS == {"dow_listed": frozenset({E3, E4})}
+    """dow_listed omits E3 and E4; c2a omits every s. 1532 fact but its two "developed by"
+    facts; c2b omits the derived-model equity-stake fact (DS4c-1). No other role omits."""
+    assert len(C2A_OMITTED) == 14
+    assert roles.ROLE_OMITTED_FACTS == {
+        "dow_listed": frozenset({E3, E4}),
+        "c2a": C2A_OMITTED,
+        "c2b": frozenset({S1532_DER + "entity_with_named_source_stake_equity"}),
+    }
 
 
 @pytest.mark.parametrize("fact", ["software.nope", A1])

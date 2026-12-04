@@ -1,0 +1,32 @@
+id: US-DOW-FASCSA-APPLIES-CONTRACTS
+version: 1.0.0
+regime: US-DOW
+title: "DoW FASCSA order (SAM.gov record): provision or use in the performance of a federal contract (setting)"
+law_status: in_force
+applies_to: software
+binding: null
+trigger:
+  fact: context.federal_contract_performance
+effect: WITHIN_FEDERAL_CONTRACT_PERFORMANCE
+unless: []
+citation:
+  primary: "SAM.gov exclusion record (DoW FASCSA order), Additional Comments"
+  source_id: sam-dow-exclusion-2026-11-27
+  source_url: "https://sam.gov/exclusion/7933c63b-b9ff-41d3-b0a6-6ca982e43c14/view"
+  pinpoint_quote_hash: "sha256:02bd7a6c606f5069541da82d754cf303482dcd23df8c60ae8255a50ff0792427"
+  extract_heading: "DoW FASCSA record (SAM.gov), Additional Comments (record text)"
+verification:
+  status: secondary
+  last_verified: 2026-12-04
+  verified_by: AM
+clock: null
+effective:
+  from: 2026-09-08
+  to: null
+  published: 2026-10-16
+  basis: "The record gives no date for the order; its Active Date field reads \"Sep 8, 2026\", its Create Date field reads \"Oct 16, 2026\", and its Termination Date field reads \"Indefinite\". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date."
+counsel_flags:
+  - id: record_not_order
+    text: "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+  - id: termination_1328
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."

@@ -6,15 +6,14 @@ The real extracts file is notes/b1-extracts.md. Failure cases use small files in
 import hashlib
 import subprocess
 import sys
-from datetime import date
 from pathlib import Path
 
 import pytest
+from fixed_dates import RULES_TODAY
 from quote_hash import EXTRACTS_PATH, QuoteHashError, extract_text, quote_hash
 
 from core.rules import load_rule_pack
 
-TODAY = date(2026, 11, 30)
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "quote_hash.py"
 
@@ -139,7 +138,7 @@ def test_entry_without_text_field_fails(tmp_path: Path) -> None:
 
 def test_every_rule_hash_recomputes_from_its_extract() -> None:
     """Each rule names its extract, and its pinpoint_quote_hash recomputes from it."""
-    pack = load_rule_pack(REPO / "rules", REPO / "sources", TODAY)
+    pack = load_rule_pack(REPO / "rules", REPO / "sources", RULES_TODAY)
     assert pack.rules
     for rule in pack.rules:
         heading = rule.citation.extract_heading

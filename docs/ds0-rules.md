@@ -222,44 +222,683 @@ Quote convention: each quote block is the entry's Text field copied character fo
   - The 60-day sentence sets a deadline for agencies' exception requests. It says "days" with no calendar or business qualifier. It is recorded here only, on the exception that is not built, not as a clock (D36).
   - Whether exceptions cover Required Action 1, Required Action 2 or both: not built in v0. The section lets an exception cover a portion of the order, and item 1 asks for the applicable "exclusion order or removal order"; no conclusion.
 
-### US-NDAA (NDAA s. 1532 rule)
+### US-NDAA-1532-APPLIES-SYSTEMS
 
-- Regime: US-NDAA
-- Role: pending task C
-- applies_to: pending task C
-- Title: pending task C
-- Test in words: pending task C
-- Readings: pending task C
-- Binding: pending task C
-- Exemptions: pending task C
-- Effect: pending task C
-- Citation: pending task C
-- Quotes (copied): pending task C
-- Facts read: pending task C
-- Verification: pending task C
-- Effective: pending task C
+- Regime: US-NDAA-1532
+- Role: binding
+- applies_to: software
+- Title: P.L. 119-60 s. 1532(a)(1): systems and devices of the Department of Defense (setting)
+- Test in words: The software is in a system or device of the Department of Defense.
+- Readings: none (one test)
+- Binding: none
+- Exemptions: none
+- Effect: WITHIN_DOD_SYSTEMS_OR_DEVICES
+- Citation: pl-119-60; P.L. 119-60 s. 1532(a)(1), 139 Stat. 1157; "P.L. 119-60 s. 1532(a)(1)".
+- Quotes (copied):
+  - "P.L. 119-60 s. 1532(a)(1)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    SEC. 1532. GUIDANCE AND PROHIBITION ON USE OF CERTAIN ARTIFICIAL INTELLIGENCE.
+      (a) GUIDANCE AND PROHIBITIONS.—
+      (1) EXCLUSION AND REMOVAL FROM DEPARTMENT SYSTEMS
+      AND DEVICES.—Except as provided in subsection (b), not later
+      than 30 days after the date of the enactment of this Act,
+      the Secretary of Defense shall require the exclusion and
+      removal of covered artificial intelligence from the systems and
+      devices of the Department of Defense.
+    ```
+
+- Facts read: context.dod_system_or_device
+- Verification: verified
+- Effective:
+  - from: 2026-01-17
+  - to: null
+  - published: 2025-12-18
+  - basis: Section 1532(a)(1) and (a)(3)(A) set a deadline of "not later than 30 days after the date of the enactment of this Act"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none.
+- Open points: none
+
+### US-NDAA-1532-REMOVE
+
+- Regime: US-NDAA-1532
+- Role: top-level
+- applies_to: software
+- Title: P.L. 119-60 s. 1532(a)(1): exclusion and removal of covered artificial intelligence from the systems and devices of the Department of Defense
+- Test in words: Bound by US-NDAA-1532-APPLIES-SYSTEMS. The software is or incorporates covered artificial intelligence, as each interpretation reads that term: artificial intelligence developed by (a) the clause (A) named source; or (b) the clause (B) named source, an entity owned by, funded by or supported by it, or an entity in which it directly or indirectly owns at least a 20 percent stake.
+- Readings:
+  - narrow: 'Owned by' adds nothing to the 20 percent stake limb, and only an equity interest is a 'stake'. Funding or support falls within clause (B) only if recorded from the clause (B) named source to the developer, directly or through a named intermediary. A derived model is artificial intelligence developed only by the party that derived it, not by the developer of the original model.
+  - broad: 'Owned by' covers any ownership interest that the clause (B) named source holds directly in the developer, and an interest on any recorded basis (equity, voting or unknown) is a 'stake'. A chain of separately recorded funding or support relationships from the clause (B) named source to the developer is also funding or support by that source. A product that incorporates a derived model also contains artificial intelligence developed by the developer of the original model.
+- Binding: US-NDAA-1532-APPLIES-SYSTEMS
+- Exemptions: none in v0 (flag s1532_waiver)
+- Effect: EXCLUDE_AND_REMOVE_FROM_DOD_SYSTEMS_AND_DEVICES
+- Citation: pl-119-60; P.L. 119-60 s. 1532(a)(1), 139 Stat. 1157; "P.L. 119-60 s. 1532(a)(1)". Quoted for open points: "P.L. 119-60 s. 1532(a)(2)", "P.L. 119-60 s. 1532(a)(3)(B)", "P.L. 119-60 s. 1532(b)", "P.L. 119-60 s. 1532(c)(1)", "P.L. 119-60 s. 1532(c)(2)".
+- Quotes (copied):
+  - "P.L. 119-60 s. 1532(a)(1)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    SEC. 1532. GUIDANCE AND PROHIBITION ON USE OF CERTAIN ARTIFICIAL INTELLIGENCE.
+      (a) GUIDANCE AND PROHIBITIONS.—
+      (1) EXCLUSION AND REMOVAL FROM DEPARTMENT SYSTEMS
+      AND DEVICES.—Except as provided in subsection (b), not later
+      than 30 days after the date of the enactment of this Act,
+      the Secretary of Defense shall require the exclusion and
+      removal of covered artificial intelligence from the systems and
+      devices of the Department of Defense.
+    ```
+
+  - "P.L. 119-60 s. 1532(a)(2)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    (2) CONSIDERATION OF GUIDANCE FOR DEPARTMENT SYSTEMS
+      AND DEVICES.—Not later than 30 days after the date of the
+      enactment of this Act, the Secretary of Defense shall consider
+      issuing Department of Defense-wide guidance to exclude and
+      remove from systems and devices of the Department artificial
+      intelligence developed by a covered artificial intelligence company which the Secretary determines poses a risk to national
+      security.
+    ```
+
+  - "P.L. 119-60 s. 1532(a)(3)(B)" (Page: PDF p.441-442 / 139 Stat. 1157-1158)
+
+    ```text
+    (B) USE OF ARTIFICIAL INTELLIGENCE DEVELOPED BY
+      A COVERED ARTIFICIAL INTELLIGENCE COMPANY.—Except as
+      provided in subsection (b), if the Secretary of Defense issues
+      guidance described in paragraph (2) with respect to an
+      artificial intelligence described in such paragraph, no contractor may, during the period of performance of such contractor under a contract with the Department of Defense,
+      use such artificial intelligence with respect to the performance of a contract with the Department.
+    ```
+
+  - "P.L. 119-60 s. 1532(b)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (b) WAIVER.—
+      (1) IN GENERAL.—The Secretary of Defense may waive a
+      prohibition under subsection (a), on a case-by-case basis, if
+      the Secretary determines that the waiver is necessary—
+      (A) for the purpose of scientifically valid research (as
+      defined in section 102 of the Education Sciences Reform
+      Act of 2002 (20 U.S.C. 9501));
+      (B) for the purpose of evaluation, training, testing,
+      or other analysis needed for national security;
+      (C) for the purpose of conducting counter terrorism,
+      counterintelligence, or other operational military activities
+      supporting national security; or
+      (D) for the purpose of fulfilling mission critical functions.
+      (2) MITIGATION OF RISKS.—If the Secretary of Defense
+      issues a waiver pursuant to paragraph (1), the Secretary shall
+      take such steps as the Secretary considers necessary to mitigate
+      any risks due to the issuance of the waiver.
+    ```
+
+  - "P.L. 119-60 s. 1532(c)(1)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (c) DEFINITIONS.—In this section:
+      (1) The term ‘‘artificial intelligence’’ has the meaning given
+      such term in section 5002 of the National Artificial Intelligence
+      Initiative Act of 2020 (15 U.S.C. 9401) and includes the systems
+      and techniques described in paragraphs (1) through (5) of section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019 (Public Law 115–232; 10 U.S.C.
+      4061 note prec.).
+    ```
+
+  - "P.L. 119-60 s. 1532(c)(2)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (2) The term ‘‘covered artificial intelligence’’ means—
+      (A) any artificial intelligence, or successor artificial
+      intelligence, developed by the Chinese company DeepSeek;
+      or
+      (B) any artificial intelligence, or successor artificial
+      intelligence, developed by High Flyer or an entity owned
+      by, funded by, or supported by High Flyer or an entity
+      with respect to which High Flyer directly or indirectly
+      owns at least a 20 percent stake.
+    ```
+
+- Facts read:
+  - both interpretations (narrow, broad): c2a.software.is_or_incorporates_ai_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source
+  - narrow only: c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity
+  - broad only: c2a.software.incorporates_model_derived_from_model_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis, c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain, c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain, c2b.software.incorporates_model_derived_from_model_developed_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis, c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain, c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table.
+- Verification: verified
+- Effective:
+  - from: 2026-01-17
+  - to: null
+  - published: 2025-12-18
+  - basis: Section 1532(a)(1) and (a)(3)(A) set a deadline of "not later than 30 days after the date of the enactment of this Act"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none.
 - Open points:
-  - P.L. 119-60 s. 6604 is checked while the statute is open.
-  - The threshold and any aggregation come from the text (D29, D30).
+  - clause_a_entity: v0 expresses no view on which entity clause (A) denotes, or on whether it reaches an entity that [the named source] owns, controls, funds or supports. (D156)
+  - ai_definition_convention (D156)
+  - successor_ai (D156)
+  - developed_by_not_using (D156)
+  - discretionary_limb: v0 does not assess this limb and expresses no view on whether it applies. (D156)
+  - s1532_waiver: v0 does not assess, and expresses no view on, whether the Secretary has granted or could grant a waiver. (D156)
+  - removal_direction: v0 treats covered artificial intelligence in a system or device of the Department as within that requirement and expresses no view on how the requirement is implemented. (D156)
 
-### US-DOW (DoW order rule)
+### US-NDAA-1532-APPLIES-CONTRACTS
+
+- Regime: US-NDAA-1532
+- Role: binding
+- applies_to: software
+- Title: P.L. 119-60 s. 1532(a)(3)(A): contractor use with respect to the performance of a Department of Defense contract (setting)
+- Test in words: A contractor uses the software, during its period of performance under a contract with the Department of Defense, with respect to the performance of a contract with the Department.
+- Readings: none (one test)
+- Binding: none
+- Exemptions: none
+- Effect: WITHIN_DOD_CONTRACT_PERFORMANCE
+- Citation: pl-119-60; P.L. 119-60 s. 1532(a)(3)(A), 139 Stat. 1157; "P.L. 119-60 s. 1532(a)(3)(A)".
+- Quotes (copied):
+  - "P.L. 119-60 s. 1532(a)(3)(A)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    (3) PROHIBITION FOR CONTRACTORS.—
+      (A) USE OF COVERED ARTIFICIAL INTELLIGENCE.—Except
+      as provided in subsection (b), not later than 30 days after
+      the date of enactment of this Act, no contractor may, during
+      the period of performance of such contractor under a contract with the Department of Defense, use covered artificial
+      intelligence with respect to the performance of a contract
+      with the Department.
+    ```
+
+- Facts read: context.dod_contract_performance_use
+- Verification: verified
+- Effective:
+  - from: 2026-01-17
+  - to: null
+  - published: 2025-12-18
+  - basis: Section 1532(a)(1) and (a)(3)(A) set a deadline of "not later than 30 days after the date of the enactment of this Act"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none.
+- Open points: none
+
+### US-NDAA-1532-CONTRACTOR
+
+- Regime: US-NDAA-1532
+- Role: top-level
+- applies_to: software
+- Title: P.L. 119-60 s. 1532(a)(3)(A): prohibition on contractor use of covered artificial intelligence
+- Test in words: Bound by US-NDAA-1532-APPLIES-CONTRACTS. The software is or incorporates covered artificial intelligence, as for US-NDAA-1532-REMOVE.
+- Readings:
+  - narrow: 'Owned by' adds nothing to the 20 percent stake limb, and only an equity interest is a 'stake'. Funding or support falls within clause (B) only if recorded from the clause (B) named source to the developer, directly or through a named intermediary. A derived model is artificial intelligence developed only by the party that derived it, not by the developer of the original model.
+  - broad: 'Owned by' covers any ownership interest that the clause (B) named source holds directly in the developer, and an interest on any recorded basis (equity, voting or unknown) is a 'stake'. A chain of separately recorded funding or support relationships from the clause (B) named source to the developer is also funding or support by that source. A product that incorporates a derived model also contains artificial intelligence developed by the developer of the original model.
+- Binding: US-NDAA-1532-APPLIES-CONTRACTS
+- Exemptions: none in v0 (flag s1532_waiver)
+- Effect: PROHIBIT_DOD_CONTRACTOR_USE
+- Citation: pl-119-60; P.L. 119-60 s. 1532(a)(3)(A), 139 Stat. 1157; "P.L. 119-60 s. 1532(a)(3)(A)". Quoted for open points: "P.L. 119-60 s. 1532(a)(2)", "P.L. 119-60 s. 1532(a)(3)(B)", "P.L. 119-60 s. 1532(b)", "P.L. 119-60 s. 1532(c)(1)", "P.L. 119-60 s. 1532(c)(2)".
+- Quotes (copied):
+  - "P.L. 119-60 s. 1532(a)(3)(A)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    (3) PROHIBITION FOR CONTRACTORS.—
+      (A) USE OF COVERED ARTIFICIAL INTELLIGENCE.—Except
+      as provided in subsection (b), not later than 30 days after
+      the date of enactment of this Act, no contractor may, during
+      the period of performance of such contractor under a contract with the Department of Defense, use covered artificial
+      intelligence with respect to the performance of a contract
+      with the Department.
+    ```
+
+  - "P.L. 119-60 s. 1532(a)(2)" (Page: PDF p.441 / 139 Stat. 1157)
+
+    ```text
+    (2) CONSIDERATION OF GUIDANCE FOR DEPARTMENT SYSTEMS
+      AND DEVICES.—Not later than 30 days after the date of the
+      enactment of this Act, the Secretary of Defense shall consider
+      issuing Department of Defense-wide guidance to exclude and
+      remove from systems and devices of the Department artificial
+      intelligence developed by a covered artificial intelligence company which the Secretary determines poses a risk to national
+      security.
+    ```
+
+  - "P.L. 119-60 s. 1532(a)(3)(B)" (Page: PDF p.441-442 / 139 Stat. 1157-1158)
+
+    ```text
+    (B) USE OF ARTIFICIAL INTELLIGENCE DEVELOPED BY
+      A COVERED ARTIFICIAL INTELLIGENCE COMPANY.—Except as
+      provided in subsection (b), if the Secretary of Defense issues
+      guidance described in paragraph (2) with respect to an
+      artificial intelligence described in such paragraph, no contractor may, during the period of performance of such contractor under a contract with the Department of Defense,
+      use such artificial intelligence with respect to the performance of a contract with the Department.
+    ```
+
+  - "P.L. 119-60 s. 1532(b)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (b) WAIVER.—
+      (1) IN GENERAL.—The Secretary of Defense may waive a
+      prohibition under subsection (a), on a case-by-case basis, if
+      the Secretary determines that the waiver is necessary—
+      (A) for the purpose of scientifically valid research (as
+      defined in section 102 of the Education Sciences Reform
+      Act of 2002 (20 U.S.C. 9501));
+      (B) for the purpose of evaluation, training, testing,
+      or other analysis needed for national security;
+      (C) for the purpose of conducting counter terrorism,
+      counterintelligence, or other operational military activities
+      supporting national security; or
+      (D) for the purpose of fulfilling mission critical functions.
+      (2) MITIGATION OF RISKS.—If the Secretary of Defense
+      issues a waiver pursuant to paragraph (1), the Secretary shall
+      take such steps as the Secretary considers necessary to mitigate
+      any risks due to the issuance of the waiver.
+    ```
+
+  - "P.L. 119-60 s. 1532(c)(1)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (c) DEFINITIONS.—In this section:
+      (1) The term ‘‘artificial intelligence’’ has the meaning given
+      such term in section 5002 of the National Artificial Intelligence
+      Initiative Act of 2020 (15 U.S.C. 9401) and includes the systems
+      and techniques described in paragraphs (1) through (5) of section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019 (Public Law 115–232; 10 U.S.C.
+      4061 note prec.).
+    ```
+
+  - "P.L. 119-60 s. 1532(c)(2)" (Page: PDF p.442 / 139 Stat. 1158)
+
+    ```text
+    (2) The term ‘‘covered artificial intelligence’’ means—
+      (A) any artificial intelligence, or successor artificial
+      intelligence, developed by the Chinese company DeepSeek;
+      or
+      (B) any artificial intelligence, or successor artificial
+      intelligence, developed by High Flyer or an entity owned
+      by, funded by, or supported by High Flyer or an entity
+      with respect to which High Flyer directly or indirectly
+      owns at least a 20 percent stake.
+    ```
+
+- Facts read:
+  - both interpretations (narrow, broad): c2a.software.is_or_incorporates_ai_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source
+  - narrow only: c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity
+  - broad only: c2a.software.incorporates_model_derived_from_model_developed_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source, c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis, c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain, c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain, c2b.software.incorporates_model_derived_from_model_developed_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis, c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain, c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source, c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table.
+- Verification: verified
+- Effective:
+  - from: 2026-01-17
+  - to: null
+  - published: 2025-12-18
+  - basis: Section 1532(a)(1) and (a)(3)(A) set a deadline of "not later than 30 days after the date of the enactment of this Act"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none.
+- Open points:
+  - clause_a_entity: v0 expresses no view on which entity clause (A) denotes, or on whether it reaches an entity that [the named source] owns, controls, funds or supports. (D156)
+  - ai_definition_convention (D156)
+  - successor_ai (D156)
+  - developed_by_not_using (D156)
+  - discretionary_limb: v0 does not assess this limb and expresses no view on whether it applies. (D156)
+  - s1532_waiver: v0 does not assess, and expresses no view on, whether the Secretary has granted or could grant a waiver. (D156)
+  - contract_performance_use: v0 relies on the recorded statement that the product is so used and expresses no view on whether a given use falls within the provision. (D156)
+
+### US-DOW-FASCSA-APPLIES-SYSTEMS
 
 - Regime: US-DOW
-- Role: pending task B
-- applies_to: pending task B
-- Title: pending task B
-- Test in words: pending task B
-- Readings: pending task B
-- Binding: pending task B
-- Exemptions: pending task B
-- Effect: pending task B
-- Citation: pending task B
-- Quotes (copied): pending task B
-- Facts read: pending task B
-- Verification: pending task B
-- Effective: pending task B
+- Role: binding
+- applies_to: software
+- Title: DoW FASCSA order (SAM.gov record): procurements for DoW systems and federal civilian national security systems, other than SCI systems (setting)
+- Test in words: The procurement is for a DoW system (the record's term) or for a national security system of a federal civilian executive branch agency, and the system is not an SCI system.
+- Readings: none (one test)
+- Binding: none
+- Exemptions: none
+- Effect: WITHIN_PROCUREMENT_SCOPE
+- Citation: sam-dow-exclusion-2026-11-27; SAM.gov exclusion record (DoW FASCSA order), Additional Comments; "DoW FASCSA record (SAM.gov), Additional Comments (record text)". Quoted for open points: "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)".
+- Quotes (copied):
+  - "DoW FASCSA record (SAM.gov), Additional Comments (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    In response to a recommendation from the Federal Acquisition Security Council (FASC) and pursuant to
+      authorities in title 41 U.S.C. section 1323(c)(S)(A)(ii), the Under Secretary of War for Acquisition and
+      Sustainment has issued a Federal Acquisition Supply Chain Security Act (FASCSA) order which prohibits
+      procurement of covered articles, or the issuance of contracts whose performance may involve the use of
+      covered articles, that implement one or more artificial intelligence (Al) models developed or otherwise provided
+      by Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd., and its subordinate,
+      subsidiary, or affiliated offices or entities, doing business under various names or assigns thereof ("DeepSeek"),
+      to include, but not limited to, those entities listed below. For the purposes of this order, covered articles include
+      all applications or services that implement one or more Al models developed or otherwise provided by
+      DeepSeek or any successor entity, to include the DeepSeek application for mobile devices, applications
+      accessible through DeepSeek's website, and third-party applications that implement a DeepSeek Al model,
+      regardless of where it is hosted. DeepSeek's Al models and applications include but are not limited to the Al
+      models and applications listed below. DeepSeek Affiliates, Subsidiaries, and Subordinates include, but are not
+      limited to: • Beijing DeepSeek • DeepSeek International• Hangzhou Huanfang Technology Ltd Co. {High-Flyer) •
+      Magic Square• Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer) • Ningbo
+      Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengcai
+      Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengpu Business
+      Consulting Company• Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited
+      Partnership)• Ningbo Cheng'en Enterprise Management Consulting Partnership• Ningbo Chenghe Business
+      Consulting Company• Ningbo Chengpu Business Consulting Company• Ningbo Chengcai Yanfeng Enterprise
+      Management Consulting Partnership (Limited Partnership)• Shanghai Huiyi Jiangchen Enterprise Management
+      Consulting Partnership (Limited Partnership) DeepSeek Al Models and Applications include, but are not limited
+      to: • DeepSeek Rl and variants• DeepSeek V3 and variants• DeepSeek Coder (and DeepSeek Coder-V2) and
+      variants• Janus, Janus-Pro, Janus-Pro-7B and variants• DeepSeek VL2 and variants• DeepSeek-Prover-V2 and
+      variants• DeepSeek-Math and variants• DeepSeek-LLM and variants• DeepSeek-MoE and variants• DeepSeek App
+      and variants• DeepSeek Chat and variants• DeepSeek API and variants • DeepSeek Platform and variants. This
+      order applies to executive agency procurements for (1) all DoW systems other than sensitive compartmented
+      information (SCI) systems, and (2) Federal civilian executive branch agencies NSS other than SCI systems. This
+      order prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a
+      federal contract any covered articles. Vendors should direct any questions to the relevant contracting officer.
+      Contracting officers should follow any applicable agency procedures, and work with their agency cyber supply
+      chain risk management office and agency counsel, as appropriate.
+    ```
+
+  - "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    Header:
+      - Name: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd.
+      - Tag: FASCSA Order
+      - Classification Type: Special Entity Designation
+      - Excluding Agency: DEPT OF DEFENSE
+      - Exclusion Type: Prohibition/Restriction
+      - Primary Address: Room 1201, Hujin International Building / No. 169 North Huancheng Road / Hangzhou, Zhejiang 310005 / CHN
+      - Termination Date: Indefinite
+      - Exclusion Status: Active
+      - Exclusion Program: FASCSA Order
+      - Active Date: Sep 8, 2026
+      - Version: Current Version
+      - Exclusion Status: Active
+      - Create Date: Oct 16, 2026
+      - Update Date: Oct 16, 2026
+      Cross Reference:
+      - Special Entity Designation Name: Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”
+      - Cross Reference Type: AKA
+      - Excluding Agency: DEPT OF THE AIR FORCE
+      - Exclusion Type: Ineligible (Proceedings Pending)
+      - Active Date: Jul 10, 2025
+      - Termination Date: Indefinite
+    ```
+
+- Facts read: context.dow_system, context.civilian_nss, context.sci_system
+- Verification: secondary
+- Effective:
+  - from: 2026-09-08
+  - to: null
+  - published: 2026-10-16
+  - basis: The record gives no date for the order; its Active Date field reads "Sep 8, 2026", its Create Date field reads "Oct 16, 2026", and its Termination Date field reads "Indefinite". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date.
 - Open points:
-  - If the SAM.gov record does not carry the operative text, this rule moves to v0.1.
+  - record_not_order: v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order. (D156)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D156)
+
+### US-DOW-FASCSA-PROCUREMENT
+
+- Regime: US-DOW
+- Role: top-level
+- applies_to: software
+- Title: DoW FASCSA order (SAM.gov record): prohibition on procuring covered articles and on issuing contracts whose performance may involve their use
+- Test in words: Bound by US-DOW-FASCSA-APPLIES-SYSTEMS. The software is a covered article: it is or incorporates a listed model or application, or incorporates a model developed or provided by the named source or a listed entity. Under the broad interpretation, it is also a covered article if it incorporates a model derived from any of these, or a model developed or provided by an entity linked to the named source by a chain of control, or derived from one. The rule covers both procurement and the issuance of contracts whose performance may involve the use of a covered article.
+- Readings:
+  - narrow: The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' refers only to variants that the named source developed or provided. An unlisted entity is within the definition only if recorded, with evidence, as a subordinate, subsidiary or affiliated entity.
+  - broad: The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' also covers a model that another party derived from a listed model or from a model the named source developed or provided. An unlisted entity linked to the named source by a chain of control is also within the definition.
+- Binding: US-DOW-FASCSA-APPLIES-SYSTEMS
+- Exemptions: none
+- Effect: PROHIBIT_PROCUREMENT_OR_CONTRACT_ISSUANCE
+- Citation: sam-dow-exclusion-2026-11-27; SAM.gov exclusion record (DoW FASCSA order), Additional Comments; "DoW FASCSA record (SAM.gov), Additional Comments (record text)". Quoted for open points: "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)".
+- Quotes (copied):
+  - "DoW FASCSA record (SAM.gov), Additional Comments (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    In response to a recommendation from the Federal Acquisition Security Council (FASC) and pursuant to
+      authorities in title 41 U.S.C. section 1323(c)(S)(A)(ii), the Under Secretary of War for Acquisition and
+      Sustainment has issued a Federal Acquisition Supply Chain Security Act (FASCSA) order which prohibits
+      procurement of covered articles, or the issuance of contracts whose performance may involve the use of
+      covered articles, that implement one or more artificial intelligence (Al) models developed or otherwise provided
+      by Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd., and its subordinate,
+      subsidiary, or affiliated offices or entities, doing business under various names or assigns thereof ("DeepSeek"),
+      to include, but not limited to, those entities listed below. For the purposes of this order, covered articles include
+      all applications or services that implement one or more Al models developed or otherwise provided by
+      DeepSeek or any successor entity, to include the DeepSeek application for mobile devices, applications
+      accessible through DeepSeek's website, and third-party applications that implement a DeepSeek Al model,
+      regardless of where it is hosted. DeepSeek's Al models and applications include but are not limited to the Al
+      models and applications listed below. DeepSeek Affiliates, Subsidiaries, and Subordinates include, but are not
+      limited to: • Beijing DeepSeek • DeepSeek International• Hangzhou Huanfang Technology Ltd Co. {High-Flyer) •
+      Magic Square• Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer) • Ningbo
+      Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengcai
+      Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengpu Business
+      Consulting Company• Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited
+      Partnership)• Ningbo Cheng'en Enterprise Management Consulting Partnership• Ningbo Chenghe Business
+      Consulting Company• Ningbo Chengpu Business Consulting Company• Ningbo Chengcai Yanfeng Enterprise
+      Management Consulting Partnership (Limited Partnership)• Shanghai Huiyi Jiangchen Enterprise Management
+      Consulting Partnership (Limited Partnership) DeepSeek Al Models and Applications include, but are not limited
+      to: • DeepSeek Rl and variants• DeepSeek V3 and variants• DeepSeek Coder (and DeepSeek Coder-V2) and
+      variants• Janus, Janus-Pro, Janus-Pro-7B and variants• DeepSeek VL2 and variants• DeepSeek-Prover-V2 and
+      variants• DeepSeek-Math and variants• DeepSeek-LLM and variants• DeepSeek-MoE and variants• DeepSeek App
+      and variants• DeepSeek Chat and variants• DeepSeek API and variants • DeepSeek Platform and variants. This
+      order applies to executive agency procurements for (1) all DoW systems other than sensitive compartmented
+      information (SCI) systems, and (2) Federal civilian executive branch agencies NSS other than SCI systems. This
+      order prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a
+      federal contract any covered articles. Vendors should direct any questions to the relevant contracting officer.
+      Contracting officers should follow any applicable agency procedures, and work with their agency cyber supply
+      chain risk management office and agency counsel, as appropriate.
+    ```
+
+  - "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    Header:
+      - Name: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd.
+      - Tag: FASCSA Order
+      - Classification Type: Special Entity Designation
+      - Excluding Agency: DEPT OF DEFENSE
+      - Exclusion Type: Prohibition/Restriction
+      - Primary Address: Room 1201, Hujin International Building / No. 169 North Huancheng Road / Hangzhou, Zhejiang 310005 / CHN
+      - Termination Date: Indefinite
+      - Exclusion Status: Active
+      - Exclusion Program: FASCSA Order
+      - Active Date: Sep 8, 2026
+      - Version: Current Version
+      - Exclusion Status: Active
+      - Create Date: Oct 16, 2026
+      - Update Date: Oct 16, 2026
+      Cross Reference:
+      - Special Entity Designation Name: Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”
+      - Cross Reference Type: AKA
+      - Excluding Agency: DEPT OF THE AIR FORCE
+      - Exclusion Type: Ineligible (Proceedings Pending)
+      - Active Date: Jul 10, 2025
+      - Termination Date: Indefinite
+    ```
+
+- Facts read:
+  - both interpretations (narrow, broad): dow_named.software.incorporates_model_developed_or_provided_by_named_source, dow_listed.software.incorporates_model_developed_or_provided_by_named_source, dow_assets.software.is_or_incorporates_listed_model_or_application
+  - broad only: dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source, dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source, dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source, dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source, dow_assets.software.incorporates_model_derived_from_listed_model
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table.
+- Verification: secondary
+- Effective:
+  - from: 2026-09-08
+  - to: null
+  - published: 2026-10-16
+  - basis: The record gives no date for the order; its Active Date field reads "Sep 8, 2026", its Create Date field reads "Oct 16, 2026", and its Termination Date field reads "Indefinite". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date.
+- Open points:
+  - implement (D156)
+  - distillation_not_variant (D156)
+  - defined_term_affiliates (D156)
+  - unlisted_affiliates: v0 expresses no view on whether a link by control alone brings an entity within the definition. (D156)
+  - may_involve_use: v0 expresses no view on whether a given contract falls within that limb. (D156)
+  - record_not_order: v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order. (D156)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D156)
+  - ~~If the SAM.gov record does not carry the operative text, this rule moves to v0.1.~~ Closed by D96.
+
+### US-DOW-FASCSA-APPLIES-CONTRACTS
+
+- Regime: US-DOW
+- Role: binding
+- applies_to: software
+- Title: DoW FASCSA order (SAM.gov record): provision or use in the performance of a federal contract (setting)
+- Test in words: The software is provided or used in the performance of a federal contract, by a prime contractor or a subcontractor at any tier.
+- Readings: none (one test)
+- Binding: none
+- Exemptions: none
+- Effect: WITHIN_FEDERAL_CONTRACT_PERFORMANCE
+- Citation: sam-dow-exclusion-2026-11-27; SAM.gov exclusion record (DoW FASCSA order), Additional Comments; "DoW FASCSA record (SAM.gov), Additional Comments (record text)". Quoted for open points: "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)".
+- Quotes (copied):
+  - "DoW FASCSA record (SAM.gov), Additional Comments (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    In response to a recommendation from the Federal Acquisition Security Council (FASC) and pursuant to
+      authorities in title 41 U.S.C. section 1323(c)(S)(A)(ii), the Under Secretary of War for Acquisition and
+      Sustainment has issued a Federal Acquisition Supply Chain Security Act (FASCSA) order which prohibits
+      procurement of covered articles, or the issuance of contracts whose performance may involve the use of
+      covered articles, that implement one or more artificial intelligence (Al) models developed or otherwise provided
+      by Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd., and its subordinate,
+      subsidiary, or affiliated offices or entities, doing business under various names or assigns thereof ("DeepSeek"),
+      to include, but not limited to, those entities listed below. For the purposes of this order, covered articles include
+      all applications or services that implement one or more Al models developed or otherwise provided by
+      DeepSeek or any successor entity, to include the DeepSeek application for mobile devices, applications
+      accessible through DeepSeek's website, and third-party applications that implement a DeepSeek Al model,
+      regardless of where it is hosted. DeepSeek's Al models and applications include but are not limited to the Al
+      models and applications listed below. DeepSeek Affiliates, Subsidiaries, and Subordinates include, but are not
+      limited to: • Beijing DeepSeek • DeepSeek International• Hangzhou Huanfang Technology Ltd Co. {High-Flyer) •
+      Magic Square• Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer) • Ningbo
+      Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengcai
+      Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengpu Business
+      Consulting Company• Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited
+      Partnership)• Ningbo Cheng'en Enterprise Management Consulting Partnership• Ningbo Chenghe Business
+      Consulting Company• Ningbo Chengpu Business Consulting Company• Ningbo Chengcai Yanfeng Enterprise
+      Management Consulting Partnership (Limited Partnership)• Shanghai Huiyi Jiangchen Enterprise Management
+      Consulting Partnership (Limited Partnership) DeepSeek Al Models and Applications include, but are not limited
+      to: • DeepSeek Rl and variants• DeepSeek V3 and variants• DeepSeek Coder (and DeepSeek Coder-V2) and
+      variants• Janus, Janus-Pro, Janus-Pro-7B and variants• DeepSeek VL2 and variants• DeepSeek-Prover-V2 and
+      variants• DeepSeek-Math and variants• DeepSeek-LLM and variants• DeepSeek-MoE and variants• DeepSeek App
+      and variants• DeepSeek Chat and variants• DeepSeek API and variants • DeepSeek Platform and variants. This
+      order applies to executive agency procurements for (1) all DoW systems other than sensitive compartmented
+      information (SCI) systems, and (2) Federal civilian executive branch agencies NSS other than SCI systems. This
+      order prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a
+      federal contract any covered articles. Vendors should direct any questions to the relevant contracting officer.
+      Contracting officers should follow any applicable agency procedures, and work with their agency cyber supply
+      chain risk management office and agency counsel, as appropriate.
+    ```
+
+  - "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    Header:
+      - Name: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd.
+      - Tag: FASCSA Order
+      - Classification Type: Special Entity Designation
+      - Excluding Agency: DEPT OF DEFENSE
+      - Exclusion Type: Prohibition/Restriction
+      - Primary Address: Room 1201, Hujin International Building / No. 169 North Huancheng Road / Hangzhou, Zhejiang 310005 / CHN
+      - Termination Date: Indefinite
+      - Exclusion Status: Active
+      - Exclusion Program: FASCSA Order
+      - Active Date: Sep 8, 2026
+      - Version: Current Version
+      - Exclusion Status: Active
+      - Create Date: Oct 16, 2026
+      - Update Date: Oct 16, 2026
+      Cross Reference:
+      - Special Entity Designation Name: Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”
+      - Cross Reference Type: AKA
+      - Excluding Agency: DEPT OF THE AIR FORCE
+      - Exclusion Type: Ineligible (Proceedings Pending)
+      - Active Date: Jul 10, 2025
+      - Termination Date: Indefinite
+    ```
+
+- Facts read: context.federal_contract_performance
+- Verification: secondary
+- Effective:
+  - from: 2026-09-08
+  - to: null
+  - published: 2026-10-16
+  - basis: The record gives no date for the order; its Active Date field reads "Sep 8, 2026", its Create Date field reads "Oct 16, 2026", and its Termination Date field reads "Indefinite". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date.
+- Open points:
+  - record_not_order: v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order. (D156)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D156)
+
+### US-DOW-FASCSA-CONTRACTOR
+
+- Regime: US-DOW
+- Role: top-level
+- applies_to: software
+- Title: DoW FASCSA order (SAM.gov record): prohibition on contractors providing or using covered articles in the performance of a federal contract
+- Test in words: Bound by US-DOW-FASCSA-APPLIES-CONTRACTS. The software is a covered article, as for US-DOW-FASCSA-PROCUREMENT. Under the narrow interpretation, the contract is also for a procurement to which the order applies (the test of US-DOW-FASCSA-APPLIES-SYSTEMS).
+- Readings:
+  - narrow: The record's 'and variants' refers only to variants that the named source developed or provided. An unlisted entity is within the definition only if recorded, with evidence, as a subordinate, subsidiary or affiliated entity. The contractor prohibition reaches only contracts for procurements to which the order applies (DoW systems and federal civilian national security systems, other than SCI systems).
+  - broad: The record's 'and variants' also covers a model that another party derived from a listed model or from a model the named source developed or provided. An unlisted entity linked to the named source by a chain of control is also within the definition. The contractor prohibition reaches the performance of any federal contract.
+- Binding: US-DOW-FASCSA-APPLIES-CONTRACTS
+- Exemptions: none
+- Effect: PROHIBIT_CONTRACTOR_PROVISION_OR_USE
+- Citation: sam-dow-exclusion-2026-11-27; SAM.gov exclusion record (DoW FASCSA order), Additional Comments; "DoW FASCSA record (SAM.gov), Additional Comments (record text)". Quoted for open points: "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)".
+- Quotes (copied):
+  - "DoW FASCSA record (SAM.gov), Additional Comments (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    In response to a recommendation from the Federal Acquisition Security Council (FASC) and pursuant to
+      authorities in title 41 U.S.C. section 1323(c)(S)(A)(ii), the Under Secretary of War for Acquisition and
+      Sustainment has issued a Federal Acquisition Supply Chain Security Act (FASCSA) order which prohibits
+      procurement of covered articles, or the issuance of contracts whose performance may involve the use of
+      covered articles, that implement one or more artificial intelligence (Al) models developed or otherwise provided
+      by Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd., and its subordinate,
+      subsidiary, or affiliated offices or entities, doing business under various names or assigns thereof ("DeepSeek"),
+      to include, but not limited to, those entities listed below. For the purposes of this order, covered articles include
+      all applications or services that implement one or more Al models developed or otherwise provided by
+      DeepSeek or any successor entity, to include the DeepSeek application for mobile devices, applications
+      accessible through DeepSeek's website, and third-party applications that implement a DeepSeek Al model,
+      regardless of where it is hosted. DeepSeek's Al models and applications include but are not limited to the Al
+      models and applications listed below. DeepSeek Affiliates, Subsidiaries, and Subordinates include, but are not
+      limited to: • Beijing DeepSeek • DeepSeek International• Hangzhou Huanfang Technology Ltd Co. {High-Flyer) •
+      Magic Square• Ningbo HighFlyer Quantitative Investment Management Partnership (High-Flyer) • Ningbo
+      Chengcai Zhanmeng Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengcai
+      Qiangyu Enterprise Management Consulting Partnership (Limited Partnership)• Ningbo Chengpu Business
+      Consulting Company• Ningbo Chengxin Rouzhao Enterprise Management Consulting Partnership (Limited
+      Partnership)• Ningbo Cheng'en Enterprise Management Consulting Partnership• Ningbo Chenghe Business
+      Consulting Company• Ningbo Chengpu Business Consulting Company• Ningbo Chengcai Yanfeng Enterprise
+      Management Consulting Partnership (Limited Partnership)• Shanghai Huiyi Jiangchen Enterprise Management
+      Consulting Partnership (Limited Partnership) DeepSeek Al Models and Applications include, but are not limited
+      to: • DeepSeek Rl and variants• DeepSeek V3 and variants• DeepSeek Coder (and DeepSeek Coder-V2) and
+      variants• Janus, Janus-Pro, Janus-Pro-7B and variants• DeepSeek VL2 and variants• DeepSeek-Prover-V2 and
+      variants• DeepSeek-Math and variants• DeepSeek-LLM and variants• DeepSeek-MoE and variants• DeepSeek App
+      and variants• DeepSeek Chat and variants• DeepSeek API and variants • DeepSeek Platform and variants. This
+      order applies to executive agency procurements for (1) all DoW systems other than sensitive compartmented
+      information (SCI) systems, and (2) Federal civilian executive branch agencies NSS other than SCI systems. This
+      order prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a
+      federal contract any covered articles. Vendors should direct any questions to the relevant contracting officer.
+      Contracting officers should follow any applicable agency procedures, and work with their agency cyber supply
+      chain risk management office and agency counsel, as appropriate.
+    ```
+
+  - "DoW FASCSA record (SAM.gov), header and cross-reference fields (record text)" (Page: PDF p.1 / SAM.gov record (saved print, not stored))
+
+    ```text
+    Header:
+      - Name: Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd.
+      - Tag: FASCSA Order
+      - Classification Type: Special Entity Designation
+      - Excluding Agency: DEPT OF DEFENSE
+      - Exclusion Type: Prohibition/Restriction
+      - Primary Address: Room 1201, Hujin International Building / No. 169 North Huancheng Road / Hangzhou, Zhejiang 310005 / CHN
+      - Termination Date: Indefinite
+      - Exclusion Status: Active
+      - Exclusion Program: FASCSA Order
+      - Active Date: Sep 8, 2026
+      - Version: Current Version
+      - Exclusion Status: Active
+      - Create Date: Oct 16, 2026
+      - Update Date: Oct 16, 2026
+      Cross Reference:
+      - Special Entity Designation Name: Hangzhou DeepSeek Artificial Intelligence Co., Ltd., d.b.a. “DeepSeek AI”
+      - Cross Reference Type: AKA
+      - Excluding Agency: DEPT OF THE AIR FORCE
+      - Exclusion Type: Ineligible (Proceedings Pending)
+      - Active Date: Jul 10, 2025
+      - Termination Date: Indefinite
+    ```
+
+- Facts read:
+  - both interpretations (narrow, broad): dow_named.software.incorporates_model_developed_or_provided_by_named_source, dow_listed.software.incorporates_model_developed_or_provided_by_named_source, dow_assets.software.is_or_incorporates_listed_model_or_application
+  - narrow only: context.dow_system, context.civilian_nss, context.sci_system
+  - broad only: dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source, dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source, dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source, dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source, dow_assets.software.incorporates_model_derived_from_listed_model
+  - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table.
+- Verification: secondary
+- Effective:
+  - from: 2026-09-08
+  - to: null
+  - published: 2026-10-16
+  - basis: The record gives no date for the order; its Active Date field reads "Sep 8, 2026", its Create Date field reads "Oct 16, 2026", and its Termination Date field reads "Indefinite". v0 applies the rules from 8 September 2026 on the interpretation that the order took effect on the Active Date, which is not a conclusion. v0 treats the Create Date, 16 October 2026, as the date the record's text became public, and sets no end date.
+- Open points:
+  - implement (D156)
+  - distillation_not_variant (D156)
+  - defined_term_affiliates (D156)
+  - unlisted_affiliates: v0 expresses no view on whether a link by control alone brings an entity within the definition. (D156)
+  - contractor_scope: v0 expresses no view on the scope of the contractor prohibition. (D156)
+  - record_not_order: v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order. (D156)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D156)
 
 ### EU-AIA-GPAI-PARA60
 

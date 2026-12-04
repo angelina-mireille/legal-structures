@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fixed_dates import RECORDS_TODAY
+from fixed_dates import RECORDS_TODAY, RULES_TODAY
 
 from core.evaluator import TriValue
 from core.graph import Graph, load_graph
@@ -62,7 +62,7 @@ def dhs_record() -> ExcludedSource:
 
 def rule_pack() -> RulePack:
     """The rule pack in rules/."""
-    return load_rule_pack(REPO / "rules", REPO / "sources", TODAY)
+    return load_rule_pack(REPO / "rules", REPO / "sources", RULES_TODAY)
 
 
 def base_data() -> dict[str, Any]:
@@ -348,3 +348,25 @@ def test_v12_uses_code_from_named_source_software() -> None:
     check_base_exclude(result)
     check_base_remove(result)
     assert CODE in true_facts(reading(rule(result, REMOVE), "reading_b"))
+
+
+# ---- The s. 1532 and DoW rules on DHS facts alone (DS4c-1) ------------------------------------
+
+NEW_OPERATIVE = (
+    "US-NDAA-1532-REMOVE",
+    "US-NDAA-1532-CONTRACTOR",
+    "US-DOW-FASCSA-PROCUREMENT",
+    "US-DOW-FASCSA-CONTRACTOR",
+)
+
+
+def test_new_rules_on_dhs_facts_alone_are_insufficient() -> None:
+    """With Product X's DHS facts only, assess_subject completes, the DHS results are as on
+    base, and each new operative rule is INSUFFICIENT_FACTS with relevance_capped False."""
+    result = assess(derive())
+    check_base_exclude(result)
+    check_base_remove(result)
+    for rule_id in NEW_OPERATIVE:
+        found = rule(result, rule_id)
+        assert key(found) == INSUFFICIENT, rule_id
+        assert found.base.relevance_capped is False, rule_id

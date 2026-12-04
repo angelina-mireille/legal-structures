@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fixed_dates import RULES_TODAY
 from pydantic import ValidationError
 
 from core import outcomes
@@ -41,7 +42,7 @@ from core.results import ExemptionResult, assess_rule_final, assess_subject
 from core.rules import AllExpr, AnyExpr, FactExpr, NotExpr, Rule, RulePack, load_rule_pack
 
 REPO = Path(__file__).resolve().parent.parent
-REAL_TODAY = date(2026, 11, 30)
+REAL_TODAY = RULES_TODAY
 LAST_VERIFIED = date(2026, 11, 1)
 EFFECTIVE_FROM = date(2026, 1, 1)
 AS_OF = date(2026, 6, 1)

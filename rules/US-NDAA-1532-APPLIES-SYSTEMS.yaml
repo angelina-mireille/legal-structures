@@ -1,0 +1,27 @@
+id: US-NDAA-1532-APPLIES-SYSTEMS
+version: 1.0.0
+regime: US-NDAA-1532
+title: "P.L. 119-60 s. 1532(a)(1): systems and devices of the Department of Defense (setting)"
+law_status: in_force
+applies_to: software
+binding: null
+trigger:
+  fact: context.dod_system_or_device
+effect: WITHIN_DOD_SYSTEMS_OR_DEVICES
+unless: []
+citation:
+  primary: "P.L. 119-60 s. 1532(a)(1), 139 Stat. 1157"
+  source_id: pl-119-60
+  source_url: "https://www.congress.gov/119/plaws/publ60/PLAW-119publ60.pdf"
+  pinpoint_quote_hash: "sha256:a54ccc5beeb3ff8b0ad1a1d4075f6c9e72fc4eb1b35dd02dbe4506ea64436795"
+  extract_heading: "P.L. 119-60 s. 1532(a)(1)"
+verification:
+  status: verified
+  last_verified: 2026-12-04
+  verified_by: AM
+clock: null
+effective:
+  from: 2026-01-17
+  to: null
+  published: 2025-12-18
+  basis: "Section 1532(a)(1) and (a)(3)(A) set a deadline of \"not later than 30 days after the date of the enactment of this Act\"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none."

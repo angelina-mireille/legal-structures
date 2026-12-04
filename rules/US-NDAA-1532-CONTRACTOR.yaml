@@ -1,0 +1,70 @@
+id: US-NDAA-1532-CONTRACTOR
+version: 1.0.0
+regime: US-NDAA-1532
+title: "P.L. 119-60 s. 1532(a)(3)(A): prohibition on contractor use of covered artificial intelligence"
+law_status: in_force
+applies_to: software
+binding: US-NDAA-1532-APPLIES-CONTRACTS
+interpretations:
+  - id: narrow
+    summary: "'Owned by' adds nothing to the 20 percent stake limb, and only an equity interest is a 'stake'. Funding or support falls within clause (B) only if recorded from the clause (B) named source to the developer, directly or through a named intermediary. A derived model is artificial intelligence developed only by the party that derived it, not by the developer of the original model."
+    trigger:
+      any:
+        - fact: c2a.software.is_or_incorporates_ai_developed_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source
+  - id: broad
+    summary: "'Owned by' covers any ownership interest that the clause (B) named source holds directly in the developer, and an interest on any recorded basis (equity, voting or unknown) is a 'stake'. A chain of separately recorded funding or support relationships from the clause (B) named source to the developer is also funding or support by that source. A product that incorporates a derived model also contains artificial intelligence developed by the developer of the original model."
+    trigger:
+      any:
+        - fact: c2a.software.is_or_incorporates_ai_developed_by_named_source
+        - fact: c2a.software.incorporates_model_derived_from_model_developed_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source
+        - fact: c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_named_source
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source
+        - fact: c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain
+effect: PROHIBIT_DOD_CONTRACTOR_USE
+unless: []
+citation:
+  primary: "P.L. 119-60 s. 1532(a)(3)(A), 139 Stat. 1157"
+  source_id: pl-119-60
+  source_url: "https://www.congress.gov/119/plaws/publ60/PLAW-119publ60.pdf"
+  pinpoint_quote_hash: "sha256:ca56685ae54470b00944ffcd8952ec2c4b68eaade0e26c6036ed98779207d87e"
+  extract_heading: "P.L. 119-60 s. 1532(a)(3)(A)"
+verification:
+  status: verified
+  last_verified: 2026-12-04
+  verified_by: AM
+clock: null
+effective:
+  from: 2026-01-17
+  to: null
+  published: 2025-12-18
+  basis: "Section 1532(a)(1) and (a)(3)(A) set a deadline of \"not later than 30 days after the date of the enactment of this Act\"; that deadline is 17 January 2026 given that P.L. 119-60 was enacted on 18 December 2025. v0 applies the rules from 17 January 2026 and does not assess whether they took effect earlier. Section 1532 sets no end date, and v0 sets none."
+counsel_flags:
+  - id: clause_a_entity
+    text: "Section 1532(c)(2)(A) covers artificial intelligence \"developed by\" [the named source] and prints no legal name for [the named source]. Clause (A) refers to no entity other than [the named source]; clause (B) extends to an entity \"owned by, funded by, or supported by\" the source it names. v0 treats artificial intelligence as within clause (A) only if its recorded developer is an entity matched to the record of [the named source]. v0 expresses no view on which entity clause (A) denotes, or on whether it reaches an entity that [the named source] owns, controls, funds or supports."
+  - id: ai_definition_convention
+    text: "Section 1532(c)(1) defines \"artificial intelligence\" by reference to 15 U.S.C. 9401 and section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019. v0 treats a model as artificial intelligence, and software as artificial intelligence if it incorporates a model. v0 does not assess whether a given model or product meets the definition. This is a modelling convention, not a conclusion."
+  - id: successor_ai
+    text: "Section 1532(c)(2) does not define \"successor artificial intelligence\". v0 treats \"developed by\" as qualifying both \"any artificial intelligence\" and \"successor artificial intelligence\". On that basis, successor artificial intelligence is covered only if a source that section 1532(c)(2) names, or an entity described in clause (B), developed it, and the term has no separate effect. This is an interpretation, not a conclusion."
+  - id: developed_by_not_using
+    text: "Section 1532(c)(2) encompasses artificial intelligence \"developed by\" a source that it names, or by an entity described in clause (B), and does not refer to artificial intelligence developed using the models, outputs, code, tools or datasets of that source or entity. v0 therefore does not treat a model so developed by another party as developed by that source or entity. This is an interpretation, not a conclusion."
+  - id: discretionary_limb
+    text: "Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a \"covered artificial intelligence company\" that the Secretary determines poses a risk to national security. Section 1532(a)(3)(B) bars contractor use of that artificial intelligence only if the Secretary issues that guidance. A search of public sources on 1 December 2026 found no guidance under section 1532(a)(2). v0 does not assess this limb and expresses no view on whether it applies."
+  - id: s1532_waiver
+    text: "Section 1532(b) permits the Secretary of Defense to waive a prohibition under subsection (a) on a case-by-case basis if the Secretary determines that the waiver is necessary for one of four stated purposes, and requires the Secretary to take steps to mitigate the resulting risks. v0 does not assess, and expresses no view on, whether the Secretary has granted or could grant a waiver."
+  - id: contract_performance_use
+    text: "Section 1532(a)(3)(A) bars a contractor, during its period of performance under a contract with the Department of Defense, from using covered artificial intelligence \"with respect to the performance of a contract with the Department\", and does not define \"with respect to\". v0 relies on the recorded statement that the product is so used and expresses no view on whether a given use falls within the provision."
