@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 import yaml
+from test_product_x_rules import build_product_x_dhs_memo, build_product_x_dhs_result
 
 from core import templates
 from core.diff import SubjectDiff, diff_subjects
@@ -420,6 +421,8 @@ OUTPUTS: dict[str, Callable[[Path], str]] = {
     "diff_small.json": build_diff_small,
     "divergence_small.json": build_divergence_small,
     "memo_capped.md": build_memo_capped,
+    "product_x_dhs_memo.md": build_product_x_dhs_memo,
+    "product_x_dhs_result.json": build_product_x_dhs_result,
 }
 
 

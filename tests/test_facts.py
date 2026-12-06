@@ -78,33 +78,54 @@ DERIVED_FACTS = (
     DATASET,
 )
 
-# Section F of the DS3b brief, copied exactly.
+# The fact-level flag texts of the DS4c-2a brief (section E), copied exactly.
 SECTION_F = {
     "lineage_depth": (
-        "The order sets no limit on how remote 'developed using' can be; v0 counts a lineage"
-        " path of any length. A reading, for counsel."
+        "The order states no limit on how many steps of incorporation, derivation or development"
+        " may separate a product from [the named source]. v0 treats a recorded path of any length"
+        " as linking the product to [the named source]. This is an interpretation, not a"
+        " conclusion."
     ),
     "indirect_control": (
-        "Footnotes 9 and 12 say 'directly or indirectly'; v0 treats a chain of controls edges"
-        " as indirect control. A reading, for counsel."
+        "Footnotes 9 and 12 treat an individual or business as an affiliate of [the named source]"
+        ' if, "directly or indirectly, either one controls or can control the other; or a third'
+        ' party controls or can control both", and refer to 48 C.F.R. § 2.101. The footnotes'
+        " themselves state no test of control or of the capacity to control. v0 treats an entity"
+        " as an affiliate if a recorded control relationship, or a chain of them, links it to [the"
+        " named source], or if recorded control links a third entity to both. v0 relies on each"
+        " recorded relationship, whether it is recorded as control or as the capacity to control."
+        ' v0 expresses no view on what "controls or can control" requires.'
     ),
     "owns_not_control": (
-        "Ownership stakes are not read as control; control is recorded only by controls edges,"
-        " and completeness statements cover control however it arises. A stake linking the"
-        " subject to the named source appears in the unassessed-paths list."
+        'Footnotes 9 and 12 define an affiliate by control ("controls or can control") and do not'
+        " refer to ownership. v0 links an entity to [the named source] only through recorded"
+        " control, does not treat ownership of any size as control, and expresses no view on"
+        " whether ownership alone can amount to control or to the capacity to control. v0 relies"
+        " on the recorded statement that the controllers of each entity concerned are fully"
+        " recorded, including control that arises through ownership. v0 reports routes to [the"
+        " named source] through ownership that no fact found true explains. The report is not"
+        " exhaustive."
     ),
     "implementation_pattern": (
-        "'Third party implementations' (footnote 13) is read as running a named-source model"
-        " or a model derived from its weights; distillation and training on outputs do not"
-        " count. A reading, for counsel."
+        'Footnotes 10 and 13 refer to "third party implementations" of [the named source] and do'
+        ' not define "implementations". v0 treats software as a third-party implementation of'
+        " [the named source] if it incorporates a model that [the named source] developed, or a"
+        " model derived from one. v0 does not treat distillation, training on outputs, or use of"
+        " code, tools or datasets as implementation. This is an interpretation, not a conclusion."
     ),
     "component_as_provided": (
-        "Treating a component inside the product as a product provided by the named source is"
-        " a reading, for counsel."
+        'Required Action 2 directs the removal of "products provided by" [the named source] and'
+        " does not state whether a product that incorporates other software from [the named"
+        " source] is itself so provided. v0 treats software that incorporates, at any level, other"
+        " software that [the named source] provided or only developed as a product provided by"
+        " [the named source]. This is an interpretation, not a conclusion."
     ),
     "code_first": (
-        "'Implementations' could be read as referring first to code; v0 counts code use under"
-        " the broad reading only. A reading, for counsel."
+        'Required Action 2 directs the removal of third-party products "developed using"'
+        ' implementations of [the named source] and does not define "implementations". v0 treats'
+        " a product whose development used code that [the named source] developed as within that"
+        " phrase under the broad interpretation only. v0 expresses no view on whether"
+        ' "implementations" refers to code.'
     ),
 }
 

@@ -1,0 +1,2480 @@
+{
+  "format_version": "0.1",
+  "kind": "subject_result",
+  "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.",
+  "facts": [
+    {
+      "fact": "context.civilian_agency_it_or_procurement",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
+      "fact": "context.nss_or_sci_system",
+      "value": "false",
+      "grade": "declared"
+    },
+    {
+      "fact": "context.used_to_provide_to_civilian_agencies",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
+      "fact": "dhs.software.developed_by_affiliate_of_named_source",
+      "value": "false",
+      "grade": "declared"
+    },
+    {
+      "fact": "dhs.software.developed_by_named_source",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.incorporates_model_derived_from_named_source_model",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.incorporates_named_source_model",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.incorporates_named_source_software",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.is_third_party_implementation_of_named_source_model",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.lineage_to_named_source_includes_code_use",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.lineage_to_named_source_includes_dataset_training",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.lineage_to_named_source_includes_distillation",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.lineage_to_named_source_includes_tool_use",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "dhs.software.lineage_to_named_source_includes_training_on_outputs",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
+      "fact": "dhs.software.provided_by_affiliate_of_named_source",
+      "value": "false",
+      "grade": "declared"
+    },
+    {
+      "fact": "dhs.software.provided_by_named_source",
+      "value": "false",
+      "grade": "declared"
+    }
+  ],
+  "rules_in_pack": [
+    {
+      "id": "US-DHS-2026-01-APPLIES",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DHS-2026-01-EXCLUDE",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DHS-2026-01-REMOVE",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DOW-FASCSA-APPLIES-CONTRACTS",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-APPLIES-SYSTEMS",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-CONTRACTOR",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-PROCUREMENT",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-NDAA-1532-APPLIES-CONTRACTS",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-APPLIES-SYSTEMS",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-CONTRACTOR",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-REMOVE",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    }
+  ],
+  "result": {
+    "subject_id": "product-x",
+    "subject_kind": "software",
+    "as_of": "2026-11-30",
+    "regimes": [
+      {
+        "regime": "US-DHS",
+        "rules": [
+          {
+            "rule_id": "US-DHS-2026-01-EXCLUDE",
+            "regime": "US-DHS",
+            "law_status": "in_force",
+            "outcome": "does_not_apply",
+            "reason": "test_not_met",
+            "direction": null,
+            "base": {
+              "rule_id": "US-DHS-2026-01-EXCLUDE",
+              "outcome": "does_not_apply",
+              "reason": "test_not_met",
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [
+                "dhs.software.provided_by_affiliate_of_named_source",
+                "dhs.software.provided_by_named_source"
+              ],
+              "facts_to_confirm": [],
+              "questions": [],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "does_not_apply",
+                  "reason": "test_not_met",
+                  "direction": null,
+                  "decisive_facts": [
+                    "dhs.software.developed_by_affiliate_of_named_source",
+                    "dhs.software.developed_by_named_source",
+                    "dhs.software.is_third_party_implementation_of_named_source_model",
+                    "dhs.software.provided_by_affiliate_of_named_source",
+                    "dhs.software.provided_by_named_source"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "US-DHS-2026-01-EXCLUDE",
+                    "binding": {
+                      "rule_id": "US-DHS-2026-01-APPLIES",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "true",
+                        "leaves": [
+                          {
+                            "fact": "context.civilian_agency_it_or_procurement",
+                            "supplied": {
+                              "value": "true",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "true",
+                            "reason": "ok"
+                          },
+                          {
+                            "fact": "context.nss_or_sci_system",
+                            "supplied": {
+                              "value": "false",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "false",
+                            "reason": "ok"
+                          }
+                        ]
+                      },
+                      "value": "true"
+                    },
+                    "bound": "true",
+                    "trigger": {
+                      "value": "false",
+                      "leaves": [
+                        {
+                          "fact": "dhs.software.provided_by_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.provided_by_affiliate_of_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.developed_by_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.developed_by_affiliate_of_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.is_third_party_implementation_of_named_source_model",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "context.used_to_provide_to_civilian_agencies",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        }
+                      ]
+                    },
+                    "value": "false"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "does_not_apply",
+                  "reason": "test_not_met",
+                  "direction": null,
+                  "decisive_facts": [
+                    "dhs.software.provided_by_affiliate_of_named_source",
+                    "dhs.software.provided_by_named_source"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "US-DHS-2026-01-EXCLUDE",
+                    "binding": {
+                      "rule_id": "US-DHS-2026-01-APPLIES",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "true",
+                        "leaves": [
+                          {
+                            "fact": "context.civilian_agency_it_or_procurement",
+                            "supplied": {
+                              "value": "true",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "true",
+                            "reason": "ok"
+                          },
+                          {
+                            "fact": "context.nss_or_sci_system",
+                            "supplied": {
+                              "value": "false",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "false",
+                            "reason": "ok"
+                          }
+                        ]
+                      },
+                      "value": "true"
+                    },
+                    "bound": "true",
+                    "trigger": {
+                      "value": "false",
+                      "leaves": [
+                        {
+                          "fact": "dhs.software.provided_by_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.provided_by_affiliate_of_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        }
+                      ]
+                    },
+                    "value": "false"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          },
+          {
+            "rule_id": "US-DHS-2026-01-REMOVE",
+            "regime": "US-DHS",
+            "law_status": "in_force",
+            "outcome": "unsettled",
+            "reason": null,
+            "direction": null,
+            "base": {
+              "rule_id": "US-DHS-2026-01-REMOVE",
+              "outcome": "unsettled",
+              "reason": null,
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [],
+              "facts_to_confirm": [],
+              "questions": [],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "applies",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [
+                    "context.civilian_agency_it_or_procurement",
+                    "context.nss_or_sci_system",
+                    "dhs.software.lineage_to_named_source_includes_training_on_outputs"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "US-DHS-2026-01-REMOVE",
+                    "binding": {
+                      "rule_id": "US-DHS-2026-01-APPLIES",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "true",
+                        "leaves": [
+                          {
+                            "fact": "context.civilian_agency_it_or_procurement",
+                            "supplied": {
+                              "value": "true",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "true",
+                            "reason": "ok"
+                          },
+                          {
+                            "fact": "context.nss_or_sci_system",
+                            "supplied": {
+                              "value": "false",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "false",
+                            "reason": "ok"
+                          }
+                        ]
+                      },
+                      "value": "true"
+                    },
+                    "bound": "true",
+                    "trigger": {
+                      "value": "true",
+                      "leaves": [
+                        {
+                          "fact": "dhs.software.provided_by_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.provided_by_affiliate_of_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_named_source_model",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_model_derived_from_named_source_model",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_named_source_software",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.lineage_to_named_source_includes_distillation",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.lineage_to_named_source_includes_training_on_outputs",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.lineage_to_named_source_includes_tool_use",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.lineage_to_named_source_includes_code_use",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.lineage_to_named_source_includes_dataset_training",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        }
+                      ]
+                    },
+                    "value": "true"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "does_not_apply",
+                  "reason": "test_not_met",
+                  "direction": null,
+                  "decisive_facts": [
+                    "dhs.software.incorporates_model_derived_from_named_source_model",
+                    "dhs.software.incorporates_named_source_model",
+                    "dhs.software.incorporates_named_source_software",
+                    "dhs.software.provided_by_affiliate_of_named_source",
+                    "dhs.software.provided_by_named_source"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "US-DHS-2026-01-REMOVE",
+                    "binding": {
+                      "rule_id": "US-DHS-2026-01-APPLIES",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "true",
+                        "leaves": [
+                          {
+                            "fact": "context.civilian_agency_it_or_procurement",
+                            "supplied": {
+                              "value": "true",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "true",
+                            "reason": "ok"
+                          },
+                          {
+                            "fact": "context.nss_or_sci_system",
+                            "supplied": {
+                              "value": "false",
+                              "grade": "declared"
+                            },
+                            "min_grade": null,
+                            "value": "false",
+                            "reason": "ok"
+                          }
+                        ]
+                      },
+                      "value": "true"
+                    },
+                    "bound": "true",
+                    "trigger": {
+                      "value": "false",
+                      "leaves": [
+                        {
+                          "fact": "dhs.software.provided_by_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.provided_by_affiliate_of_named_source",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_named_source_model",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_model_derived_from_named_source_model",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "dhs.software.incorporates_named_source_software",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        }
+                      ]
+                    },
+                    "value": "false"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": false,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          }
+        ],
+        "conflict": null
+      },
+      {
+        "regime": "US-DOW",
+        "rules": [
+          {
+            "rule_id": "US-DOW-FASCSA-CONTRACTOR",
+            "regime": "US-DOW",
+            "law_status": "in_force",
+            "outcome": "insufficient_facts",
+            "reason": null,
+            "direction": null,
+            "base": {
+              "rule_id": "US-DOW-FASCSA-CONTRACTOR",
+              "outcome": "insufficient_facts",
+              "reason": null,
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [],
+              "facts_to_confirm": [],
+              "questions": [
+                {
+                  "fact": "context.civilian_nss",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.dow_system",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.federal_contract_performance",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.sci_system",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                }
+              ],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "context.federal_contract_performance",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-DOW-FASCSA-CONTRACTOR",
+                    "binding": {
+                      "rule_id": "US-DOW-FASCSA-APPLIES-CONTRACTS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.federal_contract_performance",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "context.civilian_nss",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dow_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.federal_contract_performance",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.sci_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-DOW-FASCSA-CONTRACTOR",
+                    "binding": {
+                      "rule_id": "US-DOW-FASCSA-APPLIES-CONTRACTS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.federal_contract_performance",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "context.dow_system",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "context.civilian_nss",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "context.sci_system",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          },
+          {
+            "rule_id": "US-DOW-FASCSA-PROCUREMENT",
+            "regime": "US-DOW",
+            "law_status": "in_force",
+            "outcome": "insufficient_facts",
+            "reason": null,
+            "direction": null,
+            "base": {
+              "rule_id": "US-DOW-FASCSA-PROCUREMENT",
+              "outcome": "insufficient_facts",
+              "reason": null,
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [],
+              "facts_to_confirm": [],
+              "questions": [
+                {
+                  "fact": "context.civilian_nss",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.dow_system",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.sci_system",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                }
+              ],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "context.civilian_nss",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dow_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.sci_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-DOW-FASCSA-PROCUREMENT",
+                    "binding": {
+                      "rule_id": "US-DOW-FASCSA-APPLIES-SYSTEMS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dow_system",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          },
+                          {
+                            "fact": "context.civilian_nss",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          },
+                          {
+                            "fact": "context.sci_system",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "context.civilian_nss",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dow_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.sci_system",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-DOW-FASCSA-PROCUREMENT",
+                    "binding": {
+                      "rule_id": "US-DOW-FASCSA-APPLIES-SYSTEMS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dow_system",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          },
+                          {
+                            "fact": "context.civilian_nss",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          },
+                          {
+                            "fact": "context.sci_system",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          }
+        ],
+        "conflict": null
+      },
+      {
+        "regime": "US-NDAA-1532",
+        "rules": [
+          {
+            "rule_id": "US-NDAA-1532-CONTRACTOR",
+            "regime": "US-NDAA-1532",
+            "law_status": "in_force",
+            "outcome": "insufficient_facts",
+            "reason": null,
+            "direction": null,
+            "base": {
+              "rule_id": "US-NDAA-1532-CONTRACTOR",
+              "outcome": "insufficient_facts",
+              "reason": null,
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [],
+              "facts_to_confirm": [],
+              "questions": [
+                {
+                  "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.dod_contract_performance_use",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                }
+              ],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dod_contract_performance_use",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-NDAA-1532-CONTRACTOR",
+                    "binding": {
+                      "rule_id": "US-NDAA-1532-APPLIES-CONTRACTS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dod_contract_performance_use",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dod_contract_performance_use",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-NDAA-1532-CONTRACTOR",
+                    "binding": {
+                      "rule_id": "US-NDAA-1532-APPLIES-CONTRACTS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dod_contract_performance_use",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          },
+          {
+            "rule_id": "US-NDAA-1532-REMOVE",
+            "regime": "US-NDAA-1532",
+            "law_status": "in_force",
+            "outcome": "insufficient_facts",
+            "reason": null,
+            "direction": null,
+            "base": {
+              "rule_id": "US-NDAA-1532-REMOVE",
+              "outcome": "insufficient_facts",
+              "reason": null,
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [],
+              "facts_to_confirm": [],
+              "questions": [
+                {
+                  "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                },
+                {
+                  "fact": "context.dod_system_or_device",
+                  "kind": "missing",
+                  "current_grade": null,
+                  "required_grade": null
+                }
+              ],
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dod_system_or_device",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-NDAA-1532-REMOVE",
+                    "binding": {
+                      "rule_id": "US-NDAA-1532-APPLIES-SYSTEMS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dod_system_or_device",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "insufficient_facts",
+                  "reason": null,
+                  "direction": null,
+                  "decisive_facts": [],
+                  "facts_to_confirm": [],
+                  "questions": [
+                    {
+                      "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    },
+                    {
+                      "fact": "context.dod_system_or_device",
+                      "kind": "missing",
+                      "current_grade": null,
+                      "required_grade": null
+                    }
+                  ],
+                  "evaluation": {
+                    "rule_id": "US-NDAA-1532-REMOVE",
+                    "binding": {
+                      "rule_id": "US-NDAA-1532-APPLIES-SYSTEMS",
+                      "binding": null,
+                      "bound": "true",
+                      "trigger": {
+                        "value": "unknown",
+                        "leaves": [
+                          {
+                            "fact": "context.dod_system_or_device",
+                            "supplied": null,
+                            "min_grade": null,
+                            "value": "unknown",
+                            "reason": "missing"
+                          }
+                        ]
+                      },
+                      "value": "unknown"
+                    },
+                    "bound": "unknown",
+                    "trigger": {
+                      "value": "unknown",
+                      "leaves": [
+                        {
+                          "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+                          "supplied": null,
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        }
+                      ]
+                    },
+                    "value": "unknown"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          }
+        ],
+        "conflict": null
+      }
+    ],
+    "excluded_proposed": [],
+    "not_in_effect": []
+  }
+}

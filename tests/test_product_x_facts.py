@@ -182,7 +182,7 @@ def direct_lineage_data(subjects: tuple[str, ...]) -> dict[str, Any]:
 
 def test_variant_direct_lineage_attestations(base: FactSet) -> None:
     """Direct lineage attestations on all four nodes: same result; without teacher-t, the
-    reading_b FALSE facts become UNKNOWN naming teacher-t."""
+    broad-interpretation FALSE facts become UNKNOWN naming teacher-t."""
     four = ("product-x", "component-m", "base-b", "teacher-t")
     assert derive(direct_lineage_data(four)).facts == base.facts
     result = derive(direct_lineage_data(four[:3]))

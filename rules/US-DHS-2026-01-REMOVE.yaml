@@ -1,58 +1,64 @@
 id: US-DHS-2026-01-REMOVE
-version: 1.0.0
+version: 2.0.0
 regime: US-DHS
-title: "Order #2026-01, Required Action 2: removal from civilian agency information technology systems"
+title: "DHS Exclusion and Removal Order #2026-01, Required Action 2: removal from civilian agency information technology systems"
 law_status: in_force
 applies_to: software
 binding: US-DHS-2026-01-APPLIES
 interpretations:
-  - id: reading_a
-    summary: "Reading A (narrow): the order reaches products provided by the named source or an affiliate, including software from the named source incorporated as a component, and 'developed using ... implementations' covers only products that run on, or are built from, a named-source model's weights."
+  - id: narrow
+    summary: "Products 'provided by' the named source or an affiliate include software that incorporates other software that the named source provided or developed. A third-party product is 'developed using' implementations of the named source only if it incorporates a model the named source developed, or a model derived from one."
     trigger:
       any:
-        - fact: software.provided_by_named_source
-        - fact: software.provided_by_affiliate_of_named_source
-        - fact: software.incorporates_named_source_model
-        - fact: software.incorporates_model_derived_from_named_source_model
-        - fact: software.incorporates_named_source_software
-  - id: reading_b
-    summary: "Reading B (broad): any development use counts, including distillation, training on outputs, training on a dataset, use of code or use of a development tool from the named source."
+        - fact: dhs.software.provided_by_named_source
+        - fact: dhs.software.provided_by_affiliate_of_named_source
+        - fact: dhs.software.incorporates_named_source_model
+        - fact: dhs.software.incorporates_model_derived_from_named_source_model
+        - fact: dhs.software.incorporates_named_source_software
+  - id: broad
+    summary: "Products 'provided by' the named source or an affiliate include software that incorporates other software that the named source provided or developed. A third-party product is 'developed using' implementations of the named source if it incorporates a model the named source developed, or a model derived from one. It is also so developed if its recorded lineage leads to a model, dataset or software that the named source developed, through distillation, training on outputs, training on a dataset, use of code or use of a development tool."
     trigger:
       any:
-        - fact: software.provided_by_named_source
-        - fact: software.provided_by_affiliate_of_named_source
-        - fact: software.incorporates_named_source_model
-        - fact: software.incorporates_model_derived_from_named_source_model
-        - fact: software.incorporates_named_source_software
-        - fact: software.lineage_to_named_source_includes_distillation
-        - fact: software.lineage_to_named_source_includes_training_on_outputs
-        - fact: software.lineage_to_named_source_includes_tool_use
-        - fact: software.lineage_to_named_source_includes_code_use
-        - fact: software.lineage_to_named_source_includes_dataset_training
+        - fact: dhs.software.provided_by_named_source
+        - fact: dhs.software.provided_by_affiliate_of_named_source
+        - fact: dhs.software.incorporates_named_source_model
+        - fact: dhs.software.incorporates_model_derived_from_named_source_model
+        - fact: dhs.software.incorporates_named_source_software
+        - fact: dhs.software.lineage_to_named_source_includes_distillation
+        - fact: dhs.software.lineage_to_named_source_includes_training_on_outputs
+        - fact: dhs.software.lineage_to_named_source_includes_tool_use
+        - fact: dhs.software.lineage_to_named_source_includes_code_use
+        - fact: dhs.software.lineage_to_named_source_includes_dataset_training
 effect: REMOVE_FROM_CIVILIAN_IT
 unless: []
 citation:
-  primary: "DHS Order #2026-01, Required Action 2 (91 FR 66349)"
+  primary: "DHS Exclusion and Removal Order #2026-01, Required Action 2 (91 FR 66349)"
   source_id: fr-2026-21447
   source_url: "https://www.govinfo.gov/content/pkg/FR-2026-10-20/pdf/2026-21447.pdf"
   pinpoint_quote_hash: "sha256:9e5f62b78b7dd4716b0410038daf7e1bb4d7a2e6b9a9458d018023689224eb63"
   extract_heading: "Order, Required Actions 1-2"
 verification:
   status: verified
-  last_verified: 2026-11-30
+  last_verified: 2026-12-05
   verified_by: AM
 clock: null
 effective:
   from: 2026-07-24
   to: null
   published: 2026-10-20
-  basis: "Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328)."
+  basis: "The order prints an Original Release Date of \"July 24, 2026\" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect \"immediately after\" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date."
 counsel_flags:
+  - id: secure_vs_sensitive
+    text: "The order's Applies To line covers Federal Civilian Executive Branch Agencies \"except for their national security systems and secure compartmented information systems\". Footnote 8, which describes the exclusion and removal authority of the Secretary of Defense and the Director of National Intelligence, refers instead to \"sensitive compartmented information systems\". v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems."
+  - id: ict_definition
+    text: "Footnotes 11 and 14, which the order attaches to the removal limb of its Scope paragraph and to Required Action 2, state that orders issued by the Secretary of Homeland Security would apply to civilian \"information and communications technology\" as defined by 41 U.S.C. § 1321(5). v0 does not assess, and expresses no view on, whether the software falls within that definition."
   - id: scope_limb_wording
-    text: "In the order's Scope paragraph, the removal limb (2) says '[the named source] entities', while the exclusion limb (1) and Required Action 2 say '[the named source]-affiliated entities'. v0 applies the defined term 'affiliate' (footnotes 9 and 12) to the removal rule and draws no conclusion on the difference."
+    text: "The removal limb of the order's Scope paragraph omits the word \"affiliated\" that the exclusion limb and Required Action 2 use to describe the entities whose products are covered. Footnotes 9 and 12, which the order attaches to the exclusion limb and to Required Action 1, define \"affiliated entity\" and \"affiliate\". v0 treats the removal rule as covering products provided by an affiliate, as Required Action 2's wording does, and applies the definition in footnotes 9 and 12 to it. This is an interpretation, not a conclusion."
+  - id: developed_using
+    text: "Required Action 2 directs the removal of third-party products and services \"developed using\" implementations of [the named source], and the order defines neither \"developed using\" nor \"implementations\". Under the narrow interpretation, v0 treats a product as so developed only if it incorporates a model that [the named source] developed, or a model derived from one. Under the broad interpretation, v0 also treats a product as so developed if its recorded lineage leads to a model, dataset or software that [the named source] developed, through distillation, training on outputs, training on a dataset, use of code or use of a development tool. v0 expresses no view on what \"developed using\" implementations of [the named source] covers."
   - id: anchor_name
-    text: "The order body, the notice and footnotes 9 and 12 print the named source's name in three different forms; which one anchors the affiliate test is open. Matches are graded against all printed names."
+    text: "The Federal Register notice, the order's body and footnotes 9 and 12 print the name of [the named source] in three different forms. Footnotes 9 and 12 define an affiliate by reference to the form they print. v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers."
   - id: exceptions
-    text: "The order's Exceptions section lets executive agencies request exceptions, which may include a delay in compliance. v0 does not assess whether an exception has been or could be granted, and a delay is not the order not applying."
+    text: "The order's Exceptions section permits an executive agency to request an exception from the DHS issuing official, \"such as asking that the order not apply to the agency, certain actions, or for a delay in compliance\", in writing within 60 days of the order's issuance. v0's results take no account of any exception, including a delay in compliance. v0 does not assess, and expresses no view on, whether an exception has been or could be granted."
   - id: termination_1328
-    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 'shall terminate on December 31, 2033'. Its effect on orders issued under § 1323 is not stated there; v0 sets no end date and draws no conclusion."
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."

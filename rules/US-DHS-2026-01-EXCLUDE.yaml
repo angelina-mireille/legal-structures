@@ -1,54 +1,56 @@
 id: US-DHS-2026-01-EXCLUDE
-version: 1.0.0
+version: 2.0.0
 regime: US-DHS
-title: "Order #2026-01, Required Action 1: exclusion from civilian agency procurements (product limb)"
+title: "DHS Exclusion and Removal Order #2026-01, Required Action 1: exclusion from civilian agency procurements (products only)"
 law_status: in_force
 applies_to: software
 binding: US-DHS-2026-01-APPLIES
 interpretations:
   - id: narrow
-    summary: "Narrow: 'their products' means products provided by the named source or an affiliate, and footnote 13 does not extend the exclusion."
+    summary: "'Their products' are products that the named source or an affiliate provides. Footnote 13 does not extend the exclusion to third-party implementations of the named source."
     trigger:
       any:
-        - fact: software.provided_by_named_source
-        - fact: software.provided_by_affiliate_of_named_source
+        - fact: dhs.software.provided_by_named_source
+        - fact: dhs.software.provided_by_affiliate_of_named_source
   - id: broad
-    summary: "Broad: 'their products' also covers products the named source or an affiliate developed, and footnote 13 extends the exclusion to third-party implementations of a named-source model used to provide products and services to civilian agencies."
+    summary: "'Their products' are also products that the named source or an affiliate developed. Footnote 13 extends the exclusion to a third-party implementation of a model that the named source developed, or of a model derived from one, if the implementation is used to provide products and services to civilian agencies."
     trigger:
       any:
-        - fact: software.provided_by_named_source
-        - fact: software.provided_by_affiliate_of_named_source
-        - fact: software.developed_by_named_source
-        - fact: software.developed_by_affiliate_of_named_source
+        - fact: dhs.software.provided_by_named_source
+        - fact: dhs.software.provided_by_affiliate_of_named_source
+        - fact: dhs.software.developed_by_named_source
+        - fact: dhs.software.developed_by_affiliate_of_named_source
         - all:
-            - fact: software.is_third_party_implementation_of_named_source_model
+            - fact: dhs.software.is_third_party_implementation_of_named_source_model
             - fact: context.used_to_provide_to_civilian_agencies
 effect: EXCLUDE_FROM_CIVILIAN_PROCUREMENT
 unless: []
 citation:
-  primary: "DHS Order #2026-01, Required Action 1 (91 FR 66349)"
+  primary: "DHS Exclusion and Removal Order #2026-01, Required Action 1 (91 FR 66349)"
   source_id: fr-2026-21447
   source_url: "https://www.govinfo.gov/content/pkg/FR-2026-10-20/pdf/2026-21447.pdf"
   pinpoint_quote_hash: "sha256:9e5f62b78b7dd4716b0410038daf7e1bb4d7a2e6b9a9458d018023689224eb63"
   extract_heading: "Order, Required Actions 1-2"
 verification:
   status: verified
-  last_verified: 2026-11-30
+  last_verified: 2026-12-05
   verified_by: AM
 clock: null
 effective:
   from: 2026-07-24
   to: null
   published: 2026-10-20
-  basis: "Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328)."
+  basis: "The order prints an Original Release Date of \"July 24, 2026\" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect \"immediately after\" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date."
 counsel_flags:
-  - id: bundled_readings
-    text: "The narrow and broad readings bundle two open questions: whether footnote 13 ('third party implementations ... used to provide products and services to civilian agencies') extends the exclusion, and whether 'their products' means products the named source or an affiliate provides, or also products they developed. v0 shows them as one axis."
+  - id: secure_vs_sensitive
+    text: "The order's Applies To line covers Federal Civilian Executive Branch Agencies \"except for their national security systems and secure compartmented information systems\". Footnote 8, which describes the exclusion and removal authority of the Secretary of Defense and the Director of National Intelligence, refers instead to \"sensitive compartmented information systems\". v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems."
+  - id: bundled_interpretations
+    text: "Required Action 1 directs the exclusion of [the named source], its affiliated entities \"and their products\" from civilian agency procurements, and footnote 13 adds \"To include third party implementations\" of [the named source] \"used to provide products and services to civilian agencies\". The order does not state whether \"their products\" covers products that [the named source] or an affiliate developed but did not provide, or what footnote 13 adds to the exclusion. Under the narrow interpretation, v0 treats \"their products\" as products that [the named source] or an affiliate provides, and gives footnote 13 no separate effect. Under the broad interpretation, v0 also treats products that [the named source] or an affiliate developed, and third-party implementations so used, as within the exclusion. Each interpretation takes the same position on both questions. v0 expresses no view on what \"their products\" covers or on whether footnote 13 extends the exclusion."
   - id: entity_limb
-    text: "Required Action 1 also excludes the named source and its affiliated entities themselves; v0 assesses products only."
+    text: "Required Action 1 directs the exclusion of [the named source] and its affiliated entities themselves, as well as their products, from civilian agency procurements. v0 assesses software only, does not assess the exclusion of entities, and expresses no view on whether the exclusion applies to a given entity."
   - id: anchor_name
-    text: "The order body, the notice and footnotes 9 and 12 print the named source's name in three different forms; which one anchors the affiliate test is open. Matches are graded against all printed names."
+    text: "The Federal Register notice, the order's body and footnotes 9 and 12 print the name of [the named source] in three different forms. Footnotes 9 and 12 define an affiliate by reference to the form they print. v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers."
   - id: exceptions
-    text: "The order's Exceptions section lets executive agencies request exceptions, which may include a delay in compliance. v0 does not assess whether an exception has been or could be granted, and a delay is not the order not applying."
+    text: "The order's Exceptions section permits an executive agency to request an exception from the DHS issuing official, \"such as asking that the order not apply to the agency, certain actions, or for a delay in compliance\", in writing within 60 days of the order's issuance. v0's results take no account of any exception, including a delay in compliance. v0 does not assess, and expresses no view on, whether an exception has been or could be granted."
   - id: termination_1328
-    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 'shall terminate on December 31, 2033'. Its effect on orders issued under § 1323 is not stated there; v0 sets no end date and draws no conclusion."
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."

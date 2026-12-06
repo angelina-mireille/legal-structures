@@ -15,7 +15,12 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from fixed_dates import RECORDS_TODAY, RULES_TODAY
+from fixed_dates import (
+    DHS_RULES_VERIFIED,
+    RECORDS_TODAY,
+    RULES_TODAY,
+    S1532_DOW_RULES_VERIFIED,
+)
 from quote_hash import quote_hash
 
 from core.results import assess_subject
@@ -27,7 +32,10 @@ from downstream.roles import RECORD_ROLES, ROLE_OMITTED_FACTS
 REPO = Path(__file__).resolve().parent.parent
 REGISTER = REPO / "docs" / "facts-register.md"
 
-DHS_IDS = ("US-DHS-2026-01-APPLIES", "US-DHS-2026-01-EXCLUDE", "US-DHS-2026-01-REMOVE")
+H_APPLIES = "US-DHS-2026-01-APPLIES"
+H_EXCLUDE = "US-DHS-2026-01-EXCLUDE"
+H_REMOVE = "US-DHS-2026-01-REMOVE"
+DHS_IDS = (H_APPLIES, H_EXCLUDE, H_REMOVE)
 S_SYSTEMS = "US-NDAA-1532-APPLIES-SYSTEMS"
 S_REMOVE = "US-NDAA-1532-REMOVE"
 S_CONTRACTS = "US-NDAA-1532-APPLIES-CONTRACTS"
@@ -36,7 +44,7 @@ D_SYSTEMS = "US-DOW-FASCSA-APPLIES-SYSTEMS"
 D_PROCUREMENT = "US-DOW-FASCSA-PROCUREMENT"
 D_CONTRACTS = "US-DOW-FASCSA-APPLIES-CONTRACTS"
 D_CONTRACTOR = "US-DOW-FASCSA-CONTRACTOR"
-NEW_IDS = (
+S1532_DOW_IDS = (
     S_SYSTEMS,
     S_REMOVE,
     S_CONTRACTS,
@@ -46,11 +54,8 @@ NEW_IDS = (
     D_CONTRACTS,
     D_CONTRACTOR,
 )
+ALL_IDS = (*DHS_IDS, *S1532_DOW_IDS)
 DOW_IDS = (D_SYSTEMS, D_PROCUREMENT, D_CONTRACTS, D_CONTRACTOR)
-
-# The DHS rules still read unprefixed facts. DS4c-2 moves them to the "dhs." prefix and
-# deletes this allowance (an acceptance criterion of DS4c-2).
-DHS_UNPREFIXED_ALLOWANCE = frozenset(DHS_IDS)
 
 # ---- Fact names -----------------------------------------------------------------------------
 
@@ -103,9 +108,38 @@ DOW_BROAD_ARTICLE = (
     f"dow_assets.{A2}",
 )
 DOW_SETTING = ("context.dow_system", "context.civilian_nss", "context.sci_system")
+DHS_SETTING = ("context.civilian_agency_it_or_procurement", "context.nss_or_sci_system")
+DHS_PROVIDED = (
+    "dhs.software.provided_by_named_source",
+    "dhs.software.provided_by_affiliate_of_named_source",
+)
+DHS_EXCLUDE_BROAD = (
+    *DHS_PROVIDED,
+    "dhs.software.developed_by_named_source",
+    "dhs.software.developed_by_affiliate_of_named_source",
+    "dhs.software.is_third_party_implementation_of_named_source_model",
+    "context.used_to_provide_to_civilian_agencies",
+)
+DHS_REMOVE_NARROW = (
+    *DHS_PROVIDED,
+    "dhs.software.incorporates_named_source_model",
+    "dhs.software.incorporates_model_derived_from_named_source_model",
+    "dhs.software.incorporates_named_source_software",
+)
+DHS_REMOVE_BROAD = (
+    *DHS_REMOVE_NARROW,
+    "dhs.software.lineage_to_named_source_includes_distillation",
+    "dhs.software.lineage_to_named_source_includes_training_on_outputs",
+    "dhs.software.lineage_to_named_source_includes_tool_use",
+    "dhs.software.lineage_to_named_source_includes_code_use",
+    "dhs.software.lineage_to_named_source_includes_dataset_training",
+)
 
 # Rule id -> interpretation id (None for a single trigger) -> the leaves in order.
 PINNED_READS: dict[str, dict[str | None, tuple[str, ...]]] = {
+    H_APPLIES: {None: DHS_SETTING},
+    H_EXCLUDE: {"narrow": DHS_PROVIDED, "broad": DHS_EXCLUDE_BROAD},
+    H_REMOVE: {"narrow": DHS_REMOVE_NARROW, "broad": DHS_REMOVE_BROAD},
     S_SYSTEMS: {None: ("context.dod_system_or_device",)},
     S_CONTRACTS: {None: ("context.dod_contract_performance_use",)},
     S_REMOVE: {"narrow": S1532_NARROW_READS, "broad": S1532_BROAD_READS},
@@ -116,9 +150,19 @@ PINNED_READS: dict[str, dict[str | None, tuple[str, ...]]] = {
     D_CONTRACTOR: {"narrow": DOW_NARROW_ARTICLE + DOW_SETTING, "broad": DOW_BROAD_ARTICLE},
 }
 
-# ---- Approved texts (the DS4c-1 brief, sections 3, 4, 6 and 7) ------------------------------
+# Second part of the rule id -> regime.
+REGIMES = {"DHS": "US-DHS", "NDAA": "US-NDAA-1532", "DOW": "US-DOW"}
+
+# ---- Approved texts (the DS4c-1 brief, sections 3, 4, 6 and 7; the DS4c-2a brief, A to D) --
 
 TITLES = {
+    H_APPLIES: "DHS Exclusion and Removal Order #2026-01, Applies To: federal civilian executive"
+    " branch agencies, other than their national security systems and compartmented information"
+    " systems (setting)",
+    H_EXCLUDE: "DHS Exclusion and Removal Order #2026-01, Required Action 1: exclusion from"
+    " civilian agency procurements (products only)",
+    H_REMOVE: "DHS Exclusion and Removal Order #2026-01, Required Action 2: removal from civilian"
+    " agency information technology systems",
     S_SYSTEMS: "P.L. 119-60 s. 1532(a)(1): systems and devices of the Department of Defense"
     " (setting)",
     S_REMOVE: "P.L. 119-60 s. 1532(a)(1): exclusion and removal of covered artificial"
@@ -138,6 +182,9 @@ TITLES = {
 }
 
 EFFECTS = {
+    H_APPLIES: "WITHIN_APPLIES_TO",
+    H_EXCLUDE: "EXCLUDE_FROM_CIVILIAN_PROCUREMENT",
+    H_REMOVE: "REMOVE_FROM_CIVILIAN_IT",
     S_SYSTEMS: "WITHIN_DOD_SYSTEMS_OR_DEVICES",
     S_REMOVE: "EXCLUDE_AND_REMOVE_FROM_DOD_SYSTEMS_AND_DEVICES",
     S_CONTRACTS: "WITHIN_DOD_CONTRACT_PERFORMANCE",
@@ -149,6 +196,9 @@ EFFECTS = {
 }
 
 BINDINGS = {
+    H_APPLIES: None,
+    H_EXCLUDE: H_APPLIES,
+    H_REMOVE: H_APPLIES,
     S_SYSTEMS: None,
     S_REMOVE: S_SYSTEMS,
     S_CONTRACTS: None,
@@ -201,7 +251,35 @@ CONTRACTOR_BROAD = (
     " to the named source by a chain of control is also within the definition. The contractor"
     " prohibition reaches the performance of any federal contract."
 )
+EXCLUDE_NARROW = (
+    "'Their products' are products that the named source or an affiliate provides. Footnote 13"
+    " does not extend the exclusion to third-party implementations of the named source."
+)
+EXCLUDE_BROAD = (
+    "'Their products' are also products that the named source or an affiliate developed."
+    " Footnote 13 extends the exclusion to a third-party implementation of a model that the named"
+    " source developed, or of a model derived from one, if the implementation is used to provide"
+    " products and services to civilian agencies."
+)
+REMOVE_PROVIDED = (
+    "Products 'provided by' the named source or an affiliate include software that incorporates"
+    " other software that the named source provided or developed."
+)
+REMOVE_NARROW = (
+    f"{REMOVE_PROVIDED} A third-party product is 'developed using' implementations of the named"
+    " source only if it incorporates a model the named source developed, or a model derived from"
+    " one."
+)
+REMOVE_BROAD = (
+    f"{REMOVE_PROVIDED} A third-party product is 'developed using' implementations of the named"
+    " source if it incorporates a model the named source developed, or a model derived from one."
+    " It is also so developed if its recorded lineage leads to a model, dataset or software that"
+    " the named source developed, through distillation, training on outputs, training on a"
+    " dataset, use of code or use of a development tool."
+)
 SUMMARIES = {
+    H_EXCLUDE: {"narrow": EXCLUDE_NARROW, "broad": EXCLUDE_BROAD},
+    H_REMOVE: {"narrow": REMOVE_NARROW, "broad": REMOVE_BROAD},
     S_REMOVE: {"narrow": S1532_NARROW, "broad": S1532_BROAD},
     S_CONTRACTOR: {"narrow": S1532_NARROW, "broad": S1532_BROAD},
     D_PROCUREMENT: {"narrow": PROCUREMENT_NARROW, "broad": PROCUREMENT_BROAD},
@@ -209,6 +287,77 @@ SUMMARIES = {
 }
 
 FLAG_TEXTS = {
+    "secure_vs_sensitive": (
+        "The order's Applies To line covers Federal Civilian Executive Branch Agencies \"except for"
+        ' their national security systems and secure compartmented information systems". Footnote'
+        " 8, which describes the exclusion and removal authority of the Secretary of Defense and"
+        ' the Director of National Intelligence, refers instead to "sensitive compartmented'
+        ' information systems". v0 relies on the recorded statement of whether the system is a'
+        " national security system or a compartmented information system, and expresses no view"
+        " on whether the two phrases describe the same systems."
+    ),
+    "ict_definition": (
+        "Footnotes 11 and 14, which the order attaches to the removal limb of its Scope paragraph"
+        " and to Required Action 2, state that orders issued by the Secretary of Homeland Security"
+        ' would apply to civilian "information and communications technology" as defined by 41'
+        " U.S.C. § 1321(5). v0 does not assess, and expresses no view on, whether the software"
+        " falls within that definition."
+    ),
+    "bundled_interpretations": (
+        "Required Action 1 directs the exclusion of [the named source], its affiliated entities"
+        ' "and their products" from civilian agency procurements, and footnote 13 adds "To include'
+        ' third party implementations" of [the named source] "used to provide products and'
+        ' services to civilian agencies". The order does not state whether "their products" covers'
+        " products that [the named source] or an affiliate developed but did not provide, or what"
+        ' footnote 13 adds to the exclusion. Under the narrow interpretation, v0 treats "their'
+        ' products" as products that [the named source] or an affiliate provides, and gives'
+        " footnote 13 no separate effect. Under the broad interpretation, v0 also treats products"
+        " that [the named source] or an affiliate developed, and third-party implementations so"
+        " used, as within the exclusion. Each interpretation takes the same position on both"
+        ' questions. v0 expresses no view on what "their products" covers or on whether footnote'
+        " 13 extends the exclusion."
+    ),
+    "entity_limb": (
+        "Required Action 1 directs the exclusion of [the named source] and its affiliated entities"
+        " themselves, as well as their products, from civilian agency procurements. v0 assesses"
+        " software only, does not assess the exclusion of entities, and expresses no view on"
+        " whether the exclusion applies to a given entity."
+    ),
+    "anchor_name": (
+        "The Federal Register notice, the order's body and footnotes 9 and 12 print the name of"
+        " [the named source] in three different forms. Footnotes 9 and 12 define an affiliate by"
+        " reference to the form they print. v0 treats an entity matched on any of these forms as"
+        " the named source, and expresses no view on which form identifies the entity to which the"
+        " affiliate definition refers."
+    ),
+    "exceptions": (
+        "The order's Exceptions section permits an executive agency to request an exception from"
+        ' the DHS issuing official, "such as asking that the order not apply to the agency,'
+        ' certain actions, or for a delay in compliance", in writing within 60 days of the'
+        " order's issuance. v0's results take no account of any exception, including a delay in"
+        " compliance. v0 does not assess, and expresses no view on, whether an exception has been"
+        " or could be granted."
+    ),
+    "developed_using": (
+        'Required Action 2 directs the removal of third-party products and services "developed'
+        ' using" implementations of [the named source], and the order defines neither "developed'
+        ' using" nor "implementations". Under the narrow interpretation, v0 treats a product as so'
+        " developed only if it incorporates a model that [the named source] developed, or a model"
+        " derived from one. Under the broad interpretation, v0 also treats a product as so"
+        " developed if its recorded lineage leads to a model, dataset or software that [the named"
+        " source] developed, through distillation, training on outputs, training on a dataset, use"
+        ' of code or use of a development tool. v0 expresses no view on what "developed using"'
+        " implementations of [the named source] covers."
+    ),
+    "scope_limb_wording": (
+        'The removal limb of the order\'s Scope paragraph omits the word "affiliated" that the'
+        " exclusion limb and Required Action 2 use to describe the entities whose products are"
+        " covered. Footnotes 9 and 12, which the order attaches to the exclusion limb and to"
+        ' Required Action 1, define "affiliated entity" and "affiliate". v0 treats the removal'
+        " rule as covering products provided by an affiliate, as Required Action 2's wording does,"
+        " and applies the definition in footnotes 9 and 12 to it. This is an interpretation, not a"
+        " conclusion."
+    ),
     "clause_a_entity": (
         'Section 1532(c)(2)(A) covers artificial intelligence "developed by" [the named source]'
         " and prints no legal name for [the named source]. Clause (A) refers to no entity other"
@@ -349,7 +498,17 @@ DOW_ARTICLE_FLAGS = (
     "defined_term_affiliates",
     "unlisted_affiliates",
 )
+DHS_TAIL = ("anchor_name", "exceptions", "termination_1328")
 FLAG_IDS = {
+    H_APPLIES: ("termination_1328",),
+    H_EXCLUDE: ("secure_vs_sensitive", "bundled_interpretations", "entity_limb", *DHS_TAIL),
+    H_REMOVE: (
+        "secure_vs_sensitive",
+        "ict_definition",
+        "scope_limb_wording",
+        "developed_using",
+        *DHS_TAIL,
+    ),
     S_SYSTEMS: (),
     S_REMOVE: (*S1532_FLAGS, "removal_direction"),
     S_CONTRACTS: (),
@@ -360,6 +519,13 @@ FLAG_IDS = {
     D_CONTRACTOR: (*DOW_ARTICLE_FLAGS, "contractor_scope", *DOW_TAIL),
 }
 
+DHS_BASIS = (
+    'The order prints an Original Release Date of "July 24, 2026" and no date of issuance,'
+    ' signature or end. It states that Required Actions 1 and 2 take effect "immediately after"'
+    " its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order"
+    " was issued on its Original Release Date, which is not a conclusion. v0 treats the order's"
+    " Federal Register date, 20 October 2026, as its publication date, and sets no end date."
+)
 S1532_BASIS = (
     'Section 1532(a)(1) and (a)(3)(A) set a deadline of "not later than 30 days after the date'
     ' of the enactment of this Act"; that deadline is 17 January 2026 given that P.L. 119-60 was'
@@ -374,6 +540,7 @@ DOW_BASIS = (
     " October 2026, as the date the record's text became public, and sets no end date."
 )
 
+FR_URL = "https://www.govinfo.gov/content/pkg/FR-2026-10-20/pdf/2026-21447.pdf"
 PL_URL = "https://www.congress.gov/119/plaws/publ60/PLAW-119publ60.pdf"
 SAM_URL = "https://sam.gov/exclusion/7933c63b-b9ff-41d3-b0a6-6ca982e43c14/view"
 A1_HEADING = "P.L. 119-60 s. 1532(a)(1)"
@@ -390,7 +557,26 @@ DOW_CITATION = (
     SAM_URL,
     DOW_HEADING,
 )
+DHS_ORDER = "DHS Exclusion and Removal Order #2026-01"
 CITATIONS = {
+    H_APPLIES: (
+        f"{DHS_ORDER}, Applies To (91 FR 66347)",
+        "fr-2026-21447",
+        FR_URL,
+        "Order, Applies To",
+    ),
+    H_EXCLUDE: (
+        f"{DHS_ORDER}, Required Action 1 (91 FR 66349)",
+        "fr-2026-21447",
+        FR_URL,
+        "Order, Required Actions 1-2",
+    ),
+    H_REMOVE: (
+        f"{DHS_ORDER}, Required Action 2 (91 FR 66349)",
+        "fr-2026-21447",
+        FR_URL,
+        "Order, Required Actions 1-2",
+    ),
     S_SYSTEMS: S1532_A1,
     S_REMOVE: S1532_A1,
     S_CONTRACTS: S1532_A3A,
@@ -471,7 +657,7 @@ def register_rows() -> set[str]:
 def test_pack_loads_eleven_rules_with_dow_warnings_only() -> None:
     """Exactly the eleven rule ids; the only warnings are NOT_VERIFIED for the DoW rules."""
     pack = load_pack()
-    assert sorted(rule.id for rule in pack.rules) == sorted((*DHS_IDS, *NEW_IDS))
+    assert sorted(rule.id for rule in pack.rules) == sorted(ALL_IDS)
     assert sorted((w.rule_id, w.code) for w in pack.warnings) == sorted(
         (rule_id, "NOT_VERIFIED") for rule_id in DOW_IDS
     )
@@ -488,12 +674,12 @@ def test_every_read_fact_is_specified_and_registered() -> None:
 
 def test_reads_are_supplied_or_prefixed_by_a_role_of_the_rules_regime() -> None:
     """Each fact a rule reads is a supplied context fact or '<role>.<fact>' with a role of
-    the rule's own regime; the DHS rules are the only exception (DS4c-2 removes it)."""
+    the rule's own regime, with no exception (DS4c-2a)."""
     regimes = role_regimes()
     rules = rules_by_id()
     problems = []
     for rule_id, fact in sorted(all_reads(load_pack())):
-        if rule_id in DHS_UNPREFIXED_ALLOWANCE or fact in SUPPLIED_FACTS:
+        if fact in SUPPLIED_FACTS:
             continue
         role = fact.partition(".")[0]
         if regimes.get(role) != rules[rule_id].regime:
@@ -510,7 +696,7 @@ def test_role_regimes_are_derived_not_typed() -> None:
     assert {regimes["dow_named"], regimes["dow_listed"], regimes["dow_assets"]} == {"US-DOW"}
 
 
-@pytest.mark.parametrize("role", ["c2a", "c2b", "dow_named", "dow_listed", "dow_assets"])
+@pytest.mark.parametrize("role", ["dhs", "c2a", "c2b", "dow_named", "dow_listed", "dow_assets"])
 def test_emitted_equals_read(role: str) -> None:
     """The '<role>.<fact>' a run emits (its table, minus supplied and omitted facts) equal
     the '<role>.<fact>' the rules read."""
@@ -537,10 +723,10 @@ def test_only_operative_rules_are_top_level() -> None:
     )
 
 
-# ---- The eight s. 1532 and DoW rules ---------------------------------------------------------
+# ---- The eleven rules, field by field --------------------------------------------------------
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", list(PINNED_READS))
 def test_pinned_reads(rule_id: str) -> None:
     """The exact facts each trigger or interpretation reads, in order (brief section 2)."""
     assert reads(rules_by_id()[rule_id]) == PINNED_READS[rule_id]
@@ -585,12 +771,12 @@ def test_dow_contractor_narrow_shape() -> None:
     assert contractor["broad"] == procurement["broad"]
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_common_fields(rule_id: str) -> None:
     """version, regime, law_status, applies_to, unless, clock; no min_grade on any leaf."""
     rule = rules_by_id()[rule_id]
-    assert rule.version == "1.0.0"
-    assert rule.regime == ("US-NDAA-1532" if rule_id.startswith("US-NDAA") else "US-DOW")
+    assert rule.version == ("2.0.0" if rule_id in DHS_IDS else "1.0.0")
+    assert rule.regime == REGIMES[rule_id.split("-")[1]]
     assert rule.law_status == "in_force"
     assert rule.applies_to == "software"
     assert rule.unless == ()
@@ -599,7 +785,7 @@ def test_common_fields(rule_id: str) -> None:
     assert all(leaf.min_grade is None for t in triggers for leaf in leaves(t))
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_title_effect_binding(rule_id: str) -> None:
     """Title (exact), effect and binding."""
     rule = rules_by_id()[rule_id]
@@ -608,7 +794,7 @@ def test_title_effect_binding(rule_id: str) -> None:
     assert rule.binding == BINDINGS[rule_id]
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_interpretations_and_summaries(rule_id: str) -> None:
     """Binding rules have a single trigger; operative rules narrow then broad, summaries exact."""
     rule = rules_by_id()[rule_id]
@@ -620,7 +806,7 @@ def test_interpretations_and_summaries(rule_id: str) -> None:
     )
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_counsel_flags(rule_id: str) -> None:
     """Flag ids in the brief's row order, and every text character for character."""
     rule = rules_by_id()[rule_id]
@@ -636,27 +822,31 @@ def test_flag_texts_use_straight_quotes_and_the_literal_slot() -> None:
     assert "[the named source]" in FLAG_TEXTS["clause_a_entity"]
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_effective(rule_id: str) -> None:
     """Dates and basis; each binding rule has its operative rule's dates (D11)."""
     effective = rules_by_id()[rule_id].effective
-    if rule_id.startswith("US-NDAA"):
+    if rule_id.startswith("US-DHS"):
+        expected = (date(2026, 7, 24), None, date(2026, 10, 20), DHS_BASIS)
+    elif rule_id.startswith("US-NDAA"):
         expected = (date(2026, 1, 17), None, date(2025, 12, 18), S1532_BASIS)
     else:
         expected = (date(2026, 9, 8), None, date(2026, 10, 16), DOW_BASIS)
     assert (effective.from_, effective.to, effective.published, effective.basis) == expected
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_verification(rule_id: str) -> None:
-    """s. 1532 verified, DoW secondary; by AM; last_verified equals RULES_TODAY."""
+    """DHS and s. 1532 verified, DoW secondary; by AM; last_verified is the DHS date for the
+    DHS rules and the DS4c-1 date for the s. 1532 and DoW rules."""
     verification = rules_by_id()[rule_id].verification
-    status = "verified" if rule_id.startswith("US-NDAA") else "secondary"
+    status = "secondary" if rule_id.startswith("US-DOW") else "verified"
     assert (verification.status, verification.verified_by) == (status, "AM")
-    assert verification.last_verified == RULES_TODAY
+    expected = DHS_RULES_VERIFIED if rule_id in DHS_IDS else S1532_DOW_RULES_VERIFIED
+    assert verification.last_verified == expected
 
 
-@pytest.mark.parametrize("rule_id", NEW_IDS)
+@pytest.mark.parametrize("rule_id", ALL_IDS)
 def test_citation(rule_id: str) -> None:
     """primary, source_id, source_url and extract_heading; the hash recomputes from the
     extract (D87)."""

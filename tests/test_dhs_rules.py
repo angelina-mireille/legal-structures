@@ -60,8 +60,9 @@ def test_pack_loads_with_no_warnings() -> None:
 
 
 def test_every_rule_fact_is_specified_and_registered() -> None:
-    """Each fact a DHS rule reads is a FACT_SPECS fact and a register row (D34, D88)."""
-    facts = rule_facts(load_pack())
+    """Each fact a DHS rule reads, with any "dhs." prefix removed, is a FACT_SPECS fact and a
+    register row (D34, D88)."""
+    facts = {fact.removeprefix("dhs.") for fact in rule_facts(load_pack())}
     assert facts
     table = {spec.fact for spec in FACT_SPECS}
     assert sorted(facts - table) == []

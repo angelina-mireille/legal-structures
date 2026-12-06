@@ -7,13 +7,13 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Regime: US-DHS
 - Role: binding
 - applies_to: software
-- Title: Order #2026-01 reaches Federal Civilian Executive Branch Agency IT and procurement (Applies To)
-- Test in words: the product is in, or offered for, the information technology systems or procurements of a Federal Civilian Executive Branch Agency, other than its national security systems and secure compartmented information systems. The order's Applies To line names agencies, not products; tying a product to it through its use in agency IT or procurement is a modelling choice (D31), not the order's words.
-- Readings: none (one test)
+- Title: DHS Exclusion and Removal Order #2026-01, Applies To: federal civilian executive branch agencies, other than their national security systems and compartmented information systems (setting)
+- Test in words: The software is in, or offered for, the information technology systems or procurements of a federal civilian executive branch agency, other than its national security systems and compartmented information systems.
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: WITHIN_APPLIES_TO
-- Citation: fr-2026-21447; "Order, Applies To". Quoted for open points: "Footnote 8", "Footnote 11".
+- Citation: fr-2026-21447; DHS Exclusion and Removal Order #2026-01, Applies To (91 FR 66347); "Order, Applies To". Also quoted: "Footnote 8" (the order prints its citation as "41 U.S.C. § 1323(5)(A)(ii) or (iii)", without "(c)"), "Footnote 11".
 - Quotes (copied):
   - "Order, Applies To" (Page: PDF p.2 / 91 FR 66347)
 
@@ -41,27 +41,24 @@ Quote convention: each quote block is the entry's Text field copied character fo
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
+  - basis: The order prints an Original Release Date of "July 24, 2026" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect "immediately after" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date.
 - Open points:
-  - Footnote 8 carves out the authority of the Secretary of Defense and the Director of National Intelligence. It prints the statute as "41 U.S.C. § 1323(5)(A)(ii) or (iii)", with no "(c)"; footnotes 11 and 14 print "41 U.S.C. § 1323(c)(5)(A)(i)". Statute copied (D43-D45, notes/usc-currency-check.md); the order's citation without '(c)' is recorded as printed. No conclusion.
-  - Footnotes 11 and 14 tie the order to "information and communications technology" as defined by 41 U.S.C. § 1321(5), which refers to § 4713 (statute copied, D43-D45). Settled for v0 (D85, flag ict_definition): v0 does not test whether the product fits that definition; the § 4713 question is open for v0.1 (Q10c).
-  - "Applies To" says "secure compartmented information systems"; footnote 8's (ii) and (iii) lines and 41 U.S.C. § 1323(c)(5)(A)(ii)-(iii) say "sensitive compartmented information systems". Settled for v0 (D85, flag secure_vs_sensitive): v0 does not determine whether the terms are coextensive and applies the user's answer to context.nss_or_sci_system as given.
-  - End date: 41 U.S.C. § 1328 says the subchapter containing § 1323 "shall terminate on December 31, 2033"; its effect on orders issued under § 1323 is not stated there. Settled for v0 (D85, flag termination_1328): effective.to stays null.
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D166)
 
 ### US-DHS-2026-01-EXCLUDE
 
 - Regime: US-DHS
 - Role: top-level
 - applies_to: software
-- Title: Order #2026-01, Required Action 1: exclusion from civilian agency procurements (product limb)
-- Test in words: the product is a product of the named source or of an affiliate of it. Affiliate means the footnote 9/12 control test: an individual or business is an affiliate if, directly or indirectly, either one controls or can control the other, or a third party controls or can control both.
-- Readings:
-  - narrow: Narrow: 'their products' means products provided by the named source or an affiliate, and footnote 13 does not extend the exclusion.
-  - broad: Broad: 'their products' also covers products the named source or an affiliate developed, and footnote 13 extends the exclusion to third-party implementations of a named-source model used to provide products and services to civilian agencies.
+- Title: DHS Exclusion and Removal Order #2026-01, Required Action 1: exclusion from civilian agency procurements (products only)
+- Test in words: Bound by US-DHS-2026-01-APPLIES. The software is provided by the named source or an affiliate. Under the broad interpretation, the software is also covered if the named source or an affiliate developed it. The broad interpretation also covers a third-party implementation of a model the named source developed, or of a model derived from one, if the implementation is used to provide products and services to civilian agencies. v0 treats an entity as an affiliate if recorded control links it to the named source, directly, through a chain, or through a third entity that controls both.
+- Interpretations:
+  - narrow: 'Their products' are products that the named source or an affiliate provides. Footnote 13 does not extend the exclusion to third-party implementations of the named source.
+  - broad: 'Their products' are also products that the named source or an affiliate developed. Footnote 13 extends the exclusion to a third-party implementation of a model that the named source developed, or of a model derived from one, if the implementation is used to provide products and services to civilian agencies.
 - Binding: US-DHS-2026-01-APPLIES
 - Exemptions: none in v0 (US-DHS-2026-01-EXCEPTION not built; flag exceptions)
 - Effect: EXCLUDE_FROM_CIVILIAN_PROCUREMENT
-- Citation: fr-2026-21447; "Order, Scope paragraph" (limb 1), "Order, Required Actions 1-2" (item 1), "Order, footnote 9", "Order, footnote 12", "Order, footnote 10", "Order, footnote 13". Quoted for open points: "Order, company name (Summary of Risks from Source)", "Notice, company name".
+- Citation: fr-2026-21447; DHS Exclusion and Removal Order #2026-01, Required Action 1 (91 FR 66349); "Order, Scope paragraph" (limb 1), "Order, Required Actions 1-2" (item 1), "Order, footnote 9", "Order, footnote 12", "Order, footnote 10", "Order, footnote 13". Quoted for open points: "Order, company name (Summary of Risks from Source)", "Notice, company name".
 - Quotes (copied):
   - "Order, Scope paragraph" (Page: PDF p.3 / 91 FR 66348), excerpt: limb 1 only
 
@@ -112,37 +109,39 @@ Quote convention: each quote block is the entry's Text field copied character fo
     ```
 
 - Facts read:
-  - narrow: software.provided_by_named_source, software.provided_by_affiliate_of_named_source
-  - broad: software.provided_by_named_source, software.provided_by_affiliate_of_named_source, software.developed_by_named_source, software.developed_by_affiliate_of_named_source, and software.is_third_party_implementation_of_named_source_model together with context.used_to_provide_to_civilian_agencies
+  - both interpretations (narrow, broad): dhs.software.provided_by_named_source, dhs.software.provided_by_affiliate_of_named_source
+  - broad only: dhs.software.developed_by_named_source, dhs.software.developed_by_affiliate_of_named_source, and dhs.software.is_third_party_implementation_of_named_source_model together with context.used_to_provide_to_civilian_agencies
   - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table. They replace software.provider_and_control_record_declared_complete.
 - Verification: verified
 - Effective:
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
+  - basis: The order prints an Original Release Date of "July 24, 2026" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect "immediately after" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date.
 - Open points:
-  - (i) Which name anchors the affiliate test. Three names appear and differ: the order body's (quote "Order, company name (Summary of Risks from Source)"), the notice's (quote "Notice, company name") and the one footnotes 9 and 12 name (quotes "Order, footnote 9", "Order, footnote 12"). No conclusion. Open; recorded in the excluded-source record's open_points (D59) and flagged on the rule (flag anchor_name): matches are graded against all printed names. DS2 settled only how an entity is marked as the named source: a graded match in a match file (D63).
-  - (ii) Whether footnote 13 extends the exclusion to third-party implementations. Settled as a reading (D85, flag bundled_readings): the broad reading extends it, the narrow reading does not.
-  - (iii) Footnotes 9 and 12 say "controls or can control". A controls edge records actual control or the capacity to control, and means says which (D50). Revisit at DS4 if NDAA s. 1532 distinguishes them.
-  - (iv) "Provided by" is recorded by a provided_by edge, separate from developed_by (D49). Settled (D49; mapping D79).
-  - (v) Required Action 1 reaches "their products"; Required Action 2 reaches "products provided by". Settled as a reading (D85, flag bundled_readings): narrow reads "their products" as products the named source or an affiliate provides; broad adds products they developed. US-DHS-2026-01-REMOVE reads "products provided by" through the software.provided_by_* facts under both its readings.
-  - The entity limb (excluding the named source and its affiliated entities themselves, not only their products) is not built in v0 (D85, flag entity_limb). The rule applies to software only.
+  - secure_vs_sensitive: v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems. (D166)
+  - bundled_interpretations: v0 expresses no view on what "their products" covers or on whether footnote 13 extends the exclusion. (D166)
+  - entity_limb: v0 assesses software only, does not assess the exclusion of entities, and expresses no view on whether the exclusion applies to a given entity. (D166)
+  - anchor_name: v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers. (D166)
+  - exceptions: v0 does not assess, and expresses no view on, whether an exception has been or could be granted. (D166)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D166)
+  - indirect_control (fact-level): v0 expresses no view on what "controls or can control" requires. (D166)
+  - owns_not_control (fact-level): v0 links an entity to [the named source] only through recorded control, does not treat ownership of any size as control, and expresses no view on whether ownership alone can amount to control or to the capacity to control. (D166)
 
 ### US-DHS-2026-01-REMOVE
 
 - Regime: US-DHS
 - Role: top-level
 - applies_to: software
-- Title: Order #2026-01, Required Action 2: removal from civilian agency information technology systems
-- Test in words: the product is provided by the named source or an affiliate of it, or it is a third-party product or service "developed using" implementations of the named source. Products provided by the named source or an affiliate are reached under both readings. The readings differ on "developed using".
-- Readings:
-  - reading_a: Reading A (narrow): the order reaches products provided by the named source or an affiliate, including software from the named source incorporated as a component, and 'developed using ... implementations' covers only products that run on, or are built from, a named-source model's weights.
-  - reading_b: Reading B (broad): any development use counts, including distillation, training on outputs, training on a dataset, use of code or use of a development tool from the named source.
+- Title: DHS Exclusion and Removal Order #2026-01, Required Action 2: removal from civilian agency information technology systems
+- Test in words: Bound by US-DHS-2026-01-APPLIES. The software is provided by the named source or an affiliate, or incorporates a model the named source developed, a model derived from one, or software the named source provided or developed. Under the broad interpretation, it is also covered if its recorded lineage leads to a model, dataset or software that the named source developed, through distillation, training on outputs, training on a dataset, use of code or use of a development tool. Affiliate as for US-DHS-2026-01-EXCLUDE.
+- Interpretations:
+  - narrow: Products 'provided by' the named source or an affiliate include software that incorporates other software that the named source provided or developed. A third-party product is 'developed using' implementations of the named source only if it incorporates a model the named source developed, or a model derived from one.
+  - broad: Products 'provided by' the named source or an affiliate include software that incorporates other software that the named source provided or developed. A third-party product is 'developed using' implementations of the named source if it incorporates a model the named source developed, or a model derived from one. It is also so developed if its recorded lineage leads to a model, dataset or software that the named source developed, through distillation, training on outputs, training on a dataset, use of code or use of a development tool.
 - Binding: US-DHS-2026-01-APPLIES
 - Exemptions: none in v0 (US-DHS-2026-01-EXCEPTION not built; flag exceptions)
 - Effect: REMOVE_FROM_CIVILIAN_IT
-- Citation: fr-2026-21447; "Order, Scope paragraph" (limb 2), "Order, Required Actions 1-2" (item 2), "Footnote 14".
+- Citation: fr-2026-21447; DHS Exclusion and Removal Order #2026-01, Required Action 2 (91 FR 66349); "Order, Scope paragraph" (limb 2), "Order, Required Actions 1-2" (item 2), "Footnote 14".
 - Quotes (copied):
   - "Order, Scope paragraph" (Page: PDF p.3 / 91 FR 66348), excerpt: limb 2 only
 
@@ -163,29 +162,35 @@ Quote convention: each quote block is the entry's Text field copied character fo
     ```
 
 - Facts read:
-  - both readings (reading_a, reading_b): software.provided_by_named_source, software.provided_by_affiliate_of_named_source, software.incorporates_named_source_model, software.incorporates_model_derived_from_named_source_model, software.incorporates_named_source_software
-  - reading_b only: software.lineage_to_named_source_includes_distillation, software.lineage_to_named_source_includes_training_on_outputs, software.lineage_to_named_source_includes_tool_use, software.lineage_to_named_source_includes_code_use, software.lineage_to_named_source_includes_dataset_training
+  - both interpretations (narrow, broad): dhs.software.provided_by_named_source, dhs.software.provided_by_affiliate_of_named_source, dhs.software.incorporates_named_source_model, dhs.software.incorporates_model_derived_from_named_source_model, dhs.software.incorporates_named_source_software
+  - broad only: dhs.software.lineage_to_named_source_includes_distillation, dhs.software.lineage_to_named_source_includes_training_on_outputs, dhs.software.lineage_to_named_source_includes_tool_use, dhs.software.lineage_to_named_source_includes_code_use, dhs.software.lineage_to_named_source_includes_dataset_training
   - completeness inputs, not facts (D33, D82): the attestations and the screening statement in the register's "Completeness inputs (not facts)" table. They replace software.lineage_declared_complete and software.provider_and_control_record_declared_complete.
 - Verification: verified
 - Effective:
   - from: 2026-07-24
   - to: null
   - published: 2026-10-20
-  - basis: Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328).
+  - basis: The order prints an Original Release Date of "July 24, 2026" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect "immediately after" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date.
 - Open points:
-  - Scope limb 2 says "DeepSeek and DeepSeek entities"; Required Action 2 says "DeepSeek, DeepSeek-affiliated entities". Both are recorded. Settled for v0 (D85, flag scope_limb_wording): v0 applies the defined term "affiliate" (footnotes 9 and 12) to the removal rule and draws no conclusion on the difference.
-  - Path depth: settled as a reading (D79, flag lineage_depth): a lineage path of any length counts.
-  - uses_code_from and trained_on edges: settled (D79): both count under reading_b only (flag code_first for code use).
-  - Which name anchors the affiliate test: open, as US-DHS-2026-01-EXCLUDE open point (i) (flag anchor_name).
+  - secure_vs_sensitive: v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems. (D166)
+  - ict_definition: v0 does not assess, and expresses no view on, whether the software falls within that definition. (D166)
+  - scope_limb_wording (D166)
+  - developed_using: v0 expresses no view on what "developed using" implementations of [the named source] covers. (D166)
+  - anchor_name: v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers. (D166)
+  - exceptions: v0 does not assess, and expresses no view on, whether an exception has been or could be granted. (D166)
+  - termination_1328: v0 sets no end date and expresses no view on that effect. (D166)
+  - indirect_control (fact-level): v0 expresses no view on what "controls or can control" requires. (D166)
+  - owns_not_control (fact-level): v0 links an entity to [the named source] only through recorded control, does not treat ownership of any size as control, and expresses no view on whether ownership alone can amount to control or to the capacity to control. (D166)
+  - code_first (fact-level): v0 expresses no view on whether "implementations" refers to code. (D166)
 
 ### US-DHS-2026-01-EXCEPTION
 
 - Regime: US-DHS
 - Role: exemption
 - applies_to: software
-- Title: Order #2026-01, Exceptions (agency requests)
+- Title: DHS Exclusion and Removal Order #2026-01, Exceptions (agency requests)
 - Test in words: not built in v0
-- Readings: not built in v0
+- Interpretations: not built in v0
 - Binding: not built in v0
 - Exemptions: not built in v0
 - Effect: not built in v0
@@ -229,7 +234,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: P.L. 119-60 s. 1532(a)(1): systems and devices of the Department of Defense (setting)
 - Test in words: The software is in a system or device of the Department of Defense.
-- Readings: none (one test)
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: WITHIN_DOD_SYSTEMS_OR_DEVICES
@@ -264,7 +269,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: P.L. 119-60 s. 1532(a)(1): exclusion and removal of covered artificial intelligence from the systems and devices of the Department of Defense
 - Test in words: Bound by US-NDAA-1532-APPLIES-SYSTEMS. The software is or incorporates covered artificial intelligence, as each interpretation reads that term: artificial intelligence developed by (a) the clause (A) named source; or (b) the clause (B) named source, an entity owned by, funded by or supported by it, or an entity in which it directly or indirectly owns at least a 20 percent stake.
-- Readings:
+- Interpretations:
   - narrow: 'Owned by' adds nothing to the 20 percent stake limb, and only an equity interest is a 'stake'. Funding or support falls within clause (B) only if recorded from the clause (B) named source to the developer, directly or through a named intermediary. A derived model is artificial intelligence developed only by the party that derived it, not by the developer of the original model.
   - broad: 'Owned by' covers any ownership interest that the clause (B) named source holds directly in the developer, and an interest on any recorded basis (equity, voting or unknown) is a 'stake'. A chain of separately recorded funding or support relationships from the clause (B) named source to the developer is also funding or support by that source. A product that incorporates a derived model also contains artificial intelligence developed by the developer of the original model.
 - Binding: US-NDAA-1532-APPLIES-SYSTEMS
@@ -382,7 +387,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: P.L. 119-60 s. 1532(a)(3)(A): contractor use with respect to the performance of a Department of Defense contract (setting)
 - Test in words: A contractor uses the software, during its period of performance under a contract with the Department of Defense, with respect to the performance of a contract with the Department.
-- Readings: none (one test)
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: WITHIN_DOD_CONTRACT_PERFORMANCE
@@ -416,7 +421,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: P.L. 119-60 s. 1532(a)(3)(A): prohibition on contractor use of covered artificial intelligence
 - Test in words: Bound by US-NDAA-1532-APPLIES-CONTRACTS. The software is or incorporates covered artificial intelligence, as for US-NDAA-1532-REMOVE.
-- Readings:
+- Interpretations:
   - narrow: 'Owned by' adds nothing to the 20 percent stake limb, and only an equity interest is a 'stake'. Funding or support falls within clause (B) only if recorded from the clause (B) named source to the developer, directly or through a named intermediary. A derived model is artificial intelligence developed only by the party that derived it, not by the developer of the original model.
   - broad: 'Owned by' covers any ownership interest that the clause (B) named source holds directly in the developer, and an interest on any recorded basis (equity, voting or unknown) is a 'stake'. A chain of separately recorded funding or support relationships from the clause (B) named source to the developer is also funding or support by that source. A product that incorporates a derived model also contains artificial intelligence developed by the developer of the original model.
 - Binding: US-NDAA-1532-APPLIES-CONTRACTS
@@ -533,7 +538,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: DoW FASCSA order (SAM.gov record): procurements for DoW systems and federal civilian national security systems, other than SCI systems (setting)
 - Test in words: The procurement is for a DoW system (the record's term) or for a national security system of a federal civilian executive branch agency, and the system is not an SCI system.
-- Readings: none (one test)
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: WITHIN_PROCUREMENT_SCOPE
@@ -621,7 +626,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: DoW FASCSA order (SAM.gov record): prohibition on procuring covered articles and on issuing contracts whose performance may involve their use
 - Test in words: Bound by US-DOW-FASCSA-APPLIES-SYSTEMS. The software is a covered article: it is or incorporates a listed model or application, or incorporates a model developed or provided by the named source or a listed entity. Under the broad interpretation, it is also a covered article if it incorporates a model derived from any of these, or a model developed or provided by an entity linked to the named source by a chain of control, or derived from one. The rule covers both procurement and the issuance of contracts whose performance may involve the use of a covered article.
-- Readings:
+- Interpretations:
   - narrow: The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' refers only to variants that the named source developed or provided. An unlisted entity is within the definition only if recorded, with evidence, as a subordinate, subsidiary or affiliated entity.
   - broad: The rule covers both the procurement of covered articles and the issuance of contracts whose performance may involve their use. The record's 'and variants' also covers a model that another party derived from a listed model or from a model the named source developed or provided. An unlisted entity linked to the named source by a chain of control is also within the definition.
 - Binding: US-DOW-FASCSA-APPLIES-SYSTEMS
@@ -720,7 +725,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: DoW FASCSA order (SAM.gov record): provision or use in the performance of a federal contract (setting)
 - Test in words: The software is provided or used in the performance of a federal contract, by a prime contractor or a subcontractor at any tier.
-- Readings: none (one test)
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: WITHIN_FEDERAL_CONTRACT_PERFORMANCE
@@ -808,7 +813,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: software
 - Title: DoW FASCSA order (SAM.gov record): prohibition on contractors providing or using covered articles in the performance of a federal contract
 - Test in words: Bound by US-DOW-FASCSA-APPLIES-CONTRACTS. The software is a covered article, as for US-DOW-FASCSA-PROCUREMENT. Under the narrow interpretation, the contract is also for a procurement to which the order applies (the test of US-DOW-FASCSA-APPLIES-SYSTEMS).
-- Readings:
+- Interpretations:
   - narrow: The record's 'and variants' refers only to variants that the named source developed or provided. An unlisted entity is within the definition only if recorded, with evidence, as a subordinate, subsidiary or affiliated entity. The contractor prohibition reaches only contracts for procurements to which the order applies (DoW systems and federal civilian national security systems, other than SCI systems).
   - broad: The record's 'and variants' also covers a model that another party derived from a listed model or from a model the named source developed or provided. An unlisted entity linked to the named source by a chain of control is also within the definition. The contractor prohibition reaches the performance of any federal contract.
 - Binding: US-DOW-FASCSA-APPLIES-CONTRACTS
@@ -907,7 +912,7 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - applies_to: model
 - Title: Commission GPAI guidelines, indicative criterion for a downstream modifier becoming provider (para 60, with para 61)
 - Test in words: Indicative criterion (para 60): the training compute used for the modification is greater than a third of the training compute of the original model. Para 59 makes a significant change in the model's generality, capabilities or systemic risk the test; para 60 is an indicative criterion for it, not the test itself. Where the modifier cannot be expected to know that value and cannot estimate it, the para 61 replacement applies: a third of 10^25 FLOP if the original model is a general-purpose AI model with systemic risk, and otherwise a third of 10^23 FLOP.
-- Readings: none (one test)
+- Interpretations: none (one test)
 - Binding: none
 - Exemptions: none
 - Effect: INDICATIVE_CRITERION_MET_PARA_60

@@ -1,7 +1,7 @@
 id: US-DHS-2026-01-APPLIES
-version: 1.0.0
+version: 2.0.0
 regime: US-DHS
-title: "Order #2026-01 reaches Federal Civilian Executive Branch Agency IT and procurement (Applies To)"
+title: "DHS Exclusion and Removal Order #2026-01, Applies To: federal civilian executive branch agencies, other than their national security systems and compartmented information systems (setting)"
 law_status: in_force
 applies_to: software
 binding: null
@@ -13,25 +13,21 @@ trigger:
 effect: WITHIN_APPLIES_TO
 unless: []
 citation:
-  primary: "DHS Order #2026-01, Applies To (91 FR 66347)"
+  primary: "DHS Exclusion and Removal Order #2026-01, Applies To (91 FR 66347)"
   source_id: fr-2026-21447
   source_url: "https://www.govinfo.gov/content/pkg/FR-2026-10-20/pdf/2026-21447.pdf"
   pinpoint_quote_hash: "sha256:fc4891d4d31f370731de3033dd53580712d0d3ddfdf894bff00cea695294476f"
   extract_heading: "Order, Applies To"
 verification:
   status: verified
-  last_verified: 2026-11-30
+  last_verified: 2026-12-05
   verified_by: AM
 clock: null
 effective:
   from: 2026-07-24
   to: null
   published: 2026-10-20
-  basis: "Order prints 'Original Release Date: July 24, 2026' (PDF p. 2, 91 FR 66347) and no issuance or signature date. Required Actions 1 and 2 take effect 'immediately after' issuance (PDF p. 4, 91 FR 66349). from is the Original Release Date, read as the issuance date: a reading, not stated in the order. published is the Federal Register date (91 FR 66346, 20 Oct 2026). 41 U.S.C. § 1328 provides that the subchapter containing § 1323 shall terminate on December 31, 2033; to is left null because the order prints no end date and the effect of that termination on orders issued under § 1323 is not stated (counsel flag termination_1328)."
+  basis: "The order prints an Original Release Date of \"July 24, 2026\" and no date of issuance, signature or end. It states that Required Actions 1 and 2 take effect \"immediately after\" its issuance. v0 applies the rules from 24 July 2026 on the interpretation that the order was issued on its Original Release Date, which is not a conclusion. v0 treats the order's Federal Register date, 20 October 2026, as its publication date, and sets no end date."
 counsel_flags:
-  - id: secure_vs_sensitive
-    text: "The order's Applies To line excludes 'secure compartmented information systems'; footnote 8 and 41 U.S.C. § 1323(c)(5)(A)(ii)-(iii) refer to 'sensitive compartmented information systems'. v0 does not determine whether these terms are coextensive and applies the user's answer as given."
-  - id: ict_definition
-    text: "Footnotes 11 and 14 tie the order to 'information and communications technology' as defined by 41 U.S.C. § 1321(5), which refers to § 4713. v0 does not test whether the product fits that definition."
   - id: termination_1328
-    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 'shall terminate on December 31, 2033'. Its effect on orders issued under § 1323 is not stated there; v0 sets no end date and draws no conclusion."
+    text: "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
