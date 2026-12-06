@@ -233,15 +233,23 @@ def test_basis_declared_twice_refused() -> None:
 
 
 def test_default_basis_is_printed_name_and_product_x_loads() -> None:
-    """The Product X match file loads unchanged; its match has basis printed_name, no note."""
+    """The Product X match file loads; every match has basis printed_name and no note, there
+    are no asset matches, and each screening checks the listed bases (DS4c-2b)."""
     graph = load_graph(EXAMPLE / "graph.yaml")
     pack = load_excluded_sources(
         REPO / "data" / "excluded-sources", REPO / "sources", RECORDS_TODAY
     )
     result = load_matches(EXAMPLE / "matches.yaml", graph, pack.records)
-    assert [(m.basis, m.note) for m in result.matches] == [("printed_name", None)]
+    assert [(m.basis, m.note) for m in result.matches] == [("printed_name", None)] * 3
     assert result.asset_matches == ()
-    assert [s.bases_checked for s in result.screenings] == [()]
+    assert {s.id: s.bases_checked for s in result.screenings} == {
+        "scr-dhs": (),
+        "scr-c2a": (),
+        "scr-c2b": (),
+        "scr-dow-named": ("printed_name", "successor", "documented_affiliate", "documented_alias"),
+        "scr-dow-listed": ("printed_name", "successor", "documented_alias"),
+        "scr-dow-assets": ("declared_name", "published_hash"),
+    }
 
 
 def test_declared_basis_loads(tmp_path, graph, records) -> None:

@@ -6,7 +6,36 @@ matches:
     excluded_source: us-dhs-2026-01-named-source
     printed_names: [order_full, order_short, notice_full, notice_short, footnote_9, footnote_12]
     evidence: {grade: documented, source_ref: "synthetic: company registry extract matched to the order's printed names", recorded_by: user, recorded_on: 2026-11-28}
+  - id: m-source-co-c2a
+    entity: source-co
+    excluded_source: us-pl-119-60-s1532-c2a
+    printed_names: [c2a]
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract matched to the provision's printed name", recorded_by: user, recorded_on: 2026-12-05}
+  # Does not cite defined_term: the record defines that term to include the named source's subordinate, subsidiary or affiliated entities, and the record's open point leaves open whether matching treats it as the company alone (DS4c-2b).
+  - id: m-source-co-dow
+    entity: source-co
+    excluded_source: us-dow-fascsa-named-source
+    printed_names: [record_name, cross_reference_aka]
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract matched to the record's printed legal names", recorded_by: user, recorded_on: 2026-12-05}
 screenings:
   - id: scr-dhs
     excluded_source: us-dhs-2026-01-named-source
     evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the DHS record", recorded_by: user, recorded_on: 2026-11-29}
+  - id: scr-c2a
+    excluded_source: us-pl-119-60-s1532-c2a
+    evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the record", recorded_by: user, recorded_on: 2026-12-05}
+  - id: scr-c2b
+    excluded_source: us-pl-119-60-s1532-c2b
+    evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the record", recorded_by: user, recorded_on: 2026-12-05}
+  - id: scr-dow-named
+    excluded_source: us-dow-fascsa-named-source
+    bases_checked: [printed_name, successor, documented_affiliate, documented_alias]
+    evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the record", recorded_by: user, recorded_on: 2026-12-05}
+  - id: scr-dow-listed
+    excluded_source: us-dow-fascsa-listed-affiliates
+    bases_checked: [printed_name, successor, documented_alias]
+    evidence: {grade: documented, source_ref: "synthetic: every entity in the graph checked against the record", recorded_by: user, recorded_on: 2026-12-05}
+  - id: scr-dow-assets
+    excluded_source: us-dow-fascsa-listed-models-apps
+    bases_checked: [declared_name, published_hash]
+    evidence: {grade: documented, source_ref: "synthetic: every model and software node in the graph checked against the record's list", recorded_by: user, recorded_on: 2026-12-05}

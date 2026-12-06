@@ -1,0 +1,23 @@
+# Synthetic example. Deployment-setting facts for product-x in a system of the Department of Defense (DS4c-2b).
+setting_id: dod-system
+graph_id: product-x
+subject: product-x
+facts:
+  context.dod_system_or_device:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}
+  context.dow_system:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}
+  context.sci_system:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}
+  context.civilian_agency_it_or_procurement:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}
+  context.dod_contract_performance_use:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}
+  context.federal_contract_performance:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: deployment questionnaire", recorded_by: user, recorded_on: 2026-12-05}

@@ -1,0 +1,23 @@
+# Synthetic example. Contract-setting facts for product-x, used by a contractor in performing a Department of Defense services contract that is not for a procurement for a DoW system or a federal civilian national security system (DS4c-2b, D161).
+setting_id: defense-services-contract
+graph_id: product-x
+subject: product-x
+facts:
+  context.dod_contract_performance_use:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}
+  context.federal_contract_performance:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}
+  context.dow_system:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}
+  context.civilian_nss:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}
+  context.dod_system_or_device:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}
+  context.civilian_agency_it_or_procurement:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: contract file", recorded_by: user, recorded_on: 2026-12-05}

@@ -15,3 +15,7 @@ S1532_DOW_RULES_VERIFIED = date(2026, 12, 4)
 # Every load of the real rule pack uses it: the loader refuses a last_verified date later
 # than the date the pack is loaded with. as_of dates for assessments are separate.
 RULES_TODAY = max(DHS_RULES_VERIFIED, S1532_DOW_RULES_VERIFIED)
+
+# Equals the recorded_on of the five DS4c-2b setting files (examples/product-x/setting-*.yaml
+# other than agency-it). Every load of those files uses it.
+PRODUCT_X_SETTINGS_TODAY = date(2026, 12, 5)

@@ -119,3 +119,39 @@ attestations:
     subject: vendor-co
     coverage: upstream
     evidence: {grade: declared, source_ref: "synthetic: vendor questionnaire response on controlling shareholders", recorded_by: user, recorded_on: 2026-11-29}
+  # DS4c-2b: complete owners, funders and supporters records for vendor-co and base-dev, the developers of Product X's end nodes (D127, for the s. 1532 facts), and the controllers of base-dev (for the DoW chain-of-control facts).
+  - id: att-owners-vendor-co
+    scope: owners
+    subject: vendor-co
+    coverage: upstream
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract of the shareholders", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-funders-vendor-co
+    scope: funders
+    subject: vendor-co
+    coverage: upstream
+    evidence: {grade: declared, source_ref: "synthetic: questionnaire response on funding", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-supporters-vendor-co
+    scope: supporters
+    subject: vendor-co
+    coverage: upstream
+    evidence: {grade: declared, source_ref: "synthetic: questionnaire response on support", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-owners-base-dev
+    scope: owners
+    subject: base-dev
+    coverage: upstream
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract of the shareholders", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-funders-base-dev
+    scope: funders
+    subject: base-dev
+    coverage: upstream
+    evidence: {grade: declared, source_ref: "synthetic: questionnaire response on funding", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-supporters-base-dev
+    scope: supporters
+    subject: base-dev
+    coverage: upstream
+    evidence: {grade: declared, source_ref: "synthetic: questionnaire response on support", recorded_by: user, recorded_on: 2026-12-05}
+  - id: att-controllers-base-dev
+    scope: controllers
+    subject: base-dev
+    coverage: upstream
+    evidence: {grade: documented, source_ref: "synthetic: company registry extract of the controlling shareholders", recorded_by: user, recorded_on: 2026-12-05}

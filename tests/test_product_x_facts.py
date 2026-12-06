@@ -98,7 +98,13 @@ def derive(data: dict[str, Any] | None = None) -> FactSet:
     """derive_facts for product-x on the base files, with the graph rebuilt from data."""
     graph = Graph.model_validate(data) if data is not None else load_graph(EXAMPLE / "graph.yaml")
     record = dhs_record()
-    matches = load_matches(EXAMPLE / "matches.yaml", graph, [record])
+    matches = load_matches(
+        EXAMPLE / "matches.yaml",
+        graph,
+        load_excluded_sources(
+            REPO / "data" / "excluded-sources", REPO / "sources", RECORDS_TODAY
+        ).records,
+    )
     setting = load_setting_file(EXAMPLE / "setting-agency-it.yaml", graph, TODAY, SUPPLIED_FACTS)
     return derive_facts(graph, "product-x", matches, record, setting)
 
