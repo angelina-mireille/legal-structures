@@ -17,7 +17,6 @@ for C3c. Pure: no I/O, no logging, no clock, and inputs are never changed.
 from __future__ import annotations
 
 import itertools
-from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -26,20 +25,22 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from core.evaluator import (
+    _HYPOTHETICAL,
     GRADE_RANK,
+    MAX_RELEVANCE_FACTS,  # truth-table cap, shared with the exact rule value (D204-)
     Fact,
     LeafReason,
     LeafResult,
     RuleEvaluation,
     TriggerExpr,
     TriValue,
+    _children,
     _eval_leaf,
+    _qualifies,
     evaluate_rule,
 )
 from core.graph import EvidenceGrade
-from core.rules import AllExpr, AnyExpr, FactExpr, NotExpr, Rule, RulePack
-
-MAX_RELEVANCE_FACTS: Final[int] = 12  # truth-table cap; the shortcut has none (D144)
+from core.rules import AllExpr, FactExpr, NotExpr, Rule, RulePack
 
 Evaluate = Callable[[Mapping[str, Fact]], RuleEvaluation]
 
@@ -308,31 +309,6 @@ def _formula(rule_id: str, pack: RulePack, interpretation_id: str | None) -> All
     return AllExpr(all=tuple(parts))
 
 
-def _children(expr: AllExpr | AnyExpr) -> tuple[TriggerExpr, ...]:
-    """The children of an all or any node."""
-    return expr.all if isinstance(expr, AllExpr) else expr.any
-
-
-def _leaves(expr: TriggerExpr) -> Iterator[FactExpr]:
-    """Every leaf of an expression, depth-first, left to right."""
-    if isinstance(expr, FactExpr):
-        yield expr
-    elif isinstance(expr, NotExpr):
-        yield from _leaves(expr.not_)
-    else:
-        for child in _children(expr):
-            yield from _leaves(child)
-
-
-def _qualifies(formula: TriggerExpr, unknowns: Iterable[str]) -> bool:
-    """D144: True when every unknown fact names exactly one leaf of the formula.
-
-    Every leaf counts, whatever it reads (known, missing or below min_grade).
-    """
-    counts = Counter(leaf.fact for leaf in _leaves(formula))
-    return all(counts[name] == 1 for name in unknowns)
-
-
 # ---- D144 the exact shortcut ------------------------------------------------------------
 
 _Can = tuple[bool, bool]  # (can be TRUE, can be FALSE)
@@ -387,11 +363,6 @@ def _shortcut(
 
 
 # ---- D1 relevance and D2 decisive facts ------------------------------------------------
-
-_HYPOTHETICAL: Final[Mapping[bool, Fact]] = {
-    True: Fact(value=TriValue.TRUE, grade=EvidenceGrade.VERIFIED),
-    False: Fact(value=TriValue.FALSE, grade=EvidenceGrade.VERIFIED),
-}
 
 
 def _truth_table(
