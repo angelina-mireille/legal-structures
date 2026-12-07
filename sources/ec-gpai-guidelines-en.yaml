@@ -1,3 +1,7 @@
+# Re-checked 2026-12-06: the file served at the url had the same sha256. The Commission's
+# library page https://digital-strategy.ec.europa.eu/en/library/guidelines-scope-obligations-providers-general-purpose-ai-models-under-ai-act
+# (last update 20 April 2026) links this url as the English version.
+# Cover: "Brussels, 19.11.2025", "C(2025) 7719 final".
 id: ec-gpai-guidelines-en
 title: "Commission Guidelines on the scope of the obligations for providers of general-purpose AI models established by Regulation (EU) 2024/1689 (AI Act)"
 publisher: "European Commission (digital-strategy.ec.europa.eu)"

@@ -918,48 +918,76 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Effect: INDICATIVE_CRITERION_MET_PARA_60
 - Citation: ec-gpai-guidelines-en; "Guidelines para 59", "Guidelines para 60", "Guidelines para 61, condition", "Guidelines para 61, first replacement", "Guidelines para 61, second replacement". Quoted for open points: "Guidelines para 9, first sentence".
 - Quotes (copied):
-  - "Guidelines para 59" (no page given in the extract)
+  - "Guidelines para 59" (Page: PDF p.20 / printed p. 17)
 
     ```text
     Instead, the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk.
     ```
 
-  - "Guidelines para 60" (no page given in the extract)
+  - "Guidelines para 60" (Page: PDF p.20 / printed p. 17)
 
     ```text
     Based on the considerations above, an indicative criterion for when a downstream modifier is considered to be the provider of a general-purpose AI model is that the training compute used for the modification is greater than a third of the training compute of the original model (see paragraph 115 for how ‘training compute’ should be understood in these guidelines).
     ```
 
-  - "Guidelines para 61, condition" (no page given in the extract)
+  - "Guidelines para 61, condition" (Page: PDF p.20 / printed p. 17)
 
     ```text
     However, if the downstream modifier cannot be expected to know this value (for example because it has not been communicated by the provider of the original model) and cannot estimate it (see Sections A.1 and A.2 of the Annex to these guidelines for how to estimate training compute) then the threshold should be replaced as follows.
     ```
 
-  - "Guidelines para 61, first replacement" (no page given in the extract)
+  - "Guidelines para 61, first replacement" (Page: PDF p.20 / printed p. 17)
 
     ```text
     If the original model is a general-purpose AI model with systemic risk, the threshold should be replaced with a third of the threshold for a model being presumed to have high-impact capabilities (i.e. currently 10^25 FLOP, see Article 51(2) AI Act).
     ```
 
-  - "Guidelines para 61, second replacement" (no page given in the extract)
+  - "Guidelines para 61, second replacement" (Page: PDF p.20 / printed p. 17)
 
     ```text
     Otherwise, it should be replaced with a third of the threshold that is part of the indicative criterion for a model to be considered a general-purpose AI model (i.e. currently 10^23 FLOP, see Section 2.1).
     ```
 
-  - "Guidelines para 9, first sentence" (no page given in the extract)
+  - "Guidelines para 9, first sentence" (Page: PDF p.5 / printed p. 2)
 
     ```text
     These guidelines are not binding for providers of general-purpose AI models; an authoritative interpretation of the AI Act may only be given by the Court of Justice of the European Union (‘CJEU’).
     ```
 
 - Facts read: model.modification_compute_over_one_third_original, model.original_compute_knowable, model.original_has_systemic_risk, model.modification_compute_over_fallback_threshold
-- Verification: pending task D
-- Effective: pending task D
+- Verification: pending DS5b-rule (D190)
+- Effective: pending DS5b-rule (D190)
 - Open points:
   - The guidelines are not binding (quote "Guidelines para 9, first sentence"). How law_status fits them: open (DS5).
-  - The para 61 figures are stated as "currently" and borrowed from Art. 51(2) AI Act and Section 2.1, which are not in sources/. Open (DS5).
+  - The para 61 figures are stated as "currently" and borrowed from Art. 51(2) AI Act and Section 2.1 (para 17). Both are now extracted. As at 27 July 2026, the date of the consolidated text, Art. 51(2) was unamended and printed the figure that para 61 states (D189).
+
+### EU-AIA-GPAI-PARA59
+
+- Regime: EU-AIA
+- Role: top-level (not built)
+- applies_to: model
+- Title: Commission GPAI guidelines, significant change test for a downstream modifier becoming provider (para 59)
+- Test in words: not built in v0
+- Interpretations: not built in v0
+- Binding: not built in v0
+- Exemptions: not built in v0
+- Effect: not built in v0
+- Citation: ec-gpai-guidelines-en; "Guidelines para 59", "Guidelines para 60"
+- Quotes (copied):
+  - "Guidelines para 59" (Page: PDF p.20 / printed p. 17)
+
+    ```text
+    Instead, the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk.
+    ```
+
+  - "Guidelines para 60" (Page: PDF p.20 / printed p. 17)
+
+    ```text
+    Based on the considerations above, an indicative criterion for when a downstream modifier is considered to be the provider of a general-purpose AI model is that the training compute used for the modification is greater than a third of the training compute of the original model (see paragraph 115 for how ‘training compute’ should be understood in these guidelines).
+    ```
+
+- Open points:
+  - Para 59 states that the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model "only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk". Para 60 sets out "an indicative criterion" for when a downstream modifier is considered to be the provider. v0 builds only that criterion, as EU-AIA-GPAI-PARA60, does not assess the para 59 test, and expresses no view on whether a given modification leads to a significant change.
 
 ## Known regimes without public text
 

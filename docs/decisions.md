@@ -823,3 +823,32 @@ Open items:
 
 Open items:
 - As-of analysis with dated evidence (evidence dates compared with as_of): v0.1.
+
+## 2026-12-06 (DS5a): EU sources and notes for the GPAI indicative criterion
+- D183 Split. DS5 is split into four milestones:
+  - DS5a: sources and notes, no code;
+  - DS5b-base: a guidance law_status value, compute fields in the graph schema, and a model-facts file loader;
+  - DS5b-rule: the EU rule, its mapping and cited thresholds, and Product X under EU;
+  - DS5c: a derived fact for a modifier distinct from the original provider.
+  Reason: the rule must rest on citations checked against the printed texts before any rule text is written, and the core and schema changes are reviewed apart from the legal content.
+- D184 Guidelines record. On 6 December 2026, the file served at the record's address, which the Commission's library page links as the English version, had the same SHA-256 as the copy retrieved on 27 October 2026, and the file served at the communication record's address also matched its record. The library page showed a last update of 20 April 2026. The guidelines file is the Communication from the Commission dated 19 November 2025, C(2025) 7719 final. The communication approving the content of the draft guidelines is dated 18 July 2025, C(2025) 5045 final. v0 cites the text of C(2025) 7719 final. Both records keep their 27 October 2026 retrieval date. A header comment on each record notes the re-check; the guidelines record's comment also gives the address of the Commission's library page. The texts stay hash-only (A2). Whether to store EU texts is a later docs decision.
+- D185 Paragraph numbers (correction). The note on the EU extracts said that paragraph numbers were assigned by counting paragraph blocks, because the margin numbers extract out of place. On 6 December 2026, the text layer, extracted with the layout kept, showed the printed margin numbers (1) to (141) in order, none missing or repeated. Every existing entry's text appears in the paragraph its heading names. AM checked each entry's paragraph number and page against the page on screen on 6 December 2026. The counted numbers were correct, and the note now says the numbers are the printed ones. Footnote 13's marker is in para 57.
+- D186 Pages. Each EU guidelines entry gains a Page line and a Capture line between Source and Text, as in the fr-2026-21447 entries. No Text changes, so no quote hash changes (tests/test_quote_hash.py). The ds0 quotes cite the pages.
+- D187 New guidelines extracts:
+  - para 7, first sentence: the guidelines' basis in Art. 96(1);
+  - para 17: the criterion with the 10^23 figure that para 61 refers to;
+  - para 57, second sentence: downstream actors;
+  - footnote 12: fine-tuning as a form of modification;
+  - para 115: training compute;
+  - para 120, first sentence: estimates and the 30 percent margin;
+  - Annex headings A.1 and A.2, which para 61 refers to.
+  Footnote markers are left out of the quotes, and each entry's Note says so. Paras 116 and 118 are not extracted, because no planned text cites them.
+- D188 AI Act sources. Three hash-only records, retrieved 6 December 2026: the Official Journal text of Regulation (EU) 2024/1689; the Official Journal text of Regulation (EU) 2026/1744; and EUR-Lex's consolidated text of Regulation (EU) 2024/1689, dated 27 July 2026, which states that it "is meant purely as a documentation tool and has no legal effect". The consolidated text lists Regulation (EU) 2026/1744 as its only amending act. Its date, 27 July 2026, is the day on which that Regulation entered into force: Article 4 of Regulation (EU) 2026/1744 sets entry into force on the third day following its publication in the Official Journal, and its Official Journal date is 24 July 2026. Extracts are copied from the Official Journal text of Regulation (EU) 2024/1689, one sentence at most per entry, and each is compared with the consolidated text. A search of EUR-Lex by AM on 6 December 2026 found no publication of the guidelines in the Official Journal.
+- D189 Changes made by Regulation (EU) 2026/1744. Article 1 of Regulation (EU) 2026/1744 contains no amending point for Article 51 or Article 52, and refers to them only in point (37). Point (37) replaces Article 97(2), (3) and (6), which govern the delegated powers, including those under Article 51(3) and Article 52(4); it does not change the words of Article 51 or Article 52. Point (4) amends point (14) of Article 3, setting out its full new text, and inserts points (14a) and (14b); Article 3(63) is unchanged. Point (36) replaces point (a) of the first subparagraph of Article 96(1), adds a point (g) to that subparagraph, and replaces the second subparagraph; the opening words of Article 96(1) are unchanged. Point (39) replaces Article 111(2) and adds Article 111(4); Article 111(3) is unchanged. Point (40) replaces points (a) and (c) of the third paragraph of Article 113 and adds a point (d); point (b) is unchanged. For each extracted provision, the consolidated text prints the same words as the Official Journal text. notes/eu-ai-act-omnibus-check.md records each comparison and every reference in Regulation (EU) 2026/1744 to the provisions cited. On that basis, para 61's figure of 10^25 FLOP matches Art. 51(2) as at 27 July 2026, the date of the consolidated text, and no flag on that figure is needed.
+- D190 ds0. A new entry, EU-AIA-GPAI-PARA59 (not built), records that para 59 states the test and that v0 does not build it. EU-AIA-GPAI-PARA60 gains pages on its quotes, and its open point on the para 61 figures records the Art. 51(2) extract and D189. Its verification and effective dates move from "pending task D", which no document defines, to "pending DS5b-rule".
+- D191 Plan. The DS5 row in docs/plan.md is replaced by four rows.
+
+Open items:
+- The law_status of non-binding guidance (DS5b-base).
+- Storing EU texts and amending A2: a later docs decision, after AM reads the Commission and EUR-Lex notices.
+- The Commission's GPAI page says the 10^25 presumption threshold is under review. Re-check Art. 51 before publishing.

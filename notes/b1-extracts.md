@@ -7,11 +7,15 @@ wrapped lines rejoined with one space (no space after a line ending in a dash),
 and page footers left out where marked. Multi-line quotes keep one source
 line per line. "[...]" marks lines skipped inside one item.
 
-The EU guidelines PDFs are hash-only (not stored): their quotes were copied by
-script from the local downloads after each file's SHA-256 matched its record,
-with the same normalization and one sentence at most per entry. Superscript
-exponents are written as 10^23 and 10^25. Paragraph numbers were assigned by
-counting paragraph blocks, as the PDF's margin numbers extract out of place.
+The EU guidelines and AI Act PDFs are hash-only (not stored): their quotes were
+copied by script from the local downloads after each file's SHA-256 matched its
+record, with the same normalization and one sentence at most per entry.
+Superscript exponents are written as 10^23 and 10^25. Footnote markers printed
+in a quoted passage are left out, and the entry's Note says so. Paragraph
+numbers are the printed margin numbers. On 6 December 2026 AM checked each
+guidelines entry's paragraph number and page against the page image; an earlier
+version of this note said the numbers had been assigned by counting paragraph
+blocks (D185).
 
 "For" names rows in section 8 of the plan doc (not the milestone IDs in
 docs/plan.md).
@@ -290,6 +294,8 @@ docs/plan.md).
 
 ### Guidelines, cover: date and C-number
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.1
+- Capture: text layer (layout kept); page checked against the page image by AM, 2026-12-06
 - Text: "Brussels, 19.11.2025
   C(2025) 7719 final"
 - For: D8
@@ -307,64 +313,266 @@ docs/plan.md).
 
 ### Guidelines para 9, first sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.5 / printed p. 2
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "These guidelines are not binding for providers of general-purpose AI models; an authoritative interpretation of the AI Act may only be given by the Court of Justice of the European Union (‘CJEU’)."
 - For: D7; brief section 6
 
 ### Guidelines para 59
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "Instead, the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk."
 - For: D7; brief section 6
 
 ### Guidelines para 60
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "Based on the considerations above, an indicative criterion for when a downstream modifier is considered to be the provider of a general-purpose AI model is that the training compute used for the modification is greater than a third of the training compute of the original model (see paragraph 115 for how ‘training compute’ should be understood in these guidelines)."
 - For: D7; brief section 6
 
 ### Guidelines para 61, condition
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "However, if the downstream modifier cannot be expected to know this value (for example because it has not been communicated by the provider of the original model) and cannot estimate it (see Sections A.1 and A.2 of the Annex to these guidelines for how to estimate training compute) then the threshold should be replaced as follows."
 - For: D7; brief section 6
 
 ### Guidelines para 61, first replacement
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "If the original model is a general-purpose AI model with systemic risk, the threshold should be replaced with a third of the threshold for a model being presumed to have high-impact capabilities (i.e. currently 10^25 FLOP, see Article 51(2) AI Act)."
 - For: D7; brief section 6
 
 ### Guidelines para 61, second replacement
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "Otherwise, it should be replaced with a third of the threshold that is part of the indicative criterion for a model to be considered a general-purpose AI model (i.e. currently 10^23 FLOP, see Section 2.1)."
 - For: D7; brief section 6
 
 ### Guidelines para 64, first clause
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.21 / printed p. 18
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "While currently few modifications may meet the criterion set out in paragraph 60, [...]"
 - For: D7; brief section 6
 
 ### Guidelines para 65, "That is" sentence, first clause
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.22 / printed p. 19
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "That is, the documentation required by Article 53(1), points (a) and (b), AI Act is limited to information on the modification, [...]"
 - For: D7; brief section 6
 
 ### Guidelines para 67, first sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.22 / printed p. 19
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "If a downstream actor modifies a general-purpose AI model with systemic risk in such a way that they become the provider of the modified general-purpose AI model, then the resulting model is presumed to have high-impact capabilities."
 - For: D7; brief section 6; design decision (EU label)
 
 ### Guidelines para 68, first sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.22 / printed p. 19
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
 - Text: "In this case, the downstream modifier must comply with the obligations for providers of general-purpose AI models with systemic risk."
 - For: D7; brief section 6
 
 ### Guidelines footnote 13, second sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); footnote and page checked against the page image by AM, 2026-12-06
 - Text: "An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API."
 - For: Downstream design note
+
+### Guidelines para 7, first sentence
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.5 / printed p. 2
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
+- Text: "Under Article 96(1) AI Act, the Commission must develop guidelines on the practical implementation of the AI Act."
+- For: D7; basis of the guidelines (Art. 96(1))
+
+### Guidelines para 17
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.7 / printed p. 4
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
+- Text: "Based on the considerations above, an indicative criterion for a model to be considered a general-purpose AI model is that its training compute is greater than 10^23 FLOP and it can generate language (whether in the form of text or audio), text-to-image, or text-to-video."
+- Note: footnote markers 3 and 4 after "text" and "audio" are left out.
+- For: D7; para 61 fallback threshold (10^23 FLOP), as cited data
+
+### Guidelines para 57, second sentence
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
+- Text: "In particular, downstream actors (distinct from the original provider and not acting on its behalf) may modify a general-purpose AI model (with or without integrating it into an AI system)."
+- Note: footnote marker 13 at the end is left out.
+- For: D7; downstream modifier (modelling convention)
+
+### Guidelines footnote 12
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); footnote and page checked against the page image by AM, 2026-12-06
+- Text: "The Commission considers ‘fine-tuning’ to be one way of ‘modifying’ a general-purpose AI model."
+- For: D7; fine-tuning as modification (modelling convention)
+
+### Guidelines para 115
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.32 / printed p. 29
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
+- Text: "In these guidelines, ‘training compute’ of a general-purpose AI model refers to either:
+  • the total amount of compute directly contributing to parameter updates in the model if the model is not a general-purpose AI model with systemic risk;
+  • the cumulative amount of compute used to train the model if, and for the purpose of assessing whether, the model is a general-purpose AI model with systemic risk."
+- For: D7; training compute measure
+
+### Guidelines para 120, first sentence
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.33 / printed p. 30
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-06
+- Text: "Providers may choose any method to estimate the relevant amount of training compute, so long as the estimated amount is, in the providers’ best judgement, accurate within an overall error margin of 30% of the reported estimate."
+- For: D7; estimates of training compute
+
+### Guidelines, Annex heading A.1
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.32 / printed p. 29
+- Capture: text layer (layout kept); heading and page checked against the page image by AM, 2026-12-06
+- Text: "A.1. What should be estimated?"
+- For: D7; estimates under para 61 (Annex A)
+
+### Guidelines, Annex heading A.2
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.33 / printed p. 30
+- Capture: text layer (layout kept); heading and page checked against the page image by AM, 2026-12-06
+- Text: "A.2. How should training compute be estimated?"
+- For: D7; estimates under para 61 (Annex A)
 
 Design decision (27 Oct 2026): the EU output label is renamed from
 'presumptively provider' to 'indicative criterion met (para 60)'.
 Reason: para 60 calls the one-third test an indicative criterion;
 para 59 makes significant change the test; 'presumed' appears only in
 para 67, about high-impact capabilities.
+
+## EU AI Act (hash only, short quotes)
+
+Copied by script from the Official Journal texts of Regulation (EU) 2024/1689
+(eu-oj-l-2024-1689) and, for one entry, Regulation (EU) 2026/1744
+(eu-oj-l-2026-1744), after each file's SHA-256 matched its record, one sentence
+at most per entry. Each entry from Regulation (EU) 2024/1689 was compared with
+the consolidated text of 27 July 2026 (eu-2024-1689-consolidated-2026-07-27).
+notes/eu-ai-act-omnibus-check.md records that comparison and what Regulation
+(EU) 2026/1744 changed.
+
+### AI Act Art. 3(63)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.50
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "(63) ‘general-purpose AI model’ means an AI model, including where such an AI model is trained with a large amount of data using self-supervision at scale, that displays significant generality and is capable of competently performing a wide range of distinct tasks regardless of the way the model is placed on the market and that can be integrated into a variety of downstream systems or applications, except AI models that are used for research, development or prototyping activities before they are placed on the market;"
+- For: D7; general-purpose AI model (modelling convention)
+
+### AI Act Art. 51(1)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "1. A general-purpose AI model shall be classified as a general-purpose AI model with systemic risk if it meets any of the following conditions:
+  (a) it has high impact capabilities evaluated on the basis of appropriate technical tools and methodologies, including indicators and benchmarks;
+  (b) based on a decision of the Commission, ex officio or following a qualified alert from the scientific panel, it has capabilities or an impact equivalent to those set out in point (a) having regard to the criteria set out in Annex XIII."
+- For: D7; classification as a model with systemic risk (not assessed)
+
+### AI Act Art. 51(2)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "2. A general-purpose AI model shall be presumed to have high impact capabilities pursuant to paragraph 1, point (a), when the cumulative amount of computation used for its training measured in floating point operations is greater than 10^25."
+- For: D7; para 61 fallback threshold (10^25 FLOP), as cited data
+
+### AI Act Art. 51(3)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "3. The Commission shall adopt delegated acts in accordance with Article 97 to amend the thresholds listed in paragraphs 1 and 2 of this Article, as well as to supplement benchmarks and indicators in light of evolving technological developments, such as algorithmic improvements or increased hardware efficiency, when necessary, for these thresholds to reflect the state of the art."
+- For: D7; amendment of the thresholds by delegated act
+
+### AI Act Art. 52(1), first sentence
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "1. Where a general-purpose AI model meets the condition referred to in Article 51(1), point (a), the relevant provider shall notify the Commission without delay and in any event within two weeks after that requirement is met or it becomes known that it will be met."
+- For: D7; notification (not used as the systemic-risk proxy)
+
+### AI Act Art. 52(1), third sentence
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "If the Commission becomes aware of a general-purpose AI model presenting systemic risks of which it has not been notified, it may decide to designate it as a model with systemic risk."
+- For: D7; systemic-risk proxy (designation)
+
+### AI Act Art. 52(2)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "2. The provider of a general-purpose AI model that meets the condition referred to in Article 51(1), point (a), may present, with its notification, sufficiently substantiated arguments to demonstrate that, exceptionally, although it meets that requirement, the general-purpose AI model does not present, due to its specific characteristics, systemic risks and therefore should not be classified as a general-purpose AI model with systemic risk."
+- For: D7; systemic-risk proxy (arguments under paragraph 2)
+
+### AI Act Art. 52(3)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.84
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "3. Where the Commission concludes that the arguments submitted pursuant to paragraph 2 are not sufficiently substantiated and the relevant provider was not able to demonstrate that the general-purpose AI model does not present, due to its specific characteristics, systemic risks, it shall reject those arguments, and the general-purpose AI model shall be considered to be a general-purpose AI model with systemic risk."
+- For: D7; systemic-risk proxy (arguments rejected)
+
+### AI Act Art. 52(4), first sentence
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.84
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "4. The Commission may designate a general-purpose AI model as presenting systemic risks, ex officio or following a qualified alert from the scientific panel pursuant to Article 90(1), point (a), on the basis of criteria set out in Annex XIII."
+- For: D7; systemic-risk proxy (designation)
+
+### AI Act Art. 52(5), first sentence
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.84
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "5. Upon a reasoned request of a provider whose model has been designated as a general-purpose AI model with systemic risk pursuant to paragraph 4, the Commission shall take the request into account and may decide to reassess whether the general-purpose AI model can still be considered to present systemic risks on the basis of the criteria set out in Annex XIII."
+- For: D7; systemic-risk proxy (reassessment of a designation)
+
+### AI Act Art. 52(6)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.84
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "6. The Commission shall ensure that a list of general-purpose AI models with systemic risk is published and shall keep that list up to date, without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law."
+- For: D7; list of models with systemic risk
+
+### AI Act Art. 96(1), opening words
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.114
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "1. The Commission shall develop guidelines on the practical implementation of this Regulation, and in particular on:"
+- For: D7; basis of the guidelines
+
+### AI Act Art. 111(3)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.121
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "3. Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps in order to comply with the obligations laid down in this Regulation by 2 August 2027."
+- For: D7; models placed on the market before 2 August 2025
+
+### AI Act Art. 113, third paragraph, point (b)
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.123
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "However:
+  [...]
+  (b) Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101;"
+- Note: the label follows Regulation (EU) 2026/1744's usage; the original text of Article 111 writes "Article 113(3)".
+- For: D7; effective-date basis (Chapter V applies from 2 August 2025)
+
+### Regulation (EU) 2026/1744 Art. 4, first sentence
+- Source: eu-oj-l-2026-1744 (retrieved 2026-12-06)
+- Page: PDF p.41
+- Capture: text layer (layout kept)
+- Text: "This Regulation shall enter into force on the third day following that of its publication in the Official Journal of the European Union."
+- For: D7; date of the consolidated text
 
 ## DHS order (fr-2026-21447)
 
