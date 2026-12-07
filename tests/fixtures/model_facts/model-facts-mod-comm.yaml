@@ -1,0 +1,10 @@
+# Synthetic model-facts file. Not real facts. Supplied facts about the model subject mod-comm.
+graph_id: test-model-facts
+subject: mod-comm
+facts:
+  model.original_compute_communicated_or_published:
+    value: true
+    evidence: {grade: documented, source_ref: s-5, recorded_by: user, recorded_on: 2026-11-10}
+  model.test_other:
+    value: false
+    evidence: {grade: declared, source_ref: s-6, recorded_by: user, recorded_on: 2026-11-10}

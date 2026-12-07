@@ -414,6 +414,26 @@ def build_memo_capped(tmp_path: Path) -> str:
     return render_memo(*capped_case(tmp_path))
 
 
+# ---- memo_guidance: law_status "guidance" (DS5b-base) -----------------------------------
+# Built from tests/fixtures/rules/guidance/pack/, not from tests/fixtures/rules/pack/, so
+# the other snapshots stay byte-identical. Kept out of OUTPUTS so write_snapshots does not
+# rewrite them; written once by a one-off call to build_memo_guidance.
+
+GUIDANCE_PACK = Path(__file__).resolve().parent / "fixtures" / "rules" / "guidance" / "pack"
+GUIDANCE_FACTS: dict[str, Fact] = {
+    "test.guide_a": fact_of(T),
+    "test.guide_b": fact_of(T),
+    "test.guide_bind": fact_of(T),
+}
+
+
+def build_memo_guidance(tmp_path: Path) -> str:
+    """memo_guidance.md: the guidance fixture pack, assessed as of AS_OF."""
+    pack = load_rule_pack(GUIDANCE_PACK, FIXTURE_SOURCES, TODAY)
+    result = assess_subject(SUBJECT, KIND, pack, GUIDANCE_FACTS, as_of=AS_OF)
+    return render_memo(result, pack, GUIDANCE_FACTS)
+
+
 OUTPUTS: dict[str, Callable[[Path], str]] = {
     "memo_full.md": build_memo_full,
     "memo_small.md": build_memo_small,
@@ -442,6 +462,13 @@ def test_snapshot(name: str, tmp_path: Path) -> None:
     path = SNAPSHOTS / name
     assert path.is_file(), f"missing snapshot {path}"
     assert OUTPUTS[name](tmp_path).encode("utf-8") == path.read_bytes()
+
+
+def test_memo_guidance_snapshot(tmp_path: Path) -> None:
+    """memo_guidance.md equals the rendered guidance memo byte for byte; missing fails."""
+    path = SNAPSHOTS / "memo_guidance.md"
+    assert path.is_file(), f"missing snapshot {path}"
+    assert build_memo_guidance(tmp_path).encode("utf-8") == path.read_bytes()
 
 
 # ---- 2. Templates: exact wording and coverage -----------------------------------------------
@@ -538,6 +565,10 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "PROPOSED_ASSESSED": (
         "- [{id}] Proposed law, not in force; assessed because proposed rules were included."
     ),
+    "GUIDANCE_NOT_BINDING": (
+        "- [{id}] This rule is based on guidance that describes itself as not binding."
+        " v0 expresses no view on the legal effect of that guidance."
+    ),
     "SOURCE": (
         "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
         " Verification: {status}, last checked {last_verified}."
@@ -580,7 +611,7 @@ def test_every_template_appears_in_a_snapshot() -> None:
     """Each template, with its placeholders filled, appears in at least one memo snapshot."""
     text = "".join(
         (SNAPSHOTS / name).read_text(encoding="utf-8")
-        for name in ("memo_full.md", "memo_small.md", "memo_capped.md")
+        for name in ("memo_full.md", "memo_small.md", "memo_capped.md", "memo_guidance.md")
     )
     missing = []
     for name, template in template_constants().items():

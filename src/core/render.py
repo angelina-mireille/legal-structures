@@ -327,6 +327,8 @@ def _rule_lines(
         )
     if item.law_status == "proposed":
         lines.append(tpl.PROPOSED_ASSESSED.format(id=rid))
+    elif item.law_status == "guidance":
+        lines.append(tpl.GUIDANCE_NOT_BINDING.format(id=rid))
     lines.append(
         tpl.SOURCE.format(
             id=rid,

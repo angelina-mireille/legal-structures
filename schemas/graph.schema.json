@@ -122,8 +122,19 @@
     },
     "DerivedFromEdge": {
       "additionalProperties": false,
-      "description": "A model built from another model by the stated method.",
+      "description": "A model built from another model by the stated method.\n\ncompute is the modifier's own compute for this modification, if recorded.",
       "properties": {
+        "compute": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModificationCompute"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "evidence": {
           "$ref": "#/$defs/Evidence"
         },
@@ -446,7 +457,7 @@
     },
     "ModelNode": {
       "additionalProperties": false,
-      "description": "An AI model.",
+      "description": "An AI model. training_compute is its figure when used as the original model.",
       "properties": {
         "evidence": {
           "$ref": "#/$defs/Evidence"
@@ -460,6 +471,17 @@
           "const": "model",
           "title": "Kind",
           "type": "string"
+        },
+        "training_compute": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrainingCompute"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -468,6 +490,41 @@
         "evidence"
       ],
       "title": "ModelNode",
+      "type": "object"
+    },
+    "ModificationCompute": {
+      "additionalProperties": false,
+      "description": "The compute the modifier used in a derived_from modification, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nThere is no basis: the figure is the modifier's own. evidence is this figure's own,\nseparate from the edge's. Nothing reads it yet (D48).",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "flop": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Flop"
+        },
+        "measure": {
+          "enum": [
+            "parameter_updates",
+            "cumulative"
+          ],
+          "title": "Measure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flop",
+        "measure",
+        "evidence"
+      ],
+      "title": "ModificationCompute",
       "type": "object"
     },
     "OwnsEdge": {
@@ -735,6 +792,51 @@
         "kind"
       ],
       "title": "TrainedOnOutputOfEdge",
+      "type": "object"
+    },
+    "TrainingCompute": {
+      "additionalProperties": false,
+      "description": "The training compute of a model used as the original model, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nbasis:\ncommunicated: the provider of the original model communicated the figure to the modifier.\npublished: the figure is published.\nestimated: an estimate made as Sections A.1 and A.2 of the Annex to the guidelines describe.\n\nevidence is this figure's own, separate from the node's. Nothing reads it yet (D48).",
+      "properties": {
+        "basis": {
+          "enum": [
+            "communicated",
+            "published",
+            "estimated"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "flop": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Flop"
+        },
+        "measure": {
+          "enum": [
+            "parameter_updates",
+            "cumulative"
+          ],
+          "title": "Measure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flop",
+        "measure",
+        "basis",
+        "evidence"
+      ],
+      "title": "TrainingCompute",
       "type": "object"
     },
     "UsesCodeFromEdge": {

@@ -1,0 +1,25 @@
+# Synthetic test rule. Not law. An in-force rule bound by a guidance helper.
+id: TEST-USES-GUIDE-001
+version: 1.0.0
+regime: TEST
+title: "Test in-force rule bound by guidance"
+law_status: in_force
+applies_to: model
+binding: TEST-GUIDE-HELP-001
+trigger:
+  fact: test.guide_b
+effect: TEST_APPLIES
+unless: []
+citation:
+  primary: "Test Source s. 6"
+  source_id: test-source-1
+  source_url: "https://example.org/test-source-1"
+  pinpoint_quote_hash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+verification:
+  status: verified
+  last_verified: 2026-11-01
+  verified_by: user
+clock: null
+effective:
+  from: 2026-01-01
+  basis: "synthetic test fixture"

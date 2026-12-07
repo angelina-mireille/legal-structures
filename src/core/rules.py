@@ -214,11 +214,11 @@ class Effective(_Frozen):
 
 
 def _effective_problems(law_status: str, effective: Effective) -> list[str]:
-    """D9: in_force needs from; from must be before to; from needs a basis."""
+    """D9: in_force and guidance need from; from must be before to; from needs a basis."""
     problems: list[str] = []
     start = effective.from_
-    if law_status == "in_force" and start is None:
-        problems.append("in_force rule needs effective.from")
+    if law_status in ("in_force", "guidance") and start is None:
+        problems.append(f"{law_status} rule needs effective.from")
     if start is not None and effective.to is not None and start >= effective.to:
         problems.append("effective.from must be before effective.to")
     if start is not None and effective.basis is None:
@@ -233,7 +233,7 @@ class Rule(_Frozen):
     version: Version
     regime: Regime
     title: NonEmptyText
-    law_status: Literal["in_force", "proposed"]
+    law_status: Literal["in_force", "proposed", "guidance"]
     applies_to: NodeKind
     binding: RuleId | None
     trigger: Expr | None = None

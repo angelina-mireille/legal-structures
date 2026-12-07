@@ -53,7 +53,7 @@ class DivergenceRow(_Frozen):
     regime: str
     rule_id: str
     effect: str
-    law_status: Literal["in_force", "proposed"]
+    law_status: Literal["in_force", "proposed", "guidance"]
     outcome: Outcome
     reason: Reason | None
     direction: Direction | None

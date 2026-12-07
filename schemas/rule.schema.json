@@ -450,7 +450,8 @@
     "law_status": {
       "enum": [
         "in_force",
-        "proposed"
+        "proposed",
+        "guidance"
       ],
       "title": "Law Status",
       "type": "string"

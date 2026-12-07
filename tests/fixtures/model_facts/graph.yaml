@@ -1,0 +1,96 @@
+# Synthetic test graph. Not real models. Training-compute figures are invented test values.
+# Four original models (basis communicated, published, estimated, and no figure), one
+# modified model derived from each, a merge of two originals, a lone model and a software node.
+schema_version: 1
+graph_id: test-model-facts
+nodes:
+  - id: orig-comm
+    kind: model
+    training_compute:
+      flop: 3.0e+24
+      measure: cumulative
+      basis: communicated
+      evidence: {grade: documented, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: orig-pub
+    kind: model
+    training_compute:
+      flop: "2e24"
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: documented, source_ref: s-2, recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: orig-est
+    kind: model
+    training_compute:
+      flop: 500000000000000000000000
+      measure: cumulative
+      basis: estimated
+      evidence: {grade: suspected, source_ref: s-3, recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: orig-none
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: mod-comm
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: mod-pub
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: mod-est
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: mod-none
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: merged-1
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: lone-1
+    kind: model
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: product-1
+    kind: software
+    form: application
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  - id: e-mod-comm
+    kind: derived_from
+    from: mod-comm
+    to: orig-comm
+    method: fine_tune
+    compute:
+      flop: 1.5e+22
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: s-4, recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-mod-pub
+    kind: derived_from
+    from: mod-pub
+    to: orig-pub
+    method: fine_tune
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-mod-est
+    kind: derived_from
+    from: mod-est
+    to: orig-est
+    method: fine_tune
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-mod-none
+    kind: derived_from
+    from: mod-none
+    to: orig-none
+    method: fine_tune
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-merged-comm
+    kind: derived_from
+    from: merged-1
+    to: orig-comm
+    method: merge
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-merged-pub
+    kind: derived_from
+    from: merged-1
+    to: orig-pub
+    method: merge
+    evidence: {grade: declared, source_ref: s-1, recorded_by: user, recorded_on: 2026-11-01}

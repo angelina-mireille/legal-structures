@@ -153,7 +153,7 @@ class RuleResult(_Frozen):
 
     rule_id: str
     regime: str
-    law_status: Literal["in_force", "proposed"]
+    law_status: Literal["in_force", "proposed", "guidance"]
     outcome: Outcome
     reason: Reason | None
     direction: Direction | None

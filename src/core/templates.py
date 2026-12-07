@@ -140,6 +140,10 @@ IN_FORCE_UNPUBLISHED: Final[str] = (
 PROPOSED_ASSESSED: Final[str] = (
     "- [{id}] Proposed law, not in force; assessed because proposed rules were included."
 )
+GUIDANCE_NOT_BINDING: Final[str] = (
+    "- [{id}] This rule is based on guidance that describes itself as not binding."
+    " v0 expresses no view on the legal effect of that guidance."
+)
 SOURCE: Final[str] = (
     "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
     " Verification: {status}, last checked {last_verified}."

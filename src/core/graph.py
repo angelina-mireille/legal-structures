@@ -15,6 +15,7 @@ is decided by the graph-to-facts mapping, not here.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
@@ -23,6 +24,7 @@ from typing import Annotated, Any, Final, Literal
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
@@ -138,6 +140,76 @@ class Evidence(_Frozen):
         return value
 
 
+# ---- Training compute (DS5b-base) ---------------------------------------------
+
+# A number written in plain decimal or exponent form: no spaces, underscores or words.
+_PLAIN_DECIMAL: Final[re.Pattern[str]] = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+
+
+def _flop_input(value: Any) -> Decimal:
+    """Read a FLOP figure as an exact Decimal, or refuse it.
+
+    Accepts a YAML integer, a YAML float (the strict loader gives an exact Decimal) and a
+    string in plain decimal or exponent form. Refuses a boolean, any other type or string,
+    NaN, infinity, and any value with a minus sign, -0 included.
+    """
+    if isinstance(value, bool):
+        raise ValueError("flop must be a number, not a boolean")
+    if isinstance(value, int):
+        value = Decimal(value)
+    elif isinstance(value, str):
+        if not _PLAIN_DECIMAL.fullmatch(value):
+            raise ValueError(f"flop must be a number in decimal or exponent form, not {value!r}")
+        value = Decimal(value)
+    elif not isinstance(value, Decimal):
+        raise ValueError(f"flop must be a number, not {type(value).__name__}")
+    if value.is_nan() or value.is_infinite():
+        raise ValueError("flop must be a finite number")
+    if value.is_signed():
+        raise ValueError("flop must not be negative")
+    return value
+
+
+Flop = Annotated[Decimal, BeforeValidator(_flop_input)]
+
+
+class TrainingCompute(_Frozen):
+    """The training compute of a model used as the original model, in FLOP.
+
+    measure:
+    parameter_updates: "the total amount of compute directly contributing to parameter updates in the model" (Guidelines para 115, first bullet).
+    cumulative: "the cumulative amount of compute used to train the model" (Guidelines para 115, second bullet).
+
+    basis:
+    communicated: the provider of the original model communicated the figure to the modifier.
+    published: the figure is published.
+    estimated: an estimate made as Sections A.1 and A.2 of the Annex to the guidelines describe.
+
+    evidence is this figure's own, separate from the node's. Nothing reads it yet (D48).
+    """  # noqa: E501
+
+    flop: Flop
+    measure: Literal["parameter_updates", "cumulative"]
+    basis: Literal["communicated", "published", "estimated"]
+    evidence: Evidence
+
+
+class ModificationCompute(_Frozen):
+    """The compute the modifier used in a derived_from modification, in FLOP.
+
+    measure:
+    parameter_updates: "the total amount of compute directly contributing to parameter updates in the model" (Guidelines para 115, first bullet).
+    cumulative: "the cumulative amount of compute used to train the model" (Guidelines para 115, second bullet).
+
+    There is no basis: the figure is the modifier's own. evidence is this figure's own,
+    separate from the edge's. Nothing reads it yet (D48).
+    """  # noqa: E501
+
+    flop: Flop
+    measure: Literal["parameter_updates", "cumulative"]
+    evidence: Evidence
+
+
 # ---- Nodes ---------------------------------------------------------------
 
 
@@ -151,11 +223,12 @@ class EntityNode(_Frozen):
 
 
 class ModelNode(_Frozen):
-    """An AI model."""
+    """An AI model. training_compute is its figure when used as the original model."""
 
     id: Id
     kind: Literal["model"]
     evidence: Evidence
+    training_compute: TrainingCompute | None = None
 
 
 class DatasetNode(_Frozen):
@@ -194,10 +267,14 @@ class _EdgeBase(_Frozen):
 
 
 class DerivedFromEdge(_EdgeBase):
-    """A model built from another model by the stated method."""
+    """A model built from another model by the stated method.
+
+    compute is the modifier's own compute for this modification, if recorded.
+    """
 
     kind: Literal["derived_from"]
     method: Literal["fine_tune", "continued_pretraining", "quantize", "prune", "merge"]
+    compute: ModificationCompute | None = None
 
 
 class DistilledFromEdge(_EdgeBase):
