@@ -81,9 +81,19 @@ class QuestionKind(StrEnum):
     NEEDS_STRONGER_EVIDENCE = "needs_stronger_evidence"
 
 
+class UnsettledBasis(StrEnum):
+    """The shape of an UNSETTLED rule's interpretation results (D238)."""
+
+    DECIDED_DIFFER = "decided_differ"
+    PARTLY_OPEN = "partly_open"
+    ALL_OPEN = "all_open"
+
+
 _DEFINITE: Final[frozenset[Outcome]] = frozenset(
     {Outcome.APPLIES, Outcome.DOES_NOT_APPLY, Outcome.CONDITIONAL}
 )
+
+_DECIDED: Final[frozenset[Outcome]] = frozenset({Outcome.APPLIES, Outcome.DOES_NOT_APPLY})
 
 _CAPPABLE: Final[frozenset[Outcome]] = frozenset({Outcome.INSUFFICIENT_FACTS, Outcome.CONDITIONAL})
 
@@ -701,3 +711,44 @@ def assess_rule(rule_id: str, pack: RulePack, facts: Mapping[str, Fact]) -> Rule
         for reading in sorted(rule.interpretations, key=lambda r: r.id)
     ]
     return _combine(rule_id, assessed, tuple(sorted(rule.unless)))
+
+
+# ---- D238 the shape of an UNSETTLED result --------------------------------------------
+
+
+def unsettled_basis(outcome: RuleOutcome) -> UnsettledBasis:
+    """Classify the shape of an UNSETTLED rule's interpretation results (D238).
+
+    An interpretation is decided if its outcome is APPLIES or DOES_NOT_APPLY, and open if
+    it is INSUFFICIENT_FACTS or CONDITIONAL; CONDITIONAL counts as open because it rests on
+    suspected facts still to be confirmed. "Agree" means the same outcome, reason and
+    direction (the D4 test).
+
+    DECIDED_DIFFER: two decided interpretations differ in outcome, whatever the others are.
+    PARTLY_OPEN: the decided interpretations agree and at least one interpretation is open.
+    ALL_OPEN: no interpretation is decided (two CONDITIONAL results with opposite
+    directions included).
+
+    The class describes the shape of the results, not why they differ: supplying or
+    confirming an open interpretation's facts may give the same result as the others or a
+    different one. D4 is unchanged, and nothing is stored. Raises OutcomeError if the
+    outcome is not UNSETTLED, if two interpretations are DOES_NOT_APPLY with different
+    reasons, or if all interpretations agree.
+    """
+    if outcome.outcome != Outcome.UNSETTLED:
+        raise OutcomeError(f"{outcome.rule_id}: unsettled_basis needs an UNSETTLED outcome")
+    readings = outcome.interpretations
+    if len({i.reason for i in readings if i.outcome == Outcome.DOES_NOT_APPLY}) > 1:
+        raise OutcomeError(f"{outcome.rule_id}: DOES_NOT_APPLY readings differ in reason")
+    if len({(i.outcome, i.reason, i.direction) for i in readings}) <= 1:
+        raise OutcomeError(f"{outcome.rule_id}: the readings agree")
+    decided = [i for i in readings if i.outcome in _DECIDED]
+    if len({i.outcome for i in decided}) > 1:
+        return UnsettledBasis.DECIDED_DIFFER
+    if decided and len(decided) < len(readings):
+        return UnsettledBasis.PARTLY_OPEN
+    if not decided:
+        return UnsettledBasis.ALL_OPEN
+    # Unreachable: decided readings of one outcome agree in full (step 2), so all decided
+    # means all agree (step 3).
+    raise OutcomeError(f"{outcome.rule_id}: no unsettled basis fits")

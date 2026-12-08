@@ -185,7 +185,7 @@ class TrainingCompute(_Frozen):
     published: the figure is published.
     estimated: an estimate made as Sections A.1 and A.2 of the Annex to the guidelines describe.
 
-    evidence is this figure's own, separate from the node's. Nothing reads it yet (D48).
+    evidence is this figure's own, separate from the node's. The EU mapping reads it (D218).
     """  # noqa: E501
 
     flop: Flop
@@ -202,7 +202,7 @@ class ModificationCompute(_Frozen):
     cumulative: "the cumulative amount of compute used to train the model" (Guidelines para 115, second bullet).
 
     There is no basis: the figure is the modifier's own. evidence is this figure's own,
-    separate from the edge's. Nothing reads it yet (D48).
+    separate from the edge's. The EU mapping reads it (D218).
     """  # noqa: E501
 
     flop: Flop

@@ -17,9 +17,18 @@ from typing import Any
 import pytest
 from fixed_dates import RECORDS_TODAY, RULES_TODAY
 
+from core.divergence import divergence_table
 from core.evaluator import TriValue
 from core.graph import Graph, load_graph
-from core.outcomes import Direction, InterpretationOutcome, Outcome, QuestionKind, Reason
+from core.outcomes import (
+    Direction,
+    InterpretationOutcome,
+    Outcome,
+    QuestionKind,
+    Reason,
+    UnsettledBasis,
+    unsettled_basis,
+)
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack, load_rule_pack
@@ -548,6 +557,33 @@ def test_v10_civilian_fact_left_out() -> None:
     )
     questions = reading(rule(result, REMOVE), "broad").questions
     assert [(q.fact, q.kind) for q in questions] == [(CIVILIAN, QuestionKind.MISSING)]
+
+
+@pytest.mark.parametrize(
+    ("case", "rule_id"),
+    [
+        (case_v2, EXCLUDE),
+        (case_v2, REMOVE),
+        (case_v7, REMOVE),
+        (case_v8, REMOVE),
+        (case_v10, REMOVE),
+    ],
+)
+def test_partly_open_variants(case: Callable[[], Inputs], rule_id: str) -> None:
+    """V2 (EXCLUDE, REMOVE), V7, V8 and V10 (REMOVE): one reading decided, the other short
+    of facts: PARTLY_OPEN (D238)."""
+    found = rule(assess(derive(case())), rule_id)
+    assert unsettled_basis(found.base) is UnsettledBasis.PARTLY_OPEN
+
+
+@pytest.mark.parametrize("rule_id", [EXCLUDE, REMOVE])
+def test_v2_reading_decisive_facts(rule_id: str) -> None:
+    """V2: each divergence reading carries its interpretation's decisive facts (D239)."""
+    result = assess(derive(case_v2()))
+    row = next(r for r in divergence_table(result, rule_pack()).rows if r.rule_id == rule_id)
+    assert [(r.interpretation_id, r.decisive_facts) for r in row.readings] == [
+        (i.interpretation_id, i.decisive_facts) for i in rule(result, rule_id).base.interpretations
+    ]
 
 
 def case_v11() -> Inputs:

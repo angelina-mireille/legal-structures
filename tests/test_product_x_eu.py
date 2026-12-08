@@ -19,9 +19,10 @@ from fixed_dates import PRODUCT_X_SETTINGS_TODAY
 from test_product_x_regimes import SCENARIOS
 from test_product_x_rules import EXAMPLE, TODAY, base_data, evidence, rule_pack
 
+from core.divergence import divergence_table
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
-from core.outcomes import Outcome, Reason
+from core.outcomes import Outcome, Reason, UnsettledBasis, unsettled_basis
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack
@@ -338,6 +339,49 @@ def test_eu10_controllers_not_recorded() -> None:
         UNSETTLED,
         {"narrow": (INSUFFICIENT, (D,)), "broad": (APPLIES, ())},
     )
+
+
+def eu8_graph() -> Graph:
+    """EU8's graph, as in test_eu8_control_link."""
+    edge = {
+        "id": "e-variant-control",
+        "kind": "controls",
+        "from": "base-dev",
+        "to": "vendor-co",
+        "means": "synthetic board appointment",
+    }
+    return graph_of(add_edge(eu1_data(), edge))
+
+
+def eu10_graph() -> Graph:
+    """EU10's graph, as in test_eu10_controllers_not_recorded."""
+    data = eu1_data()
+    data["attestations"] = [
+        a for a in data["attestations"] if a["id"] != "att-controllers-base-dev"
+    ]
+    return graph_of(data)
+
+
+@pytest.mark.parametrize(
+    ("graph", "basis"),
+    [(eu8_graph, UnsettledBasis.DECIDED_DIFFER), (eu10_graph, UnsettledBasis.PARTLY_OPEN)],
+)
+def test_eu8_eu10_unsettled_basis(graph: Any, basis: UnsettledBasis) -> None:
+    """EU8 (narrow does not apply, broad applies): DECIDED_DIFFER; EU10 (narrow short of
+    facts, broad applies): PARTLY_OPEN (D238)."""
+    rule = the_rule(eu_run(graph(), MODEL_FACTS)[0])
+    assert unsettled_basis(rule.base) is basis
+
+
+@pytest.mark.parametrize("graph", [eu8_graph, eu10_graph])
+def test_eu8_eu10_reading_decisive_facts(graph: Any) -> None:
+    """EU8 and EU10: each divergence reading carries its interpretation's decisive facts
+    (D239)."""
+    result, pack, _ = eu_run(graph(), MODEL_FACTS)
+    (row,) = divergence_table(result, pack).rows
+    assert [(r.interpretation_id, r.decisive_facts) for r in row.readings] == [
+        (i.interpretation_id, i.decisive_facts) for i in the_rule(result).base.interpretations
+    ]
 
 
 def test_eu11_provided_by_other_entity() -> None:

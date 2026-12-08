@@ -39,12 +39,27 @@ def _check_sorted(label: str, items: Iterable[str | tuple[str, ...]]) -> None:
 
 
 class ReadingRow(_Frozen):
-    """One reading of an UNSETTLED rule."""
+    """One reading of an UNSETTLED rule, with its interpretation's decisive facts (D239).
+
+    For an INSUFFICIENT_FACTS reading, the empty decisive_facts means that decisive facts
+    were not assessed, not that none is decisive; the DS6d report prints that reading's
+    missing facts from the SubjectResult. A CONDITIONAL reading's decisive facts are
+    computed as for any other outcome.
+    """
 
     interpretation_id: str
     outcome: Outcome
     reason: Reason | None
     direction: Direction | None
+    decisive_facts: tuple[str, ...]
+
+    @model_validator(mode="after")
+    def _check(self) -> ReadingRow:
+        """decisive_facts sorted with no repeats, and empty for INSUFFICIENT_FACTS."""
+        _check_sorted("decisive_facts", self.decisive_facts)
+        if self.decisive_facts and self.outcome == Outcome.INSUFFICIENT_FACTS:
+            raise ValueError("no decisive_facts for INSUFFICIENT_FACTS")
+        return self
 
 
 class DivergenceRow(_Frozen):
@@ -100,6 +115,7 @@ def _row(result: RuleResult, effect: str) -> DivergenceRow:
                 outcome=i.outcome,
                 reason=i.reason,
                 direction=i.direction,
+                decisive_facts=i.decisive_facts,
             )
             for i in result.base.interpretations
         )

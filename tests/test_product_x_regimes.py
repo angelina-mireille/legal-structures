@@ -37,7 +37,7 @@ from test_product_x_rules import (
 from core.divergence import DivergenceRow, divergence_table
 from core.evaluator import TriValue
 from core.graph import Graph
-from core.outcomes import Outcome
+from core.outcomes import Outcome, UnsettledBasis, unsettled_basis
 from core.results import SubjectResult, assess_subject
 from downstream.excluded_sources import (
     ExcludedSource,
@@ -214,6 +214,23 @@ def test_setting_is_minimal(setting_name: str) -> None:
 def test_base_divergence(setting_name: str) -> None:
     """Base: the D17 table under each setting, row by row."""
     assert table_keys(assess_all(three_regime_facts(setting_name))) == BASE_EXPECTED[setting_name]
+
+
+def test_base_remove_unsettled_basis() -> None:
+    """Base, civilian: US-DHS-2026-01-REMOVE's readings (narrow not met, broad applies) are
+    DECIDED_DIFFER (D238)."""
+    found = rule(assess_all(three_regime_facts("civilian")), REMOVE)
+    assert unsettled_basis(found.base) is UnsettledBasis.DECIDED_DIFFER
+
+
+def test_base_remove_reading_decisive_facts() -> None:
+    """Base, civilian: each divergence reading of US-DHS-2026-01-REMOVE carries its
+    interpretation's decisive facts (D239)."""
+    result = assess_all(three_regime_facts("civilian"))
+    row = next(r for r in divergence_table(result, rule_pack()).rows if r.rule_id == REMOVE)
+    assert [(r.interpretation_id, r.decisive_facts) for r in row.readings] == [
+        (i.interpretation_id, i.decisive_facts) for i in rule(result, REMOVE).base.interpretations
+    ]
 
 
 def test_civilian_dhs_equals_agency_it() -> None:

@@ -161,13 +161,18 @@ ROW_002 = DivergenceRow(
     in_force_unpublished=False,
     readings=(
         ReadingRow(
-            interpretation_id="reading_a", outcome=Outcome.APPLIES, reason=None, direction=None
+            interpretation_id="reading_a",
+            outcome=Outcome.APPLIES,
+            reason=None,
+            direction=None,
+            decisive_facts=(A,),
         ),
         ReadingRow(
             interpretation_id="reading_b",
             outcome=Outcome.DOES_NOT_APPLY,
             reason=Reason.TEST_NOT_MET,
             direction=None,
+            decisive_facts=(B,),
         ),
     ),
 )
@@ -234,7 +239,13 @@ def test_no_aggregate_fields() -> None:
         "in_force_unpublished",
         "readings",
     }
-    assert set(ReadingRow.model_fields) == {"interpretation_id", "outcome", "reason", "direction"}
+    assert set(ReadingRow.model_fields) == {
+        "interpretation_id",
+        "outcome",
+        "reason",
+        "direction",
+        "decisive_facts",
+    }
 
 
 def test_rule_missing_from_pack(result: tuple[RulePack, SubjectResult], tmp_path: Path) -> None:
@@ -289,3 +300,32 @@ def test_round_trip(result: tuple[RulePack, SubjectResult]) -> None:
     pack, subject = result
     table = divergence_table(subject, pack)
     assert DivergenceTable.model_validate_json(table.model_dump_json()) == table
+
+
+# ---- DS6a: decisive facts on readings (D239) --------------------------------------------
+
+
+def reading_row(outcome: Outcome, decisive: tuple[str, ...]) -> ReadingRow:
+    """A ReadingRow with the given outcome and decisive facts (reason as the outcome needs)."""
+    reason = Reason.TEST_NOT_MET if outcome == Outcome.DOES_NOT_APPLY else None
+    return ReadingRow(
+        interpretation_id="reading_a",
+        outcome=outcome,
+        reason=reason,
+        direction=None,
+        decisive_facts=decisive,
+    )
+
+
+@pytest.mark.parametrize("decisive", [(B, A), (A, A)])
+def test_reading_decisive_facts_sorted_no_repeats(decisive: tuple[str, ...]) -> None:
+    """A reading's decisive_facts must be sorted with no repeats."""
+    with pytest.raises(ValidationError, match="decisive_facts must be sorted"):
+        reading_row(Outcome.APPLIES, decisive)
+
+
+def test_reading_insufficient_has_no_decisive_facts() -> None:
+    """An INSUFFICIENT_FACTS reading with decisive facts is refused; with none, accepted."""
+    with pytest.raises(ValidationError, match="no decisive_facts for INSUFFICIENT_FACTS"):
+        reading_row(Outcome.INSUFFICIENT_FACTS, (A,))
+    assert reading_row(Outcome.INSUFFICIENT_FACTS, ()).decisive_facts == ()

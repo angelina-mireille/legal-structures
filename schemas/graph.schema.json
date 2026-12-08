@@ -494,7 +494,7 @@
     },
     "ModificationCompute": {
       "additionalProperties": false,
-      "description": "The compute the modifier used in a derived_from modification, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nThere is no basis: the figure is the modifier's own. evidence is this figure's own,\nseparate from the edge's. Nothing reads it yet (D48).",
+      "description": "The compute the modifier used in a derived_from modification, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nThere is no basis: the figure is the modifier's own. evidence is this figure's own,\nseparate from the edge's. The EU mapping reads it (D218).",
       "properties": {
         "evidence": {
           "$ref": "#/$defs/Evidence"
@@ -796,7 +796,7 @@
     },
     "TrainingCompute": {
       "additionalProperties": false,
-      "description": "The training compute of a model used as the original model, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nbasis:\ncommunicated: the provider of the original model communicated the figure to the modifier.\npublished: the figure is published.\nestimated: an estimate made as Sections A.1 and A.2 of the Annex to the guidelines describe.\n\nevidence is this figure's own, separate from the node's. Nothing reads it yet (D48).",
+      "description": "The training compute of a model used as the original model, in FLOP.\n\nmeasure:\nparameter_updates: \"the total amount of compute directly contributing to parameter updates in the model\" (Guidelines para 115, first bullet).\ncumulative: \"the cumulative amount of compute used to train the model\" (Guidelines para 115, second bullet).\n\nbasis:\ncommunicated: the provider of the original model communicated the figure to the modifier.\npublished: the figure is published.\nestimated: an estimate made as Sections A.1 and A.2 of the Annex to the guidelines describe.\n\nevidence is this figure's own, separate from the node's. The EU mapping reads it (D218).",
       "properties": {
         "basis": {
           "enum": [
