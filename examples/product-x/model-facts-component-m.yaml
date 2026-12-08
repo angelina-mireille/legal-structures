@@ -1,0 +1,9 @@
+# Synthetic example. Supplied facts about component-m for the EU rule (DS5b-rule). Minimal
+# facts: only K1 is recorded; the systemic-risk proxy is not, because it does not change the
+# result here.
+graph_id: product-x
+subject: component-m
+facts:
+  model.original_compute_communicated_or_published:
+    value: true
+    evidence: {grade: declared, source_ref: "synthetic: vendor statement that the base model's training compute is published", recorded_by: user, recorded_on: 2026-12-05}

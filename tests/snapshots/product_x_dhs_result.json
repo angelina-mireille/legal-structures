@@ -86,6 +86,15 @@
   ],
   "rules_in_pack": [
     {
+      "id": "EU-AIA-GPAI-PARA60",
+      "version": "1.0.0",
+      "regime": "EU-AIA",
+      "law_status": "guidance",
+      "verification_status": "verified",
+      "last_verified": "2026-12-07",
+      "source_id": "ec-gpai-guidelines-en"
+    },
+    {
       "id": "US-DHS-2026-01-APPLIES",
       "version": "2.0.0",
       "regime": "US-DHS",

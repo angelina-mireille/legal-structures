@@ -1,0 +1,13 @@
+# Synthetic model-facts file (DS5b-rule). Not real facts. All three supplied EU facts recorded.
+graph_id: test-eu-cases
+subject: test-mod-ok
+facts:
+  model.original_compute_communicated_or_published:
+    value: true
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/k1", recorded_by: user, recorded_on: 2026-11-10}
+  model.original_compute_estimated_by_modifier:
+    value: false
+    evidence: {grade: declared, source_ref: "synthetic: https://example.org/k2", recorded_by: user, recorded_on: 2026-11-10}
+  model.original_has_systemic_risk:
+    value: false
+    evidence: {grade: verified, source_ref: "synthetic: https://example.org/proxy", recorded_by: user, recorded_on: 2026-11-10}

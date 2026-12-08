@@ -123,6 +123,10 @@ PINNED: tuple[tuple[str, str], ...] = (
         "sha256:fed25cf0bc96d14f0c6d7ecb4044675ccd7c8cd1e4dd146a395a916ee894ad3d",
     ),
     (
+        "AI Act Chapter V heading",
+        "sha256:d1ec34149f94eee060065abe602a31c957406cc2d95c4ff6463502f878682cb6",
+    ),
+    (
         "AI Act Art. 51(1)",
         "sha256:238cdc7f1ff40de56139b0f45e4063c17f952c32feee9b4a5b7498e3995e40c2",
     ),
@@ -232,7 +236,7 @@ def test_field_order() -> None:
             ["Source", "Page", "Capture", "Text", "Note", "For"],
         ), heading
         checked += 1
-    assert checked == 35
+    assert checked == 36
 
 
 def test_page_format() -> None:
@@ -262,7 +266,7 @@ def test_quote_hashes_pinned() -> None:
 def test_ai_act_sources() -> None:
     """Every AI Act entry cites the OJ text of 2024/1689, except Art. 4 of 2026/1744."""
     ai_act = [(h, f) for h, f, in_ai_act in eu_entries() if in_ai_act]
-    assert len(ai_act) == 15
+    assert len(ai_act) == 16
     for heading, fields in ai_act:
         assert source_id(fields) == (OJ_2026 if heading == ARTICLE_4 else OJ_2024), heading
 

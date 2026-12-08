@@ -1,0 +1,181 @@
+# Synthetic test graph for the EU mapping (DS5b-rule). Not real models; every figure is an
+# invented test value. Evidence grades: edges documented, modification compute verified,
+# original training compute declared, so a comparison's grade shows which inputs it read.
+schema_version: 1
+graph_id: test-eu-cases
+nodes:
+  - id: test-orig
+    kind: model
+    training_compute:
+      flop: 3000000000000000000000000
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: declared, source_ref: "synthetic: https://example.org/test-orig", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-orig-cum
+    kind: model
+    training_compute:
+      flop: 3000000000000000000000000
+      measure: cumulative
+      basis: communicated
+      evidence: {grade: declared, source_ref: "synthetic: https://example.org/test-orig-cum", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-orig-cum", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-orig-none
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-orig-none", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-grand
+    kind: model
+    training_compute:
+      flop: 1000000000000000000000
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: declared, source_ref: "synthetic: https://example.org/test-grand", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-grand", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mid
+    kind: model
+    training_compute:
+      flop: 3000000000000000000000000
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: declared, source_ref: "synthetic: https://example.org/test-mid", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mid", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-ok
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-ok", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-two
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-two", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-zero
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-zero", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-nofig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-nofig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-noorig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-noorig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-mismatch
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-mismatch", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-mod-outputs
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-mod-outputs", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-leaf
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-leaf", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-entity
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-entity", recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  # A single derived_from edge with both figures, same measure: 3 x 2e22 is not over 3e24.
+  - id: e-ok
+    kind: derived_from
+    from: test-mod-ok
+    to: test-orig
+    method: fine_tune
+    compute:
+      flop: 20000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-ok", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-ok", recorded_by: user, recorded_on: 2026-11-01}
+  # Two derived_from edges (a merge): no single original model.
+  - id: e-two-a
+    kind: derived_from
+    from: test-mod-two
+    to: test-orig
+    method: merge
+    compute:
+      flop: 50000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-two-a", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-two-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-two-b
+    kind: derived_from
+    from: test-mod-two
+    to: test-orig-none
+    method: merge
+    compute:
+      flop: 50000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-two-b", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-two-b", recorded_by: user, recorded_on: 2026-11-01}
+  # No derived_from edge: only a distillation and a training-on-outputs edge.
+  - id: e-zero-distilled
+    kind: distilled_from
+    from: test-mod-zero
+    to: test-orig
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-zero-distilled", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-zero-outputs
+    kind: trained_on_output_of
+    from: test-mod-zero
+    to: test-orig
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-zero-outputs", recorded_by: user, recorded_on: 2026-11-01}
+  # No modification figure on the edge.
+  - id: e-nofig
+    kind: derived_from
+    from: test-mod-nofig
+    to: test-orig
+    method: fine_tune
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nofig", recorded_by: user, recorded_on: 2026-11-01}
+  # No training-compute figure on the original model.
+  - id: e-noorig
+    kind: derived_from
+    from: test-mod-noorig
+    to: test-orig-none
+    method: fine_tune
+    compute:
+      flop: 50000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-noorig", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noorig", recorded_by: user, recorded_on: 2026-11-01}
+  # The two figures are recorded with different measures.
+  - id: e-mismatch
+    kind: derived_from
+    from: test-mod-mismatch
+    to: test-orig-cum
+    method: fine_tune
+    compute:
+      flop: 50000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-mismatch", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-mismatch", recorded_by: user, recorded_on: 2026-11-01}
+  # One derived_from edge (3 x 1.2e24 over 3e24) and a training-on-outputs edge to a model
+  # whose figure has another measure: only the derived_from edge is read.
+  - id: e-outputs-derived
+    kind: derived_from
+    from: test-mod-outputs
+    to: test-orig
+    method: fine_tune
+    compute:
+      flop: 1200000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-outputs-derived", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-outputs-derived", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-outputs-trained
+    kind: trained_on_output_of
+    from: test-mod-outputs
+    to: test-orig-cum
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-outputs-trained", recorded_by: user, recorded_on: 2026-11-01}
+  # A chain: test-leaf derived from test-mid, derived from test-grand. 3 x 5e23 is not over
+  # test-mid's 3e24, but would be over test-grand's 1e21.
+  - id: e-leaf-mid
+    kind: derived_from
+    from: test-leaf
+    to: test-mid
+    method: fine_tune
+    compute:
+      flop: 500000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-leaf-mid", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-leaf-mid", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-mid-grand
+    kind: derived_from
+    from: test-mid
+    to: test-grand
+    method: fine_tune
+    compute:
+      flop: 1000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-mid-grand", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-mid-grand", recorded_by: user, recorded_on: 2026-11-01}

@@ -4,11 +4,14 @@ derive_facts turns a graph, a match file, one excluded-source record and a loade
 into the evaluator's facts for one software subject, with a derivation record for each
 fact and a list of unassessed paths. It decides no legal outcome; rules do (DS3c).
 
-The fact-spec tables are data only: each entry names a fact, one of seven pattern types
+The fact-spec tables are data only: each entry names a fact, one of nine pattern types
 with its parameters, a memo label and the fact-level counsel flags. FACT_SPECS is the DHS
 table; S1532_FACT_SPECS is the P.L. 119-60 s. 1532 table (DS4b-mapping-1, D123);
 DOW_ENTITY_FACT_SPECS and DOW_ASSET_FACT_SPECS are the DoW tables (DS4b-mapping-2).
 derive_facts picks the table by the record's regime and listed_kind (FACT_TABLES).
+EU_FACT_SPECS is the EU table (DS5b-rule). It is in ALL_FACT_SPECS but not in FACT_TABLES,
+because the EU regime has no excluded-source record: downstream.eu_facts derives it, and
+derive_facts refuses its two pattern types (ModelSupplied, ComputeComparison).
 
 Fail closed (D33, D76): a derived fact is TRUE when a qualifying path exists, graded at
 the weakest link of the strongest path (the match counts as the last link). It is FALSE
@@ -137,6 +140,29 @@ class Supplied(_Frozen):
     type: Literal["supplied"] = "supplied"
 
 
+class ModelSupplied(_Frozen):
+    """Taken from the model-facts file (D199); UNKNOWN when the file leaves it out.
+
+    Derived by downstream.eu_facts only; derive_facts refuses it.
+    """
+
+    type: Literal["model_supplied"] = "model_supplied"
+
+
+Comparison = Literal["original", "high_impact_threshold", "general_purpose_threshold"]
+
+
+class ComputeComparison(_Frozen):
+    """TRUE if the modification's compute is greater than a third of a figure: the original
+    model's training compute, HIGH_IMPACT_THRESHOLD or GENERAL_PURPOSE_THRESHOLD (against).
+
+    Derived by downstream.eu_facts only; derive_facts refuses it.
+    """
+
+    type: Literal["compute_comparison"] = "compute_comparison"
+    against: Comparison
+
+
 Reach = Literal["is_or_incorporates", "incorporates_derived"]
 Limb = Literal[
     "developed_by",
@@ -178,7 +204,9 @@ Pattern = Annotated[
     | DeveloperLimb
     | AffiliateLineage
     | AssetWalk
-    | Supplied,
+    | Supplied
+    | ModelSupplied
+    | ComputeComparison,
     Field(discriminator="type"),
 ]
 
@@ -201,6 +229,30 @@ STAKE_THRESHOLD: Final = CitedThreshold(
     printed="at least a 20 percent stake",
 )
 _T: Final[Decimal] = STAKE_THRESHOLD.value
+
+# The only places the para 60 and para 61 figures are written (D129); everything else reads
+# them here. ONE_THIRD_DIVISOR multiplies the modification's figure: no division is made.
+ONE_THIRD_DIVISOR: Final = CitedThreshold(
+    value=Decimal("3"),
+    citation="Commission GPAI guidelines, C(2025) 7719 final, paras 60 and 61",
+    extract_heading="Guidelines para 60",
+    printed="greater than a third of the training compute of the original model",
+)
+HIGH_IMPACT_THRESHOLD: Final = CitedThreshold(
+    value=Decimal("1E+25"),
+    citation=(
+        "Regulation (EU) 2024/1689, Art. 51(2), as referred to in Commission GPAI guidelines,"
+        " para 61"
+    ),
+    extract_heading="AI Act Art. 51(2)",
+    printed="greater than 10^25",
+)
+GENERAL_PURPOSE_THRESHOLD: Final = CitedThreshold(
+    value=Decimal("1E+23"),
+    citation="Commission GPAI guidelines, C(2025) 7719 final, para 17, as referred to in para 61",
+    extract_heading="Guidelines para 17",
+    printed="greater than 10^23 FLOP",
+)
 
 
 class FactSpec(_Frozen):
@@ -732,6 +784,53 @@ DOW_ASSET_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     *_DOW_SETTING_SPECS,
 )
 
+# The EU table (DS5b-rule): one model subject, its model-facts file and its single
+# derived_from edge. Not in FACT_TABLES: downstream.eu_facts derives it. No fact-level flags.
+EU_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
+    FactSpec(
+        fact="model.original_compute_communicated_or_published",
+        pattern=ModelSupplied(),
+        memo_label="Original model's training compute communicated to the modifier or published",
+    ),
+    FactSpec(
+        fact="model.original_compute_estimated_by_modifier",
+        pattern=ModelSupplied(),
+        memo_label=(
+            "Modifier holds an estimate of the original model's training compute (Annex to the"
+            " guidelines, Sections A.1 and A.2)"
+        ),
+    ),
+    FactSpec(
+        fact="model.original_has_systemic_risk",
+        pattern=ModelSupplied(),
+        memo_label=(
+            "Original model designated by the Commission under Article 52, or considered a"
+            " general-purpose AI model with systemic risk under Article 52(3) (proxy)"
+        ),
+    ),
+    FactSpec(
+        fact="model.modification_compute_over_one_third_original",
+        pattern=ComputeComparison(against="original"),
+        memo_label="Modification's training compute over a third of the original model's",
+    ),
+    FactSpec(
+        fact="model.modification_compute_over_one_third_high_impact_threshold",
+        pattern=ComputeComparison(against="high_impact_threshold"),
+        memo_label=(
+            "Modification's training compute over a third of 10^25 FLOP (replacement threshold,"
+            " original model with systemic risk)"
+        ),
+    ),
+    FactSpec(
+        fact="model.modification_compute_over_one_third_general_purpose_threshold",
+        pattern=ComputeComparison(against="general_purpose_threshold"),
+        memo_label=(
+            "Modification's training compute over a third of 10^23 FLOP (replacement threshold,"
+            " original model without systemic risk)"
+        ),
+    ),
+)
+
 # (regime, listed_kind) -> its fact table (D123, DS4b-mapping-2). A plain dict: tests add
 # a synthetic ("TEST", "entity") entry.
 FACT_TABLES: Final[dict[tuple[str, str], tuple[FactSpec, ...]]] = {
@@ -744,7 +843,13 @@ FACT_TABLES: Final[dict[tuple[str, str], tuple[FactSpec, ...]]] = {
 ALL_FACT_SPECS: Final[tuple[FactSpec, ...]] = tuple(
     {
         spec.fact: spec
-        for table in (FACT_SPECS, S1532_FACT_SPECS, DOW_ENTITY_FACT_SPECS, DOW_ASSET_FACT_SPECS)
+        for table in (
+            FACT_SPECS,
+            S1532_FACT_SPECS,
+            DOW_ENTITY_FACT_SPECS,
+            DOW_ASSET_FACT_SPECS,
+            EU_FACT_SPECS,
+        )
         for spec in table
     }.values()
 )
@@ -758,6 +863,10 @@ SETTING_IMPLICATIONS: Final[tuple[tuple[str, str], ...]] = (
 
 SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
     spec.fact for spec in ALL_FACT_SPECS if isinstance(spec.pattern, Supplied)
+)
+# The facts a model-facts file may record: the allowed set for load_model_facts_file.
+MODEL_SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
+    spec.fact for spec in ALL_FACT_SPECS if isinstance(spec.pattern, ModelSupplied)
 )
 
 
@@ -1762,8 +1871,12 @@ def derive_facts(
             derivation, best = _affiliate_lineage(spec, pattern, ctx)
         elif isinstance(pattern, AssetWalk):
             derivation, best = _asset_walk(spec, pattern, ctx)
-        else:
+        elif isinstance(pattern, LineageWalk):
             derivation, best = _lineage_walk(spec, pattern, ctx)
+        else:
+            raise FactsError(
+                [f"{spec.fact}: pattern {pattern.type} is not derived by derive_facts"]
+            )
         if best is not None:
             explained |= {edge.id for edge in best.edges}
         derivations[spec.fact] = derivation

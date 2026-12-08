@@ -1,6 +1,6 @@
 """Tests for the whole rule pack in rules/ (DS4c-1).
 
-The pack loads with its eleven rules; every fact a rule reads is specified and registered
+The pack loads with its twelve rules; every fact a rule reads is specified and registered
 (D88, extended to role-prefixed facts); rules read only supplied context facts or facts
 prefixed with a role of their own regime; for each s. 1532 and DoW role, the facts a run
 emits equal the facts the rules read; and the eight s. 1532 and DoW rules are pinned
@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from fixed_dates import (
     DHS_RULES_VERIFIED,
+    EU_RULES_VERIFIED,
     RECORDS_TODAY,
     RULES_TODAY,
     S1532_DOW_RULES_VERIFIED,
@@ -26,7 +27,7 @@ from quote_hash import quote_hash
 from core.results import assess_subject
 from core.rules import AllExpr, AnyExpr, FactExpr, NotExpr, Rule, RulePack, load_rule_pack
 from downstream.excluded_sources import ExcludedSource, load_excluded_sources
-from downstream.facts import ALL_FACT_SPECS, FACT_TABLES, SUPPLIED_FACTS
+from downstream.facts import ALL_FACT_SPECS, EU_FACT_SPECS, FACT_TABLES, SUPPLIED_FACTS
 from downstream.roles import RECORD_ROLES, ROLE_OMITTED_FACTS
 
 REPO = Path(__file__).resolve().parent.parent
@@ -55,6 +56,8 @@ S1532_DOW_IDS = (
     D_CONTRACTOR,
 )
 ALL_IDS = (*DHS_IDS, *S1532_DOW_IDS)
+EU_ID = "EU-AIA-GPAI-PARA60"
+PACK_IDS = (*ALL_IDS, EU_ID)
 DOW_IDS = (D_SYSTEMS, D_PROCUREMENT, D_CONTRACTS, D_CONTRACTOR)
 
 # ---- Fact names -----------------------------------------------------------------------------
@@ -654,10 +657,10 @@ def register_rows() -> set[str]:
 # ---- The pack --------------------------------------------------------------------------------
 
 
-def test_pack_loads_eleven_rules_with_dow_warnings_only() -> None:
-    """Exactly the eleven rule ids; the only warnings are NOT_VERIFIED for the DoW rules."""
+def test_pack_loads_twelve_rules_with_dow_warnings_only() -> None:
+    """Exactly the twelve rule ids; the only warnings are NOT_VERIFIED for the DoW rules."""
     pack = load_pack()
-    assert sorted(rule.id for rule in pack.rules) == sorted(ALL_IDS)
+    assert sorted(rule.id for rule in pack.rules) == sorted(PACK_IDS)
     assert sorted((w.rule_id, w.code) for w in pack.warnings) == sorted(
         (rule_id, "NOT_VERIFIED") for rule_id in DOW_IDS
     )
@@ -674,17 +677,41 @@ def test_every_read_fact_is_specified_and_registered() -> None:
 
 def test_reads_are_supplied_or_prefixed_by_a_role_of_the_rules_regime() -> None:
     """Each fact a rule reads is a supplied context fact or '<role>.<fact>' with a role of
-    the rule's own regime, with no exception (DS4c-2a)."""
+    the rule's own regime (DS4c-2a). One exception: a rule of regime EU-AIA may read
+    'model.' facts (DS5b-rule)."""
     regimes = role_regimes()
     rules = rules_by_id()
     problems = []
     for rule_id, fact in sorted(all_reads(load_pack())):
         if fact in SUPPLIED_FACTS:
             continue
+        if rules[rule_id].regime == "EU-AIA" and fact.startswith("model."):
+            continue
         role = fact.partition(".")[0]
         if regimes.get(role) != rules[rule_id].regime:
             problems.append((rule_id, fact))
     assert problems == []
+
+
+def test_no_rule_outside_eu_aia_reads_a_model_fact() -> None:
+    """Only a rule of regime EU-AIA reads 'model.' facts."""
+    rules = rules_by_id()
+    readers = {rule_id for rule_id, fact in all_reads(load_pack()) if fact.startswith("model.")}
+    assert readers == {EU_ID}
+    assert {rules[rule_id].regime for rule_id in readers} == {"EU-AIA"}
+
+
+def test_eu_rule_reads_only_model_facts() -> None:
+    """The EU-AIA rule reads 'model.' facts and nothing else."""
+    read = {fact for rule_id, fact in all_reads(load_pack()) if rule_id == EU_ID}
+    assert read
+    assert {fact for fact in read if not fact.startswith("model.")} == set()
+
+
+def test_eu_mapping_emits_what_the_rule_reads() -> None:
+    """The model facts the EU mapping emits (EU_FACT_SPECS) equal those the rule reads."""
+    read = {fact for rule_id, fact in all_reads(load_pack()) if rule_id == EU_ID}
+    assert {spec.fact for spec in EU_FACT_SPECS} == read
 
 
 def test_role_regimes_are_derived_not_typed() -> None:
@@ -835,14 +862,20 @@ def test_effective(rule_id: str) -> None:
     assert (effective.from_, effective.to, effective.published, effective.basis) == expected
 
 
-@pytest.mark.parametrize("rule_id", ALL_IDS)
+@pytest.mark.parametrize("rule_id", PACK_IDS)
 def test_verification(rule_id: str) -> None:
-    """DHS and s. 1532 verified, DoW secondary; by AM; last_verified is the DHS date for the
-    DHS rules and the DS4c-1 date for the s. 1532 and DoW rules."""
+    """DHS, s. 1532 and EU verified, DoW secondary; by AM; last_verified is the DHS date for
+    the DHS rules, the EU date for the EU rule and the DS4c-1 date for the s. 1532 and DoW
+    rules."""
     verification = rules_by_id()[rule_id].verification
     status = "secondary" if rule_id.startswith("US-DOW") else "verified"
     assert (verification.status, verification.verified_by) == (status, "AM")
-    expected = DHS_RULES_VERIFIED if rule_id in DHS_IDS else S1532_DOW_RULES_VERIFIED
+    if rule_id in DHS_IDS:
+        expected = DHS_RULES_VERIFIED
+    elif rule_id == EU_ID:
+        expected = EU_RULES_VERIFIED
+    else:
+        expected = S1532_DOW_RULES_VERIFIED
     assert verification.last_verified == expected
 
 

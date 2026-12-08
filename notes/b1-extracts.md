@@ -471,6 +471,13 @@ notes/eu-ai-act-omnibus-check.md records that comparison and what Regulation
 - Text: "(63) ‘general-purpose AI model’ means an AI model, including where such an AI model is trained with a large amount of data using self-supervision at scale, that displays significant generality and is capable of competently performing a wide range of distinct tasks regardless of the way the model is placed on the market and that can be integrated into a variety of downstream systems or applications, except AI models that are used for research, development or prototyping activities before they are placed on the market;"
 - For: D7; general-purpose AI model (modelling convention)
 
+### AI Act Chapter V heading
+- Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
+- Page: PDF p.83
+- Capture: text layer (layout kept); same words in the consolidated text of 27 July 2026
+- Text: "CHAPTER V GENERAL-PURPOSE AI MODELS"
+- For: D221; effective-date basis of EU-AIA-GPAI-PARA60
+
 ### AI Act Art. 51(1)
 - Source: eu-oj-l-2024-1689 (retrieved 2026-12-06)
 - Page: PDF p.83

@@ -1045,11 +1045,14 @@ def test_fact_tables_keys() -> None:
 
 
 def test_all_fact_specs_list_each_spec_once() -> None:
-    """ALL_FACT_SPECS holds every table's specs, each distinct spec once."""
+    """ALL_FACT_SPECS holds every table's specs and the EU specs (in no table), each
+    distinct spec once."""
     names = [s.fact for s in facts.ALL_FACT_SPECS]
     assert len(names) == len(set(names))
     expected = {s.fact for table in facts.FACT_TABLES.values() for s in table}
-    assert set(names) == expected
+    eu = {s.fact for s in facts.EU_FACT_SPECS}
+    assert expected.isdisjoint(eu)
+    assert set(names) == expected | eu
 
 
 def test_supplied_facts_include_dow_context() -> None:

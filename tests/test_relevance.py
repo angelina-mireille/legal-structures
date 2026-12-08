@@ -691,12 +691,20 @@ def leaf_counts(expr: AllExpr | AnyExpr | NotExpr | FactExpr) -> Counter:
     return total
 
 
+# The one real rule that names a fact in more than one leaf (DS5b-rule): its value and
+# relevance come from the exact truth-table path (D205). tests/test_eu_rule.py checks it.
+T11_EXEMPT = "EU-AIA-GPAI-PARA60"
+
+
 def test_t11_every_real_rule_qualifies() -> None:
     """Every rule and interpretation in rules/, with its binding chain, names each fact
-    in at most one leaf, so it takes the shortcut whatever facts are supplied."""
+    in at most one leaf, so it takes the shortcut whatever facts are supplied. The one
+    exception is T11_EXEMPT, by name."""
     real = load_rule_pack(REPO / "rules", REPO / "sources", REAL_TODAY)
     checked = []
     for rule in real.rules:
+        if rule.id == T11_EXEMPT:
+            continue
         ids = [None] if rule.interpretations is None else [i.id for i in rule.interpretations]
         for reading_id in ids:
             formula = _formula(rule.id, real, reading_id)

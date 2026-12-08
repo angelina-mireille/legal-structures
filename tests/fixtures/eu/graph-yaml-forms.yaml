@@ -1,0 +1,79 @@
+# Synthetic test graph (DS5b-rule): the same modification figure written in five YAML forms
+# (D197), each against an original model of 3e24 FLOP. Not real models.
+schema_version: 1
+graph_id: test-eu-forms
+nodes:
+  - id: test-form-orig
+    kind: model
+    training_compute:
+      flop: 3000000000000000000000000
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: declared, source_ref: "synthetic: https://example.org/test-form-orig", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-form-a
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-form-b
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-form-c
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-c", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-form-d
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-d", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-form-e
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-form-e", recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  - id: e-form-a
+    kind: derived_from
+    from: test-form-a
+    to: test-form-orig
+    method: fine_tune
+    compute:
+      flop: 1e24
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-form-a", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-form-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-form-b
+    kind: derived_from
+    from: test-form-b
+    to: test-form-orig
+    method: fine_tune
+    compute:
+      flop: 1.0e+24
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-form-b", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-form-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-form-c
+    kind: derived_from
+    from: test-form-c
+    to: test-form-orig
+    method: fine_tune
+    compute:
+      flop: "1e24"
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-form-c", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-form-c", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-form-d
+    kind: derived_from
+    from: test-form-d
+    to: test-form-orig
+    method: fine_tune
+    compute:
+      flop: 1000000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-form-d", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-form-d", recorded_by: user, recorded_on: 2026-11-01}
+  - id: e-form-e
+    kind: derived_from
+    from: test-form-e
+    to: test-form-orig
+    method: fine_tune
+    compute:
+      flop: 3.0e24
+      measure: parameter_updates
+      evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-form-e", recorded_by: user, recorded_on: 2026-11-01}
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-form-e", recorded_by: user, recorded_on: 2026-11-01}

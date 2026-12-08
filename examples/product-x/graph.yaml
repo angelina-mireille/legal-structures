@@ -16,6 +16,11 @@ nodes:
   - id: base-b
     kind: model
     evidence: {grade: documented, source_ref: "synthetic: base model card", recorded_by: user, recorded_on: 2026-11-28}
+    training_compute:
+      flop: 3000000000000000000000000
+      measure: parameter_updates
+      basis: published
+      evidence: {grade: documented, source_ref: "synthetic: base model card, published training compute", recorded_by: user, recorded_on: 2026-11-28}
   - id: base-dev
     kind: entity
     entity_type: organisation
@@ -62,6 +67,10 @@ edges:
     to: base-b
     method: fine_tune
     evidence: {grade: documented, source_ref: "synthetic: vendor training record", recorded_by: user, recorded_on: 2026-11-28}
+    compute:
+      flop: 20000000000000000000000
+      measure: parameter_updates
+      evidence: {grade: documented, source_ref: "synthetic: vendor training record, fine-tuning compute", recorded_by: user, recorded_on: 2026-11-28}
   - id: e-dev-base
     kind: developed_by
     from: base-b

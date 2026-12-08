@@ -441,3 +441,37 @@ def test_ds4c2b_setting_file(graph: Graph, setting_id: str) -> None:
         assert evidence.recorded_by == "user", name
         assert evidence.recorded_on == PRODUCT_X_SETTINGS_TODAY, name
     assert load_yaml(path.read_text(encoding="utf-8"))["graph_id"] == "product-x"
+
+
+# ---- Compute blocks (DS5b-rule) -------------------------------------------------------------
+
+
+def test_compute_blocks(graph: Graph) -> None:
+    """base-b's training compute (3.0e24, parameter_updates, published) and e-fine-tune's
+    compute (2.0e22, parameter_updates), each with its own synthetic evidence recorded by the
+    user on 2026-11-28; no other node or edge records compute."""
+    nodes = {node.id: node for node in graph.nodes}
+    training = nodes["base-b"].training_compute  # type: ignore[union-attr]
+    assert training is not None
+    assert (training.flop, training.measure, training.basis) == (
+        Decimal("3000000000000000000000000"),
+        "parameter_updates",
+        "published",
+    )
+    edges = {edge.id: edge for edge in graph.edges}
+    compute = edges["e-fine-tune"].compute  # type: ignore[union-attr]
+    assert compute is not None
+    assert (compute.flop, compute.measure) == (
+        Decimal("20000000000000000000000"),
+        "parameter_updates",
+    )
+    for evidence in (training.evidence, compute.evidence):
+        assert (evidence.grade.value, evidence.recorded_by, evidence.recorded_on) == (
+            "documented",
+            "user",
+            date(2026, 11, 28),
+        )
+        assert evidence.source_ref.startswith("synthetic: ")
+    others = [n.id for n in graph.nodes if getattr(n, "training_compute", None) is not None]
+    others += [e.id for e in graph.edges if getattr(e, "compute", None) is not None]
+    assert sorted(others) == ["base-b", "e-fine-tune"]

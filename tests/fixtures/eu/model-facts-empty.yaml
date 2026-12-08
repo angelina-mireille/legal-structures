@@ -1,0 +1,4 @@
+# Synthetic model-facts file (DS5b-rule). Not real facts. No fact recorded.
+graph_id: test-eu-cases
+subject: test-mod-ok
+facts: {}

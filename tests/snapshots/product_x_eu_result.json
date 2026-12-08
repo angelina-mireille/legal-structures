@@ -1,0 +1,291 @@
+{
+  "format_version": "0.1",
+  "kind": "subject_result",
+  "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.",
+  "facts": [
+    {
+      "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "model.modification_compute_over_one_third_high_impact_threshold",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "model.modification_compute_over_one_third_original",
+      "value": "false",
+      "grade": "documented"
+    },
+    {
+      "fact": "model.original_compute_communicated_or_published",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
+      "fact": "model.original_compute_estimated_by_modifier",
+      "value": "unknown",
+      "grade": null
+    },
+    {
+      "fact": "model.original_has_systemic_risk",
+      "value": "unknown",
+      "grade": null
+    }
+  ],
+  "rules_in_pack": [
+    {
+      "id": "EU-AIA-GPAI-PARA60",
+      "version": "1.0.0",
+      "regime": "EU-AIA",
+      "law_status": "guidance",
+      "verification_status": "verified",
+      "last_verified": "2026-12-07",
+      "source_id": "ec-gpai-guidelines-en"
+    },
+    {
+      "id": "US-DHS-2026-01-APPLIES",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DHS-2026-01-EXCLUDE",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DHS-2026-01-REMOVE",
+      "version": "2.0.0",
+      "regime": "US-DHS",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-05",
+      "source_id": "fr-2026-21447"
+    },
+    {
+      "id": "US-DOW-FASCSA-APPLIES-CONTRACTS",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-APPLIES-SYSTEMS",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-CONTRACTOR",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-DOW-FASCSA-PROCUREMENT",
+      "version": "1.0.0",
+      "regime": "US-DOW",
+      "law_status": "in_force",
+      "verification_status": "secondary",
+      "last_verified": "2026-12-04",
+      "source_id": "sam-dow-exclusion-2026-11-27"
+    },
+    {
+      "id": "US-NDAA-1532-APPLIES-CONTRACTS",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-APPLIES-SYSTEMS",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-CONTRACTOR",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    },
+    {
+      "id": "US-NDAA-1532-REMOVE",
+      "version": "1.0.0",
+      "regime": "US-NDAA-1532",
+      "law_status": "in_force",
+      "verification_status": "verified",
+      "last_verified": "2026-12-04",
+      "source_id": "pl-119-60"
+    }
+  ],
+  "result": {
+    "subject_id": "component-m",
+    "subject_kind": "model",
+    "as_of": "2026-11-30",
+    "regimes": [
+      {
+        "regime": "EU-AIA",
+        "rules": [
+          {
+            "rule_id": "EU-AIA-GPAI-PARA60",
+            "regime": "EU-AIA",
+            "law_status": "guidance",
+            "outcome": "does_not_apply",
+            "reason": "test_not_met",
+            "direction": null,
+            "base": {
+              "rule_id": "EU-AIA-GPAI-PARA60",
+              "outcome": "does_not_apply",
+              "reason": "test_not_met",
+              "direction": null,
+              "binding_unresolved": false,
+              "decisive_facts": [
+                "model.modification_compute_over_one_third_original"
+              ],
+              "facts_to_confirm": [],
+              "questions": [],
+              "interpretations": [],
+              "readings_agree": null,
+              "exemptions_pending": [],
+              "evaluation": {
+                "rule_id": "EU-AIA-GPAI-PARA60",
+                "binding": null,
+                "bound": "true",
+                "trigger": {
+                  "value": "false",
+                  "leaves": [
+                    {
+                      "fact": "model.original_compute_communicated_or_published",
+                      "supplied": {
+                        "value": "true",
+                        "grade": "declared"
+                      },
+                      "min_grade": null,
+                      "value": "true",
+                      "reason": "ok"
+                    },
+                    {
+                      "fact": "model.original_compute_estimated_by_modifier",
+                      "supplied": {
+                        "value": "unknown",
+                        "grade": null
+                      },
+                      "min_grade": null,
+                      "value": "unknown",
+                      "reason": "missing"
+                    },
+                    {
+                      "fact": "model.modification_compute_over_one_third_original",
+                      "supplied": {
+                        "value": "false",
+                        "grade": "documented"
+                      },
+                      "min_grade": null,
+                      "value": "false",
+                      "reason": "ok"
+                    },
+                    {
+                      "fact": "model.original_compute_communicated_or_published",
+                      "supplied": {
+                        "value": "true",
+                        "grade": "declared"
+                      },
+                      "min_grade": null,
+                      "value": "true",
+                      "reason": "ok"
+                    },
+                    {
+                      "fact": "model.original_compute_estimated_by_modifier",
+                      "supplied": {
+                        "value": "unknown",
+                        "grade": null
+                      },
+                      "min_grade": null,
+                      "value": "unknown",
+                      "reason": "missing"
+                    },
+                    {
+                      "fact": "model.original_has_systemic_risk",
+                      "supplied": {
+                        "value": "unknown",
+                        "grade": null
+                      },
+                      "min_grade": null,
+                      "value": "unknown",
+                      "reason": "missing"
+                    },
+                    {
+                      "fact": "model.modification_compute_over_one_third_high_impact_threshold",
+                      "supplied": {
+                        "value": "false",
+                        "grade": "documented"
+                      },
+                      "min_grade": null,
+                      "value": "false",
+                      "reason": "ok"
+                    },
+                    {
+                      "fact": "model.original_has_systemic_risk",
+                      "supplied": {
+                        "value": "unknown",
+                        "grade": null
+                      },
+                      "min_grade": null,
+                      "value": "unknown",
+                      "reason": "missing"
+                    },
+                    {
+                      "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
+                      "supplied": {
+                        "value": "false",
+                        "grade": "documented"
+                      },
+                      "min_grade": null,
+                      "value": "false",
+                      "reason": "ok"
+                    }
+                  ]
+                },
+                "value": "false"
+              },
+              "relevance_capped": false
+            },
+            "exemptions": [],
+            "exempted_by": [],
+            "clock": null,
+            "in_force_unpublished": false
+          }
+        ],
+        "conflict": null
+      }
+    ],
+    "excluded_proposed": [],
+    "not_in_effect": []
+  }
+}
