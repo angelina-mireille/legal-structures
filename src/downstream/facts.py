@@ -4,14 +4,15 @@ derive_facts turns a graph, a match file, one excluded-source record and a loade
 into the evaluator's facts for one software subject, with a derivation record for each
 fact and a list of unassessed paths. It decides no legal outcome; rules do (DS3c).
 
-The fact-spec tables are data only: each entry names a fact, one of nine pattern types
+The fact-spec tables are data only: each entry names a fact, one of ten pattern types
 with its parameters, a memo label and the fact-level counsel flags. FACT_SPECS is the DHS
 table; S1532_FACT_SPECS is the P.L. 119-60 s. 1532 table (DS4b-mapping-1, D123);
 DOW_ENTITY_FACT_SPECS and DOW_ASSET_FACT_SPECS are the DoW tables (DS4b-mapping-2).
 derive_facts picks the table by the record's regime and listed_kind (FACT_TABLES).
 EU_FACT_SPECS is the EU table (DS5b-rule). It is in ALL_FACT_SPECS but not in FACT_TABLES,
 because the EU regime has no excluded-source record: downstream.eu_facts derives it, and
-derive_facts refuses its two pattern types (ModelSupplied, ComputeComparison).
+derive_facts refuses its three pattern types (ModelSupplied, ComputeComparison,
+DeveloperDistinct).
 
 Fail closed (D33, D76): a derived fact is TRUE when a qualifying path exists, graded at
 the weakest link of the strongest path (the match counts as the last link). It is FALSE
@@ -163,6 +164,18 @@ class ComputeComparison(_Frozen):
     against: Comparison
 
 
+class DeveloperDistinct(_Frozen):
+    """TRUE if the modified model's single developer and the original model's single
+    developer are different entities, and, if reads_control, not linked by recorded control
+    (DS5c).
+
+    Derived by downstream.eu_facts only; derive_facts refuses it.
+    """
+
+    type: Literal["developer_distinct"] = "developer_distinct"
+    reads_control: bool
+
+
 Reach = Literal["is_or_incorporates", "incorporates_derived"]
 Limb = Literal[
     "developed_by",
@@ -206,7 +219,8 @@ Pattern = Annotated[
     | AssetWalk
     | Supplied
     | ModelSupplied
-    | ComputeComparison,
+    | ComputeComparison
+    | DeveloperDistinct,
     Field(discriminator="type"),
 ]
 
@@ -784,8 +798,9 @@ DOW_ASSET_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     *_DOW_SETTING_SPECS,
 )
 
-# The EU table (DS5b-rule): one model subject, its model-facts file and its single
-# derived_from edge. Not in FACT_TABLES: downstream.eu_facts derives it. No fact-level flags.
+# The EU table (DS5b-rule; the seventh and eighth facts DS5c): one model subject, its
+# model-facts file and its single derived_from edge. Not in FACT_TABLES: downstream.eu_facts
+# derives it. No fact-level flags.
 EU_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     FactSpec(
         fact="model.original_compute_communicated_or_published",
@@ -827,6 +842,22 @@ EU_FACT_SPECS: Final[tuple[FactSpec, ...]] = (
         memo_label=(
             "Modification's training compute over a third of 10^23 FLOP (replacement threshold,"
             " original model without systemic risk)"
+        ),
+    ),
+    FactSpec(
+        fact="model.developer_distinct_from_original_developer",
+        pattern=DeveloperDistinct(reads_control=True),
+        memo_label=(
+            "Developer of the modified model distinct from the original model's developer, with"
+            " no recorded control relationship (proxy)"
+        ),
+    ),
+    FactSpec(
+        fact="model.developer_different_entity_from_original_developer",
+        pattern=DeveloperDistinct(reads_control=False),
+        memo_label=(
+            "Developer of the modified model a different entity from the original model's"
+            " developer (proxy)"
         ),
     ),
 )

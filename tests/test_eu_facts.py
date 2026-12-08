@@ -1,7 +1,7 @@
 """Tests for the EU fact specs, cited thresholds and EU mapping (DS5b-rule step 1).
 
 Synthetic fixtures only (tests/fixtures/eu/: test- ids, example.org source refs). The
-mapping turns a graph, a model subject and a loaded model-facts file into the six EU facts;
+mapping turns a graph, a model subject and a loaded model-facts file into the EU facts;
 no rule is evaluated here and no legal result is computed.
 """
 
@@ -31,6 +31,7 @@ from downstream.facts import (
     ONE_THIRD_DIVISOR,
     SUPPLIED_FACTS,
     ComputeComparison,
+    DeveloperDistinct,
     FactsError,
     ModelSupplied,
 )
@@ -55,9 +56,11 @@ ORIGINAL = "model.modification_compute_over_one_third_original"
 HIGH = "model.modification_compute_over_one_third_high_impact_threshold"
 GENERAL = "model.modification_compute_over_one_third_general_purpose_threshold"
 COMPARISONS = (ORIGINAL, HIGH, GENERAL)
-SIX = (K1, K2, PROXY, ORIGINAL, HIGH, GENERAL)
+DISTINCT = "model.developer_distinct_from_original_developer"
+DIFFERENT = "model.developer_different_entity_from_original_developer"
+EIGHT = (K1, K2, PROXY, ORIGINAL, HIGH, GENERAL, DISTINCT, DIFFERENT)
 
-# The approved memo labels (L1-L6), exact.
+# The approved memo labels (L1-L8), exact.
 LABELS = {
     K1: "Original model's training compute communicated to the modifier or published",
     K2: (
@@ -76,6 +79,14 @@ LABELS = {
     GENERAL: (
         "Modification's training compute over a third of 10^23 FLOP (replacement threshold,"
         " original model without systemic risk)"
+    ),
+    DISTINCT: (
+        "Developer of the modified model distinct from the original model's developer, with no"
+        " recorded control relationship (proxy)"
+    ),
+    DIFFERENT: (
+        "Developer of the modified model a different entity from the original model's developer"
+        " (proxy)"
     ),
 }
 
@@ -211,9 +222,10 @@ def test_exceeds_one_third_leaves_the_context_alone() -> None:
 
 
 def test_eu_fact_specs() -> None:
-    """Six facts in B order, the approved memo labels, no fact-level flags, and the pattern
-    types: three model-supplied facts and three comparisons."""
-    assert tuple(spec.fact for spec in EU_FACT_SPECS) == SIX
+    """Eight facts in B order with the two DS5c facts last (narrow, then broad), the approved
+    memo labels, no fact-level flags, and the pattern types: three model-supplied facts, three
+    comparisons and two developer-distinct facts, one reading control and one not."""
+    assert tuple(spec.fact for spec in EU_FACT_SPECS) == EIGHT
     for spec in EU_FACT_SPECS:
         assert spec.memo_label == LABELS[spec.fact], spec.fact
         assert spec.flags == (), spec.fact
@@ -222,6 +234,8 @@ def test_eu_fact_specs() -> None:
     assert patterns[ORIGINAL] == ComputeComparison(against="original")
     assert patterns[HIGH] == ComputeComparison(against="high_impact_threshold")
     assert patterns[GENERAL] == ComputeComparison(against="general_purpose_threshold")
+    assert patterns[DISTINCT] == DeveloperDistinct(reads_control=True)
+    assert patterns[DIFFERENT] == DeveloperDistinct(reads_control=False)
 
 
 def test_k1_name_is_the_loader_constant() -> None:
@@ -233,7 +247,7 @@ def test_eu_specs_join_all_fact_specs_but_no_table() -> None:
     """EU_FACT_SPECS is in ALL_FACT_SPECS (last) and in no FACT_TABLES entry."""
     assert ALL_FACT_SPECS[-len(EU_FACT_SPECS) :] == EU_FACT_SPECS
     tabled = {spec.fact for table in FACT_TABLES.values() for spec in table}
-    assert not tabled & set(SIX)
+    assert not tabled & set(EIGHT)
 
 
 def test_supplied_facts_unchanged() -> None:
@@ -307,10 +321,10 @@ def test_supplied_facts_left_out_are_unknown() -> None:
 
 
 def test_every_fact_is_emitted_once() -> None:
-    """The result holds exactly the six facts, each with its derivation."""
+    """The result holds exactly the eight facts, each with its derivation."""
     result = run(cases_graph(), "test-mod-ok")
-    assert set(result.facts) == set(result.derivations) == set(SIX)
-    assert all(result.derivations[f].fact == f for f in SIX)
+    assert set(result.facts) == set(result.derivations) == set(EIGHT)
+    assert all(result.derivations[f].fact == f for f in EIGHT)
 
 
 # ---- The mapping: comparisons --------------------------------------------------------------

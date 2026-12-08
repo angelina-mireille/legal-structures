@@ -1,0 +1,432 @@
+# Synthetic test graph for the developer-distinct derivation (DS5c). Generated; not real
+# models or entities. Each case is a pair test-<case>-mod derived from test-<case>-orig,
+# with its own developer entities; the cases share no node.
+schema_version: 1
+graph_id: test-eu-developers
+nodes:
+  - id: test-distinct-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-distinct-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-distinct-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-distinct-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-distinct-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-distinct-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-distinct-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-distinct-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-same-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-same-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-same-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-same-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-same-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-same-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-actrlb-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-actrlb-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-actrlb-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-actrlb-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-actrlb-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-actrlb-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-actrlb-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-actrlb-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-bctrla-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-bctrla-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-bctrla-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-bctrla-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-bctrla-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-bctrla-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-bctrla-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-bctrla-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-chain-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-chain-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-chain-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-chain-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-chain-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-chain-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-chain-x
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-chain-x", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-chain-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-chain-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-g
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-g", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-h
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-h", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-common-k
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-common-k", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-strong-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-strong-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-strong-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-strong-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-strong-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-strong-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-strong-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-strong-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-strong-x
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-strong-x", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-owns-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-owns-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-owns-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-owns-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-owns-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-owns-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-owns-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-owns-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodevatt-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodevatt-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodevatt-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodevatt-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodevatt-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodevatt-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodevatt-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodevatt-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noboth-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noboth-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noboth-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noboth-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noboth-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noboth-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noboth-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noboth-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noctrl-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noctrl-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noctrl-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noctrl-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noctrl-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noctrl-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noctrl-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noctrl-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noctrl-p
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noctrl-p", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-upctrl-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-upctrl-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-upctrl-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-upctrl-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-upctrl-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-upctrl-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-upctrl-p
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-upctrl-p", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-upctrl-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-upctrl-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-twodev-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-twodev-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-twodev-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-twodev-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-twodev-a1
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-twodev-a1", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-twodev-a2
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-twodev-a2", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-twodev-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-twodev-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodev-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodev-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodev-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodev-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-nodev-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-nodev-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provother-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provother-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provother-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provother-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provother-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provother-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provother-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provother-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provother-c
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provother-c", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provsame-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provsame-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provsame-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provsame-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provsame-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provsame-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provsame-c
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provsame-c", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provown-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provown-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provown-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provown-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provown-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provown-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-provown-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-provown-b", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noderived-mod
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noderived-mod", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noderived-orig
+    kind: model
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noderived-orig", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noderived-a
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noderived-a", recorded_by: user, recorded_on: 2026-11-01}
+  - id: test-noderived-b
+    kind: entity
+    entity_type: organisation
+    evidence: {grade: documented, source_ref: "synthetic: https://example.org/test-noderived-b", recorded_by: user, recorded_on: 2026-11-01}
+edges:
+  - {id: e-distinct-df, kind: derived_from, from: test-distinct-mod, to: test-distinct-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-distinct-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-distinct-dev-mod, kind: developed_by, from: test-distinct-mod, to: test-distinct-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-distinct-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-distinct-dev-orig, kind: developed_by, from: test-distinct-orig, to: test-distinct-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-distinct-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-same-df, kind: derived_from, from: test-same-mod, to: test-same-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-same-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-same-dev-mod, kind: developed_by, from: test-same-mod, to: test-same-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-same-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-same-dev-orig, kind: developed_by, from: test-same-orig, to: test-same-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-same-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-actrlb-df, kind: derived_from, from: test-actrlb-mod, to: test-actrlb-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-actrlb-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-actrlb-dev-mod, kind: developed_by, from: test-actrlb-mod, to: test-actrlb-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-actrlb-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-actrlb-dev-orig, kind: developed_by, from: test-actrlb-orig, to: test-actrlb-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-actrlb-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-actrlb-ab, kind: controls, from: test-actrlb-a, to: test-actrlb-b, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-actrlb-ab", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-bctrla-df, kind: derived_from, from: test-bctrla-mod, to: test-bctrla-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-bctrla-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-bctrla-dev-mod, kind: developed_by, from: test-bctrla-mod, to: test-bctrla-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-bctrla-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-bctrla-dev-orig, kind: developed_by, from: test-bctrla-orig, to: test-bctrla-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-bctrla-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-bctrla-ba, kind: controls, from: test-bctrla-b, to: test-bctrla-a, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-bctrla-ba", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-chain-df, kind: derived_from, from: test-chain-mod, to: test-chain-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-chain-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-chain-dev-mod, kind: developed_by, from: test-chain-mod, to: test-chain-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-chain-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-chain-dev-orig, kind: developed_by, from: test-chain-orig, to: test-chain-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-chain-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-chain-ax, kind: controls, from: test-chain-a, to: test-chain-x, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-chain-ax", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-chain-xb, kind: controls, from: test-chain-x, to: test-chain-b, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-chain-xb", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-df, kind: derived_from, from: test-common-mod, to: test-common-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-dev-mod, kind: developed_by, from: test-common-mod, to: test-common-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-dev-orig, kind: developed_by, from: test-common-orig, to: test-common-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-gh, kind: controls, from: test-common-g, to: test-common-h, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-gh", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-ha, kind: controls, from: test-common-h, to: test-common-a, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-ha", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-gk, kind: controls, from: test-common-g, to: test-common-k, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-gk", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-common-kb, kind: controls, from: test-common-k, to: test-common-b, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-common-kb", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-df, kind: derived_from, from: test-strong-mod, to: test-strong-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-strong-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-dev-mod, kind: developed_by, from: test-strong-mod, to: test-strong-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-strong-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-dev-orig, kind: developed_by, from: test-strong-orig, to: test-strong-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-strong-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-ab, kind: controls, from: test-strong-a, to: test-strong-b, means: synthetic board appointment, evidence: {grade: declared, source_ref: "synthetic: https://example.org/e-strong-ab", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-xa, kind: controls, from: test-strong-x, to: test-strong-a, means: synthetic board appointment, evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-strong-xa", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-strong-xb, kind: controls, from: test-strong-x, to: test-strong-b, means: synthetic board appointment, evidence: {grade: verified, source_ref: "synthetic: https://example.org/e-strong-xb", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-owns-df, kind: derived_from, from: test-owns-mod, to: test-owns-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-owns-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-owns-dev-mod, kind: developed_by, from: test-owns-mod, to: test-owns-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-owns-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-owns-dev-orig, kind: developed_by, from: test-owns-orig, to: test-owns-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-owns-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-owns-ab, kind: owns, from: test-owns-a, to: test-owns-b, percent: 60, basis: equity, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-owns-ab", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-nodevatt-df, kind: derived_from, from: test-nodevatt-mod, to: test-nodevatt-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nodevatt-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-nodevatt-dev-mod, kind: developed_by, from: test-nodevatt-mod, to: test-nodevatt-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nodevatt-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-nodevatt-dev-orig, kind: developed_by, from: test-nodevatt-orig, to: test-nodevatt-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nodevatt-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noboth-df, kind: derived_from, from: test-noboth-mod, to: test-noboth-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noboth-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noboth-dev-mod, kind: developed_by, from: test-noboth-mod, to: test-noboth-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noboth-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noboth-dev-orig, kind: developed_by, from: test-noboth-orig, to: test-noboth-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noboth-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noctrl-df, kind: derived_from, from: test-noctrl-mod, to: test-noctrl-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noctrl-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noctrl-dev-mod, kind: developed_by, from: test-noctrl-mod, to: test-noctrl-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noctrl-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noctrl-dev-orig, kind: developed_by, from: test-noctrl-orig, to: test-noctrl-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noctrl-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noctrl-pa, kind: controls, from: test-noctrl-p, to: test-noctrl-a, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noctrl-pa", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-upctrl-df, kind: derived_from, from: test-upctrl-mod, to: test-upctrl-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-upctrl-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-upctrl-dev-mod, kind: developed_by, from: test-upctrl-mod, to: test-upctrl-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-upctrl-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-upctrl-dev-orig, kind: developed_by, from: test-upctrl-orig, to: test-upctrl-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-upctrl-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-upctrl-pa, kind: controls, from: test-upctrl-p, to: test-upctrl-a, means: synthetic board appointment, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-upctrl-pa", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-twodev-df, kind: derived_from, from: test-twodev-mod, to: test-twodev-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-twodev-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-twodev-dev-mod, kind: developed_by, from: test-twodev-mod, to: test-twodev-a1, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-twodev-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-twodev-dev-orig, kind: developed_by, from: test-twodev-orig, to: test-twodev-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-twodev-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-twodev-dev-mod-2, kind: developed_by, from: test-twodev-mod, to: test-twodev-a2, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-twodev-dev-mod-2", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-nodev-df, kind: derived_from, from: test-nodev-mod, to: test-nodev-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nodev-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-nodev-dev-mod, kind: developed_by, from: test-nodev-mod, to: test-nodev-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-nodev-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provother-df, kind: derived_from, from: test-provother-mod, to: test-provother-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provother-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provother-dev-mod, kind: developed_by, from: test-provother-mod, to: test-provother-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provother-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provother-dev-orig, kind: developed_by, from: test-provother-orig, to: test-provother-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provother-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provother-prov-orig, kind: provided_by, from: test-provother-orig, to: test-provother-c, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provother-prov-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provsame-df, kind: derived_from, from: test-provsame-mod, to: test-provsame-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provsame-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provsame-dev-mod, kind: developed_by, from: test-provsame-mod, to: test-provsame-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provsame-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provsame-dev-orig, kind: developed_by, from: test-provsame-orig, to: test-provsame-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provsame-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provsame-prov-orig, kind: provided_by, from: test-provsame-orig, to: test-provsame-c, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provsame-prov-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provown-df, kind: derived_from, from: test-provown-mod, to: test-provown-orig, method: fine_tune, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provown-df", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provown-dev-mod, kind: developed_by, from: test-provown-mod, to: test-provown-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provown-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provown-dev-orig, kind: developed_by, from: test-provown-orig, to: test-provown-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provown-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-provown-prov-mod, kind: provided_by, from: test-provown-mod, to: test-provown-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-provown-prov-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noderived-dev-mod, kind: developed_by, from: test-noderived-mod, to: test-noderived-a, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noderived-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: e-noderived-dev-orig, kind: developed_by, from: test-noderived-orig, to: test-noderived-b, evidence: {grade: documented, source_ref: "synthetic: https://example.org/e-noderived-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+attestations:
+  - {id: att-distinct-dev-mod, scope: developers, subject: test-distinct-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-distinct-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-distinct-dev-orig, scope: developers, subject: test-distinct-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-distinct-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-distinct-ctrl-a, scope: controllers, subject: test-distinct-a, coverage: direct, evidence: {grade: declared, source_ref: "synthetic: https://example.org/att-distinct-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-distinct-ctrl-b, scope: controllers, subject: test-distinct-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-distinct-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-same-dev-mod, scope: developers, subject: test-same-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-same-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-same-dev-orig, scope: developers, subject: test-same-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-same-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-same-ctrl-a, scope: controllers, subject: test-same-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-same-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-actrlb-dev-mod, scope: developers, subject: test-actrlb-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-actrlb-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-actrlb-dev-orig, scope: developers, subject: test-actrlb-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-actrlb-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-actrlb-ctrl-a, scope: controllers, subject: test-actrlb-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-actrlb-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-actrlb-ctrl-b, scope: controllers, subject: test-actrlb-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-actrlb-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-bctrla-dev-mod, scope: developers, subject: test-bctrla-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-bctrla-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-bctrla-dev-orig, scope: developers, subject: test-bctrla-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-bctrla-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-bctrla-ctrl-a, scope: controllers, subject: test-bctrla-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-bctrla-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-bctrla-ctrl-b, scope: controllers, subject: test-bctrla-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-bctrla-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-chain-dev-mod, scope: developers, subject: test-chain-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-chain-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-chain-dev-orig, scope: developers, subject: test-chain-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-chain-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-chain-ctrl-a, scope: controllers, subject: test-chain-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-chain-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-chain-ctrl-x, scope: controllers, subject: test-chain-x, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-chain-ctrl-x", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-chain-ctrl-b, scope: controllers, subject: test-chain-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-chain-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-dev-mod, scope: developers, subject: test-common-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-dev-orig, scope: developers, subject: test-common-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-ctrl-a, scope: controllers, subject: test-common-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-ctrl-b, scope: controllers, subject: test-common-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-ctrl-g, scope: controllers, subject: test-common-g, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-ctrl-g", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-ctrl-h, scope: controllers, subject: test-common-h, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-ctrl-h", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-common-ctrl-k, scope: controllers, subject: test-common-k, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-common-ctrl-k", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-strong-dev-mod, scope: developers, subject: test-strong-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-strong-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-strong-dev-orig, scope: developers, subject: test-strong-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-strong-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-strong-ctrl-a, scope: controllers, subject: test-strong-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-strong-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-strong-ctrl-b, scope: controllers, subject: test-strong-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-strong-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-strong-ctrl-x, scope: controllers, subject: test-strong-x, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-strong-ctrl-x", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-owns-dev-mod, scope: developers, subject: test-owns-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-owns-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-owns-dev-orig, scope: developers, subject: test-owns-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-owns-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-owns-ctrl-a, scope: controllers, subject: test-owns-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-owns-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-owns-ctrl-b, scope: controllers, subject: test-owns-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-owns-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodevatt-dev-mod, scope: developers, subject: test-nodevatt-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodevatt-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodevatt-ctrl-a, scope: controllers, subject: test-nodevatt-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodevatt-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodevatt-ctrl-b, scope: controllers, subject: test-nodevatt-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodevatt-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noboth-dev-mod, scope: developers, subject: test-noboth-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noboth-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noboth-ctrl-a, scope: controllers, subject: test-noboth-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noboth-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noctrl-dev-mod, scope: developers, subject: test-noctrl-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noctrl-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noctrl-dev-orig, scope: developers, subject: test-noctrl-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noctrl-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noctrl-ctrl-a, scope: controllers, subject: test-noctrl-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noctrl-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noctrl-ctrl-b, scope: controllers, subject: test-noctrl-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noctrl-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-upctrl-dev-mod, scope: developers, subject: test-upctrl-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-upctrl-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-upctrl-dev-orig, scope: developers, subject: test-upctrl-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-upctrl-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-upctrl-ctrl-b, scope: controllers, subject: test-upctrl-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-upctrl-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-upctrl-ctrl-a, scope: controllers, subject: test-upctrl-a, coverage: upstream, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-upctrl-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-twodev-dev-mod, scope: developers, subject: test-twodev-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-twodev-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-twodev-dev-orig, scope: developers, subject: test-twodev-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-twodev-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-twodev-ctrl-a1, scope: controllers, subject: test-twodev-a1, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-twodev-ctrl-a1", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-twodev-ctrl-a2, scope: controllers, subject: test-twodev-a2, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-twodev-ctrl-a2", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-twodev-ctrl-b, scope: controllers, subject: test-twodev-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-twodev-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodev-dev-mod, scope: developers, subject: test-nodev-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodev-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodev-dev-orig, scope: developers, subject: test-nodev-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodev-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-nodev-ctrl-a, scope: controllers, subject: test-nodev-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-nodev-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provother-dev-mod, scope: developers, subject: test-provother-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provother-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provother-dev-orig, scope: developers, subject: test-provother-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provother-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provother-ctrl-a, scope: controllers, subject: test-provother-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provother-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provother-ctrl-b, scope: controllers, subject: test-provother-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provother-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provother-ctrl-c, scope: controllers, subject: test-provother-c, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provother-ctrl-c", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provsame-dev-mod, scope: developers, subject: test-provsame-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provsame-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provsame-dev-orig, scope: developers, subject: test-provsame-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provsame-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provsame-ctrl-a, scope: controllers, subject: test-provsame-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provsame-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provsame-ctrl-c, scope: controllers, subject: test-provsame-c, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provsame-ctrl-c", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provown-dev-mod, scope: developers, subject: test-provown-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provown-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provown-dev-orig, scope: developers, subject: test-provown-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provown-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provown-ctrl-a, scope: controllers, subject: test-provown-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provown-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-provown-ctrl-b, scope: controllers, subject: test-provown-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-provown-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noderived-dev-mod, scope: developers, subject: test-noderived-mod, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noderived-dev-mod", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noderived-dev-orig, scope: developers, subject: test-noderived-orig, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noderived-dev-orig", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noderived-ctrl-a, scope: controllers, subject: test-noderived-a, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noderived-ctrl-a", recorded_by: user, recorded_on: 2026-11-01}}
+  - {id: att-noderived-ctrl-b, scope: controllers, subject: test-noderived-b, coverage: direct, evidence: {grade: documented, source_ref: "synthetic: https://example.org/att-noderived-ctrl-b", recorded_by: user, recorded_on: 2026-11-01}}

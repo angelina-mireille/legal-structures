@@ -9,6 +9,7 @@ Regimes are shown side by side. This memo draws no conclusion across regimes.
 ### [EU-AIA-GPAI-PARA60] Commission GPAI guidelines, indicative criterion for a downstream modifier becoming provider (para 60, with para 61)
 
 - [EU-AIA-GPAI-PARA60] Result: DOES_NOT_APPLY (TEST_NOT_MET). On the facts supplied, the test in this rule is not met.
+- [EU-AIA-GPAI-PARA60] All 2 readings of this rule give this result.
 - [EU-AIA-GPAI-PARA60] Decisive facts (removing any one would change the result): model.modification_compute_over_one_third_original (FALSE, documented).
 - [EU-AIA-GPAI-PARA60] This rule is based on guidance that describes itself as not binding. v0 expresses no view on the legal effect of that guidance.
 - [EU-AIA-GPAI-PARA60] Source: Commission GPAI guidelines, C(2025) 7719 final, paras 60 and 61 (p. 17), https://ec.europa.eu/newsroom/dae/redirection/document/118340 (source record ec-gpai-guidelines-en). Verification: verified, last checked 2026-12-07.

@@ -1,30 +1,59 @@
 id: EU-AIA-GPAI-PARA60
-version: 1.0.0
+version: 2.0.0
 regime: EU-AIA
 title: "Commission GPAI guidelines, indicative criterion for a downstream modifier becoming provider (para 60, with para 61)"
 law_status: guidance
 applies_to: model
 binding: null
-trigger:
-  any:
-    - all:
-        - any:
-            - fact: model.original_compute_communicated_or_published
-            - fact: model.original_compute_estimated_by_modifier
-        - fact: model.modification_compute_over_one_third_original
-    - all:
-        - not:
-            fact: model.original_compute_communicated_or_published
-        - not:
-            fact: model.original_compute_estimated_by_modifier
+interpretations:
+  - id: narrow
+    summary: "A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider, if either controls the other, or if a third entity controls both."
+    trigger:
+      all:
+        - fact: model.developer_distinct_from_original_developer
         - any:
             - all:
-                - fact: model.original_has_systemic_risk
-                - fact: model.modification_compute_over_one_third_high_impact_threshold
+                - any:
+                    - fact: model.original_compute_communicated_or_published
+                    - fact: model.original_compute_estimated_by_modifier
+                - fact: model.modification_compute_over_one_third_original
             - all:
                 - not:
-                    fact: model.original_has_systemic_risk
-                - fact: model.modification_compute_over_one_third_general_purpose_threshold
+                    fact: model.original_compute_communicated_or_published
+                - not:
+                    fact: model.original_compute_estimated_by_modifier
+                - any:
+                    - all:
+                        - fact: model.original_has_systemic_risk
+                        - fact: model.modification_compute_over_one_third_high_impact_threshold
+                    - all:
+                        - not:
+                            fact: model.original_has_systemic_risk
+                        - fact: model.modification_compute_over_one_third_general_purpose_threshold
+  - id: broad
+    summary: "A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider. That either controls the other, or that a third entity controls both, does not by itself take it outside paragraph 57."
+    trigger:
+      all:
+        - fact: model.developer_different_entity_from_original_developer
+        - any:
+            - all:
+                - any:
+                    - fact: model.original_compute_communicated_or_published
+                    - fact: model.original_compute_estimated_by_modifier
+                - fact: model.modification_compute_over_one_third_original
+            - all:
+                - not:
+                    fact: model.original_compute_communicated_or_published
+                - not:
+                    fact: model.original_compute_estimated_by_modifier
+                - any:
+                    - all:
+                        - fact: model.original_has_systemic_risk
+                        - fact: model.modification_compute_over_one_third_high_impact_threshold
+                    - all:
+                        - not:
+                            fact: model.original_has_systemic_risk
+                        - fact: model.modification_compute_over_one_third_general_purpose_threshold
 effect: INDICATIVE_CRITERION_MET_PARA_60
 unless: []
 citation:
@@ -61,6 +90,6 @@ counsel_flags:
   - id: gpai_model_convention
     text: "Paragraph 60 of the guidelines concerns a downstream modifier of a general-purpose AI model. Article 3(63) of the AI Act defines a \"general-purpose AI model\", and paragraph 17 of the guidelines sets out \"an indicative criterion for a model to be considered a general-purpose AI model\". v0 treats the original model, and a model derived from it, as general-purpose AI models, and does not assess whether either meets that definition or that criterion. This is a modelling convention, not a conclusion."
   - id: downstream_modifier
-    text: "Paragraph 57 of the guidelines refers to downstream actors \"distinct from the original provider and not acting on its behalf\" that may modify a general-purpose AI model. v0 treats the developer of the modified model as a downstream modifier. v0 does not assess whether that developer is distinct from the provider of the original model or acts on that provider's behalf. This is a modelling convention, not a conclusion."
+    text: "Paragraph 57 of the guidelines refers to downstream actors \"distinct from the original provider and not acting on its behalf\" that may modify a general-purpose AI model. Footnote 13 states: \"Whether it is the original provider or a downstream actor who modifies the general-purpose AI model must be assessed on a case-by-case basis.\" It adds: \"An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API.\" v0 does not make that case-by-case assessment, and does not assess who controls a model's weights. Instead, as a modelling convention, v0 treats the developer of the modified model as the downstream modifier, and the developer of the original model as the original provider. If either model is recorded as provided by an entity other than its developer, v0 does not assess which of them is the provider, and treats whether the downstream modifier is within paragraph 57 as unknown. Otherwise, under both interpretations, v0 treats the downstream modifier as within paragraph 57 only if the developers of both models are fully recorded, each model has a single developer, and the two developers are different entities. Under the narrow interpretation, v0 also treats the downstream modifier as outside paragraph 57 if the two developers are linked by recorded control: that is, if recorded control relationships show that either controls the other or that a third entity controls both. Ownership without recorded control does not link them. Under the narrow interpretation, v0 treats the downstream modifier as within paragraph 57 only if the controllers of both developers are also fully recorded. Under the broad interpretation, a recorded control relationship does not take the downstream modifier outside paragraph 57. v0 does not otherwise assess whether the downstream modifier acts on the original provider's behalf. v0 expresses no view on whether a recorded control relationship takes a downstream modifier outside paragraph 57."
   - id: timing_111_3
     text: "Article 111(3) of the AI Act requires providers of general-purpose AI models \"placed on the market before 2 August 2025\" to take the necessary steps to comply with the obligations laid down in the AI Act \"by 2 August 2027\". v0 does not assess whether or when the original model or the modified model was placed on the market, and expresses no view on whether Article 111(3) applies."

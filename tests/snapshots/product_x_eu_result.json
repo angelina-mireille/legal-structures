@@ -4,6 +4,16 @@
   "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.",
   "facts": [
     {
+      "fact": "model.developer_different_entity_from_original_developer",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
+      "fact": "model.developer_distinct_from_original_developer",
+      "value": "true",
+      "grade": "declared"
+    },
+    {
       "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
       "value": "false",
       "grade": "documented"
@@ -37,7 +47,7 @@
   "rules_in_pack": [
     {
       "id": "EU-AIA-GPAI-PARA60",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "regime": "EU-AIA",
       "law_status": "guidance",
       "verification_status": "verified",
@@ -170,110 +180,257 @@
               ],
               "facts_to_confirm": [],
               "questions": [],
-              "interpretations": [],
-              "readings_agree": null,
-              "exemptions_pending": [],
-              "evaluation": {
-                "rule_id": "EU-AIA-GPAI-PARA60",
-                "binding": null,
-                "bound": "true",
-                "trigger": {
-                  "value": "false",
-                  "leaves": [
-                    {
-                      "fact": "model.original_compute_communicated_or_published",
-                      "supplied": {
-                        "value": "true",
-                        "grade": "declared"
-                      },
-                      "min_grade": null,
-                      "value": "true",
-                      "reason": "ok"
-                    },
-                    {
-                      "fact": "model.original_compute_estimated_by_modifier",
-                      "supplied": {
-                        "value": "unknown",
-                        "grade": null
-                      },
-                      "min_grade": null,
-                      "value": "unknown",
-                      "reason": "missing"
-                    },
-                    {
-                      "fact": "model.modification_compute_over_one_third_original",
-                      "supplied": {
-                        "value": "false",
-                        "grade": "documented"
-                      },
-                      "min_grade": null,
+              "interpretations": [
+                {
+                  "interpretation_id": "broad",
+                  "outcome": "does_not_apply",
+                  "reason": "test_not_met",
+                  "direction": null,
+                  "decisive_facts": [
+                    "model.modification_compute_over_one_third_original"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "EU-AIA-GPAI-PARA60",
+                    "binding": null,
+                    "bound": "true",
+                    "trigger": {
                       "value": "false",
-                      "reason": "ok"
+                      "leaves": [
+                        {
+                          "fact": "model.developer_different_entity_from_original_developer",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_communicated_or_published",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_estimated_by_modifier",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_original",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_communicated_or_published",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_estimated_by_modifier",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.original_has_systemic_risk",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_high_impact_threshold",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_has_systemic_risk",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        }
+                      ]
                     },
-                    {
-                      "fact": "model.original_compute_communicated_or_published",
-                      "supplied": {
-                        "value": "true",
-                        "grade": "declared"
-                      },
-                      "min_grade": null,
-                      "value": "true",
-                      "reason": "ok"
-                    },
-                    {
-                      "fact": "model.original_compute_estimated_by_modifier",
-                      "supplied": {
-                        "value": "unknown",
-                        "grade": null
-                      },
-                      "min_grade": null,
-                      "value": "unknown",
-                      "reason": "missing"
-                    },
-                    {
-                      "fact": "model.original_has_systemic_risk",
-                      "supplied": {
-                        "value": "unknown",
-                        "grade": null
-                      },
-                      "min_grade": null,
-                      "value": "unknown",
-                      "reason": "missing"
-                    },
-                    {
-                      "fact": "model.modification_compute_over_one_third_high_impact_threshold",
-                      "supplied": {
-                        "value": "false",
-                        "grade": "documented"
-                      },
-                      "min_grade": null,
-                      "value": "false",
-                      "reason": "ok"
-                    },
-                    {
-                      "fact": "model.original_has_systemic_risk",
-                      "supplied": {
-                        "value": "unknown",
-                        "grade": null
-                      },
-                      "min_grade": null,
-                      "value": "unknown",
-                      "reason": "missing"
-                    },
-                    {
-                      "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
-                      "supplied": {
-                        "value": "false",
-                        "grade": "documented"
-                      },
-                      "min_grade": null,
-                      "value": "false",
-                      "reason": "ok"
-                    }
-                  ]
+                    "value": "false"
+                  },
+                  "relevance_capped": false
                 },
-                "value": "false"
-              },
+                {
+                  "interpretation_id": "narrow",
+                  "outcome": "does_not_apply",
+                  "reason": "test_not_met",
+                  "direction": null,
+                  "decisive_facts": [
+                    "model.modification_compute_over_one_third_original"
+                  ],
+                  "facts_to_confirm": [],
+                  "questions": [],
+                  "evaluation": {
+                    "rule_id": "EU-AIA-GPAI-PARA60",
+                    "binding": null,
+                    "bound": "true",
+                    "trigger": {
+                      "value": "false",
+                      "leaves": [
+                        {
+                          "fact": "model.developer_distinct_from_original_developer",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_communicated_or_published",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_estimated_by_modifier",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_original",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_communicated_or_published",
+                          "supplied": {
+                            "value": "true",
+                            "grade": "declared"
+                          },
+                          "min_grade": null,
+                          "value": "true",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_compute_estimated_by_modifier",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.original_has_systemic_risk",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_high_impact_threshold",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        },
+                        {
+                          "fact": "model.original_has_systemic_risk",
+                          "supplied": {
+                            "value": "unknown",
+                            "grade": null
+                          },
+                          "min_grade": null,
+                          "value": "unknown",
+                          "reason": "missing"
+                        },
+                        {
+                          "fact": "model.modification_compute_over_one_third_general_purpose_threshold",
+                          "supplied": {
+                            "value": "false",
+                            "grade": "documented"
+                          },
+                          "min_grade": null,
+                          "value": "false",
+                          "reason": "ok"
+                        }
+                      ]
+                    },
+                    "value": "false"
+                  },
+                  "relevance_capped": false
+                }
+              ],
+              "readings_agree": true,
+              "exemptions_pending": [],
+              "evaluation": null,
               "relevance_capped": false
             },
             "exemptions": [],

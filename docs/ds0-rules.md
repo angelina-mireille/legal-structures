@@ -911,8 +911,10 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Role: top-level
 - applies_to: model
 - Title: Commission GPAI guidelines, indicative criterion for a downstream modifier becoming provider (para 60, with para 61)
-- Test in words: Indicative criterion (para 60, with para 61). The criterion is met if the modification's training compute is greater than a third of a comparison figure. The comparison figure is the original model's training compute if it is recorded that the provider of the original model communicated that figure to the modifier, that it has been published, or that the modifier holds an estimate of it made as Sections A.1 and A.2 of the guidelines' Annex describe. Otherwise, it is 10^25 FLOP if it is recorded that the original model meets the systemic-risk proxy (flag systemic_risk_proxy), and 10^23 FLOP if it is recorded that it does not. v0 reports only whether this indicative criterion is met and does not build the para 59 test (EU-AIA-GPAI-PARA59). The guidelines describe themselves as not binding (para 9).
-- Interpretations: none
+- Test in words: Indicative criterion (para 60, with para 61). The criterion is met if the modification's training compute is greater than a third of a comparison figure. The comparison figure is the original model's training compute if it is recorded that the provider of the original model communicated that figure to the modifier, that it has been published, or that the modifier holds an estimate of it made as Sections A.1 and A.2 of the guidelines' Annex describe. Otherwise, it is 10^25 FLOP if it is recorded that the original model meets the systemic-risk proxy (flag systemic_risk_proxy), and 10^23 FLOP if it is recorded that it does not. v0 also requires that the developer of the modified model and the developer of the original model are recorded as different entities, with the developers of both models fully recorded (flag downstream_modifier). Under the narrow interpretation, v0 further requires that the two developers are not linked by recorded control, with the controllers of both fully recorded. v0 reports only whether this indicative criterion is met and does not build the para 59 test (EU-AIA-GPAI-PARA59). The guidelines describe themselves as not binding (para 9).
+- Interpretations:
+  - narrow: A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider, if either controls the other, or if a third entity controls both.
+  - broad: A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider. That either controls the other, or that a third entity controls both, does not by itself take it outside paragraph 57.
 - Binding: none
 - Exemptions: none
 - Effect: INDICATIVE_CRITERION_MET_PARA_60
@@ -954,8 +956,8 @@ Quote convention: each quote block is the entry's Text field copied character fo
     These guidelines are not binding for providers of general-purpose AI models; an authoritative interpretation of the AI Act may only be given by the Court of Justice of the European Union (‘CJEU’).
     ```
 
-- Facts read: model.original_compute_communicated_or_published, model.original_compute_estimated_by_modifier, model.original_has_systemic_risk, model.modification_compute_over_one_third_original, model.modification_compute_over_one_third_high_impact_threshold, model.modification_compute_over_one_third_general_purpose_threshold
-- Verification: verified by AM, 2026-12-07 (D222)
+- Facts read: model.original_compute_communicated_or_published, model.original_compute_estimated_by_modifier, model.original_has_systemic_risk, model.modification_compute_over_one_third_original, model.modification_compute_over_one_third_high_impact_threshold, model.modification_compute_over_one_third_general_purpose_threshold, model.developer_distinct_from_original_developer (narrow), model.developer_different_entity_from_original_developer (broad)
+- Verification: verified by AM, 2026-12-07 (D222, D234)
 - Effective: from 19 November 2025; no publication date; no end date (D221)
 - Open points:
   - The guidelines describe themselves as not binding (quote "Guidelines para 9, first sentence"). The rule has law_status "guidance" (D192) and the counsel flag guidance_not_binding.

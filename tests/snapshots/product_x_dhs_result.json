@@ -87,7 +87,7 @@
   "rules_in_pack": [
     {
       "id": "EU-AIA-GPAI-PARA60",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "regime": "EU-AIA",
       "law_status": "guidance",
       "verification_status": "verified",

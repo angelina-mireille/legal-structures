@@ -1,11 +1,13 @@
-"""Tests for rules/EU-AIA-GPAI-PARA60.yaml (DS5b-rule step 2).
+"""Tests for rules/EU-AIA-GPAI-PARA60.yaml (DS5b-rule step 2; version 2.0.0, DS5c).
 
 The rule file is pinned field by field against copies of the approved texts (AM,
-7 December 2026), held here: title (A1), citation.primary (A2), effective.basis (A3) and
-the counsel flags F1-F10, byte for byte. They contain double quotes and the guidelines'
-typographic quotation marks, so test_rule_pack.py's straight-quote test does not cover them.
-The rule reads six facts, some in two leaves, so it leaves the relevance shortcut (D204,
-D205): its relevance is checked here against a truth table written in this test. The
+7 December 2026), held here: title (A1), citation.primary (A2), effective.basis (A3), the
+counsel flags F1-F10 and the interpretation summaries S1 and S2, byte for byte. They contain
+double quotes and the guidelines' typographic quotation marks, so test_rule_pack.py's
+straight-quote test does not cover them.
+Each interpretation reads seven facts, some in two leaves, so it leaves the relevance
+shortcut (D204, D205): its relevance is checked here against a truth table written in this
+test, for each interpretation with its own fact. The two interpretations together read eight. The
 register's model. table is pinned to EU_FACT_SPECS.
 """
 
@@ -37,6 +39,10 @@ O = "model.modification_compute_over_one_third_original"  # noqa: E741
 H = "model.modification_compute_over_one_third_high_impact_threshold"
 G = "model.modification_compute_over_one_third_general_purpose_threshold"
 SIX = (K1, K2, P, O, H, G)
+D = "model.developer_distinct_from_original_developer"
+E = "model.developer_different_entity_from_original_developer"
+SEVEN = (*SIX, D)  # D stands for the interpretation's own fact in the truth tables
+OWN = {"narrow": D, "broad": E}
 
 T, F, U = TriValue.TRUE, TriValue.FALSE, TriValue.UNKNOWN
 
@@ -178,12 +184,30 @@ FLAGS: tuple[tuple[str, str], ...] = (
     ),
     (
         "downstream_modifier",
-        'Paragraph 57 of the guidelines refers to downstream actors "distinct from the'
-        ' original provider and not acting on its behalf" that may modify a general-purpose AI'
-        " model. v0 treats the developer of the modified model as a downstream modifier. v0"
-        " does not assess whether that developer is distinct from the provider of the"
-        " original model or acts on that provider's behalf. This is a modelling convention,"
-        " not a conclusion.",
+        'Paragraph 57 of the guidelines refers to downstream actors "distinct from the original'
+        ' provider and not acting on its behalf" that may modify a general-purpose AI model.'
+        ' Footnote 13 states: "Whether it is the original provider or a downstream actor who'
+        ' modifies the general-purpose AI model must be assessed on a case-by-case basis." It'
+        ' adds: "An important factor in this assessment may be who has the control over the'
+        ' model’s weights, for example, in case of fine-tuning via API." v0 does not make that'
+        " case-by-case assessment, and does not assess who controls a model's weights. Instead,"
+        " as a modelling convention, v0 treats the developer of the modified model as the"
+        " downstream modifier, and the developer of the original model as the original provider."
+        " If either model is recorded as provided by an entity other than its developer, v0 does"
+        " not assess which of them is the provider, and treats whether the downstream modifier is"
+        " within paragraph 57 as unknown. Otherwise, under both interpretations, v0 treats the"
+        " downstream modifier as within paragraph 57 only if the developers of both models are"
+        " fully recorded, each model has a single developer, and the two developers are different"
+        " entities. Under the narrow interpretation, v0 also treats the downstream modifier as"
+        " outside paragraph 57 if the two developers are linked by recorded control: that is, if"
+        " recorded control relationships show that either controls the other or that a third"
+        " entity controls both. Ownership without recorded control does not link them. Under the"
+        " narrow interpretation, v0 treats the downstream modifier as within paragraph 57 only if"
+        " the controllers of both developers are also fully recorded. Under the broad"
+        " interpretation, a recorded control relationship does not take the downstream modifier"
+        " outside paragraph 57. v0 does not otherwise assess whether the downstream modifier acts"
+        " on the original provider's behalf. v0 expresses no view on whether a recorded control"
+        " relationship takes a downstream modifier outside paragraph 57.",
     ),
     (
         "timing_111_3",
@@ -195,7 +219,7 @@ FLAGS: tuple[tuple[str, str], ...] = (
     ),
 )
 
-TRIGGER = {
+CRITERION = {
     "any": (
         {"all": ({"any": ({"fact": K1}, {"fact": K2})}, {"fact": O})},
         {
@@ -211,6 +235,25 @@ TRIGGER = {
             )
         },
     )
+}
+INTERPRETATIONS = {
+    "narrow": {"all": ({"fact": D}, CRITERION)},
+    "broad": {"all": ({"fact": E}, CRITERION)},
+}
+
+# Interpretation summaries (S1, S2), exact.
+SUMMARIES = {
+    "narrow": (
+        "A downstream modifier is not 'distinct from the original provider and not acting on its"
+        " behalf' if it is the same entity as the original provider, if either controls the"
+        " other, or if a third entity controls both."
+    ),
+    "broad": (
+        "A downstream modifier is not 'distinct from the original provider and not acting on its"
+        " behalf' if it is the same entity as the original provider. That either controls the"
+        " other, or that a third entity controls both, does not by itself take it outside"
+        " paragraph 57."
+    ),
 }
 
 
@@ -236,17 +279,17 @@ def strip_grades(expr: object) -> object:
     return expr
 
 
-def trigger(k1: bool, k2: bool, p: bool, o: bool, h: bool, g: bool) -> bool:
+def trigger(k1: bool, k2: bool, p: bool, o: bool, h: bool, g: bool, d: bool) -> bool:
     """The trigger in two-valued logic, written here independently of the rule file."""
-    return ((k1 or k2) and o) or (not k1 and not k2 and ((p and h) or (not p and g)))
+    return d and (((k1 or k2) and o) or (not k1 and not k2 and ((p and h) or (not p and g))))
 
 
 def completions(values: dict[str, TriValue]) -> list[dict[str, bool]]:
     """Every TRUE/FALSE assignment of the unknown facts, the known ones kept."""
-    unknown = [f for f in SIX if values[f] is U]
+    unknown = [f for f in SEVEN if values[f] is U]
     found = []
     for bits in itertools.product((True, False), repeat=len(unknown)):
-        assignment = {f: values[f] is T for f in SIX}
+        assignment = {f: values[f] is T for f in SEVEN}
         assignment.update(zip(unknown, bits, strict=True))
         found.append(assignment)
     return found
@@ -254,7 +297,7 @@ def completions(values: dict[str, TriValue]) -> list[dict[str, bool]]:
 
 def truth_value(values: dict[str, TriValue]) -> TriValue:
     """TRUE or FALSE if every completion agrees, else UNKNOWN (D205)."""
-    results = {trigger(*(c[f] for f in SIX)) for c in completions(values)}
+    results = {trigger(*(c[f] for f in SEVEN)) for c in completions(values)}
     if results == {True}:
         return T
     return F if results == {False} else U
@@ -264,10 +307,10 @@ def truth_relevant(values: dict[str, TriValue]) -> tuple[str, ...]:
     """D1: an unknown fact is relevant if, for some completion of the others, its two values
     give different results."""
     relevant = []
-    for fact in (f for f in SIX if values[f] is U):
+    for fact in (f for f in SEVEN if values[f] is U):
         for c in completions(values):
             on, off = dict(c, **{fact: True}), dict(c, **{fact: False})
-            if trigger(*(on[f] for f in SIX)) != trigger(*(off[f] for f in SIX)):
+            if trigger(*(on[f] for f in SEVEN)) != trigger(*(off[f] for f in SEVEN)):
                 relevant.append(fact)
                 break
     return tuple(sorted(relevant))
@@ -285,19 +328,20 @@ def facts_of(values: dict[str, TriValue]) -> dict[str, Fact]:
 
 
 def test_fields() -> None:
-    """id, version, regime, applies_to, law_status, effect; no binding, unless, clock,
-    interpretations; no min_grade on any leaf."""
+    """id, version, regime, applies_to, law_status, effect; no binding, unless, clock or
+    top-level trigger (two interpretations instead); no min_grade on any leaf."""
     rule = eu_rule()
     assert (rule.id, rule.version, rule.regime, rule.applies_to, rule.law_status) == (
         RULE_ID,
-        "1.0.0",
+        "2.0.0",
         "EU-AIA",
         "model",
         "guidance",
     )
     assert rule.effect == "INDICATIVE_CRITERION_MET_PARA_60"
-    assert (rule.binding, rule.unless, rule.clock, rule.interpretations) == (None, (), None, None)
-    assert "min_grade" not in str(rule.trigger.model_dump(exclude_none=True))  # type: ignore[union-attr]
+    assert (rule.binding, rule.unless, rule.clock, rule.trigger) == (None, (), None, None)
+    for item in rule.interpretations or ():
+        assert "min_grade" not in str(item.trigger.model_dump(exclude_none=True))
 
 
 def test_title() -> None:
@@ -342,23 +386,35 @@ def test_verification() -> None:
     assert EU_RULES_VERIFIED == date(2026, 12, 7)
 
 
-def test_trigger_shape() -> None:
-    """The trigger is exactly the approved shape."""
-    dumped = eu_rule().trigger.model_dump(by_alias=True, exclude_none=True)  # type: ignore[union-attr]
-    assert strip_grades(dumped) == strip_grades(TRIGGER)
+def test_interpretations() -> None:
+    """Two interpretations, narrow then broad: each summary (S1, S2) byte for byte, and each
+    trigger exactly the approved shape (its own fact AND the DS5b-rule criterion)."""
+    items = eu_rule().interpretations or ()
+    assert [item.id for item in items] == ["narrow", "broad"]
+    for item in items:
+        assert item.summary.encode("utf-8") == SUMMARIES[item.id].encode("utf-8"), item.id
+        dumped = item.trigger.model_dump(by_alias=True, exclude_none=True)
+        assert strip_grades(dumped) == strip_grades(INTERPRETATIONS[item.id]), item.id
 
 
-def test_reads_six_distinct_facts_below_the_cap() -> None:
-    """The rule reads exactly the six EU facts: 6 distinct, below the cap of 12 (D205)."""
-    found = re.findall(r"'fact': '([a-z0-9_.]+)'", str(eu_rule().trigger.model_dump()))  # type: ignore[union-attr]
-    assert sorted(set(found)) == sorted(SIX)
-    assert len(set(found)) == 6 < 12
-    assert {spec.fact for spec in EU_FACT_SPECS} == set(found)
+def test_reads_seven_distinct_facts_per_interpretation() -> None:
+    """Each interpretation reads 7 distinct facts, the six criterion facts and its own, below
+    the cap of 12 (D205); across the rule, the 8 EU_FACT_SPECS facts."""
+    across: set[str] = set()
+    for item in eu_rule().interpretations or ():
+        found = set(re.findall(r"'fact': '([a-z0-9_.]+)'", str(item.trigger.model_dump())))
+        assert sorted(found) == sorted((*SIX, OWN[item.id])), item.id
+        assert len(found) == 7 < 12
+        across |= found
+    assert len(across) == 8
+    assert {spec.fact for spec in EU_FACT_SPECS} == across
 
 
 # ---- Relevance against the truth table -------------------------------------------------------
 
-# (K1, K2, P, original, high-impact, general-purpose) -> expected value and relevant facts.
+# (K1, K2, P, original, high-impact, general-purpose) -> expected value and relevant facts,
+# each run for each interpretation with its own fact (D) TRUE (DS5c): the values and
+# questions are those of the criterion alone.
 COMBINATIONS: dict[str, tuple[tuple[TriValue, ...], TriValue, tuple[str, ...]]] = {
     "1 all unknown": ((U, U, U, U, U, U), U, tuple(sorted(SIX))),
     "2 K1 true, original unknown (EU7)": ((T, U, U, U, F, F), U, (O,)),
@@ -381,18 +437,114 @@ COMBINATIONS: dict[str, tuple[tuple[TriValue, ...], TriValue, tuple[str, ...]]] 
 OUTCOME_OF = {T: Outcome.APPLIES, F: Outcome.DOES_NOT_APPLY, U: Outcome.INSUFFICIENT_FACTS}
 
 
-@pytest.mark.parametrize("name", list(COMBINATIONS))
-def test_relevance_equals_truth_table(name: str) -> None:
-    """The rule's value and relevant facts equal the truth table written here, and both equal
-    the pinned expectation; assess_rule's outcome and questions follow them."""
-    row, expected_value, expected_relevant = COMBINATIONS[name]
-    values = dict(zip(SIX, row, strict=True))
-    assert (truth_value(values), truth_relevant(values)) == (expected_value, expected_relevant)
-    pack, facts = load_pack(), facts_of(values)
-    assert relevant_facts(RULE_ID, pack, facts) == expected_relevant
+def reading_facts(values: dict[str, TriValue], reading: str) -> dict[str, Fact]:
+    """The truth-table values as facts for one interpretation: D becomes that reading's own
+    fact; the other reading's fact is supplied TRUE, so it does not change that reading."""
+    own, other = OWN[reading], OWN["broad" if reading == "narrow" else "narrow"]
+    named = {(own if f == D else f): v for f, v in values.items()}
+    return facts_of(named | {other: T})
+
+
+def own_names(facts: tuple[str, ...], reading: str) -> tuple[str, ...]:
+    """facts with D replaced by the reading's own fact, sorted."""
+    return tuple(sorted(OWN[reading] if f == D else f for f in facts))
+
+
+def check_reading(
+    values: dict[str, TriValue], reading: str, value: TriValue, relevant: tuple[str, ...]
+) -> None:
+    """The truth table gives (value, relevant); the reading's relevant facts, outcome and
+    questions follow them, with D named as the reading's own fact."""
+    assert (truth_value(values), truth_relevant(values)) == (value, relevant)
+    pack, facts = load_pack(), reading_facts(values, reading)
+    expected = own_names(relevant, reading)
+    assert relevant_facts(RULE_ID, pack, facts, reading) == expected
     outcome = assess_rule(RULE_ID, pack, facts)
-    assert outcome.outcome == OUTCOME_OF[expected_value]
-    assert tuple(sorted(q.fact for q in outcome.questions)) == expected_relevant
+    (item,) = [i for i in outcome.interpretations if i.interpretation_id == reading]
+    assert item.outcome == OUTCOME_OF[value]
+    assert tuple(sorted(q.fact for q in item.questions)) == expected
+
+
+@pytest.mark.parametrize("reading", ["narrow", "broad"])
+@pytest.mark.parametrize("name", list(COMBINATIONS))
+def test_relevance_equals_truth_table(name: str, reading: str) -> None:
+    """With the reading's own fact TRUE: the reading's value and relevant facts equal the
+    truth table written here, and both equal the pinned expectation."""
+    row, expected_value, expected_relevant = COMBINATIONS[name]
+    values = dict(zip(SIX, row, strict=True)) | {D: T}
+    check_reading(values, reading, expected_value, expected_relevant)
+
+
+# (K1, K2, P, original, high-impact, general-purpose, D) -> expected value and relevant facts.
+COMBINATIONS_D: dict[str, tuple[tuple[TriValue, ...], TriValue, tuple[str, ...]]] = {
+    "17 D false, criterion true (EU1)": ((T, U, U, T, F, T, F), F, ()),
+    "18 D unknown, criterion true (EU1)": ((T, U, U, T, F, T, U), U, (D,)),
+    "19 D unknown, criterion false (Product X base)": ((T, U, U, F, F, F, U), F, ()),
+    "20 D unknown, criterion unknown (EU5 at 5.0e22)": ((F, F, U, U, F, T, U), U, (D, P)),
+}
+
+
+@pytest.mark.parametrize("reading", ["narrow", "broad"])
+@pytest.mark.parametrize("name", list(COMBINATIONS_D))
+def test_relevance_with_d_equals_truth_table(name: str, reading: str) -> None:
+    """With the reading's own fact FALSE or UNKNOWN: the reading's value and relevant facts
+    equal the truth table and the pinned expectation."""
+    row, expected_value, expected_relevant = COMBINATIONS_D[name]
+    check_reading(dict(zip(SEVEN, row, strict=True)), reading, expected_value, expected_relevant)
+
+
+# ---- The rule: both interpretations together ------------------------------------------------
+
+EU1 = (T, U, U, T, F, T)  # criterion TRUE
+BASE = (T, U, U, F, F, F)  # criterion FALSE (Product X base)
+NARROW_DNA = (Outcome.DOES_NOT_APPLY, ())
+NARROW_ASKS = (Outcome.INSUFFICIENT_FACTS, (D,))
+BROAD_APPLIES = (Outcome.APPLIES, ())
+
+# name -> (criterion, narrow fact D, broad fact E, rule outcome, merged questions when the
+# readings agree, {reading: (outcome, questions)} when they do not)
+RULE_COMBINATIONS: dict[str, tuple] = {
+    "1 both facts true, criterion true: agree": (EU1, T, T, Outcome.APPLIES, (), None),
+    "2 control link, criterion true: unsettled": (
+        EU1,
+        F,
+        T,
+        Outcome.UNSETTLED,
+        None,
+        {"narrow": NARROW_DNA, "broad": BROAD_APPLIES},
+    ),
+    "3 controllers not fully recorded, criterion true: unsettled": (
+        EU1,
+        U,
+        T,
+        Outcome.UNSETTLED,
+        None,
+        {"narrow": NARROW_ASKS, "broad": BROAD_APPLIES},
+    ),
+    "4 same entity, criterion true: agree": (EU1, F, F, Outcome.DOES_NOT_APPLY, (), None),
+    "5 guard, criterion true: agree": (EU1, U, U, Outcome.INSUFFICIENT_FACTS, (D, E), None),
+    "6 control link, criterion false: agree": (BASE, F, T, Outcome.DOES_NOT_APPLY, (), None),
+}
+
+
+@pytest.mark.parametrize("name", list(RULE_COMBINATIONS))
+def test_rule_outcome_over_both_interpretations(name: str) -> None:
+    """assess_rule over both interpretations: APPLIES, DOES_NOT_APPLY or INSUFFICIENT_FACTS
+    when the readings agree (with the merged questions), UNSETTLED when they do not (with each
+    reading's outcome and questions)."""
+    criterion, d, e, outcome, questions, readings = RULE_COMBINATIONS[name]
+    values = dict(zip(SIX, criterion, strict=True)) | {D: d, E: e}
+    result = assess_rule(RULE_ID, load_pack(), facts_of(values))
+    assert result.outcome == outcome
+    assert result.readings_agree is (readings is None)
+    if readings is None:
+        assert tuple(sorted(q.fact for q in result.questions)) == tuple(sorted(questions))
+    else:
+        got = {
+            i.interpretation_id: (i.outcome, tuple(sorted(q.fact for q in i.questions)))
+            for i in result.interpretations
+        }
+        assert got == readings
 
 
 # ---- The register's model. table -------------------------------------------------------------

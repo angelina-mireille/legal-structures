@@ -83,6 +83,10 @@ PINNED: tuple[tuple[str, str], ...] = (
         "sha256:a12d901ada90f5a47b46aa84d6f1453698c4af362830f73228ba951e4999088e",
     ),
     (
+        "Guidelines footnote 13, first sentence",
+        "sha256:48c6cd41c857bf5c1e9c62c29b25361afd8e08cb74350c035882e2116e27afd3",
+    ),
+    (
         "Guidelines footnote 13, second sentence",
         "sha256:ec6f567a13df61cb0b3b0d5b4e79611668d6ff5d1df6e5d62f9bf3819636a60f",
     ),
@@ -97,6 +101,10 @@ PINNED: tuple[tuple[str, str], ...] = (
     (
         "Guidelines para 57, second sentence",
         "sha256:9bbd409a3a3f8f20bf2c6d24f3c9dd4faf9a91305a59729379bdd44c76508ee0",
+    ),
+    (
+        "Guidelines para 57, third sentence",
+        "sha256:235794239f61e61d87cb395e0ecea0d77afeab43cf7adfff9a354dc8f51b064b",
     ),
     (
         "Guidelines footnote 12",
@@ -236,7 +244,7 @@ def test_field_order() -> None:
             ["Source", "Page", "Capture", "Text", "Note", "For"],
         ), heading
         checked += 1
-    assert checked == 36
+    assert checked == 38
 
 
 def test_page_format() -> None:

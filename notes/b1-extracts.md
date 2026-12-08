@@ -381,12 +381,19 @@ docs/plan.md).
 - Text: "In this case, the downstream modifier must comply with the obligations for providers of general-purpose AI models with systemic risk."
 - For: D7; brief section 6
 
+### Guidelines footnote 13, first sentence
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); footnote and page checked against the page image by AM, 2026-12-06
+- Text: "Whether it is the original provider or a downstream actor who modifies the general-purpose AI model must be assessed on a case-by-case basis."
+- For: D7; downstream modifier (flag downstream_modifier)
+
 ### Guidelines footnote 13, second sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
 - Page: PDF p.20 / printed p. 17
 - Capture: text layer (layout kept); footnote and page checked against the page image by AM, 2026-12-06
 - Text: "An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API."
-- For: Downstream design note
+- For: D7; downstream modifier (flag downstream_modifier)
 
 ### Guidelines para 7, first sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
@@ -410,6 +417,13 @@ docs/plan.md).
 - Text: "In particular, downstream actors (distinct from the original provider and not acting on its behalf) may modify a general-purpose AI model (with or without integrating it into an AI system)."
 - Note: footnote marker 13 at the end is left out.
 - For: D7; downstream modifier (modelling convention)
+
+### Guidelines para 57, third sentence
+- Source: ec-gpai-guidelines-en (retrieved 2026-10-27)
+- Page: PDF p.20 / printed p. 17
+- Capture: text layer (layout kept); paragraph number and page checked against the page image by AM, 2026-12-07
+- Text: "Nevertheless, the AI Act does not specify the conditions under which downstream modifiers should be considered the providers of the modified general-purpose AI models."
+- For: D7; downstream modifier (two interpretations)
 
 ### Guidelines footnote 12
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)

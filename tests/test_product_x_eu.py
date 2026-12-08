@@ -1,8 +1,8 @@
-"""Product X's model component under EU (DS5b-rule step 3).
+"""Product X's model component under EU (DS5b-rule step 3; DS5c step 3).
 
 component-m (kind model) is assessed against the real rule pack as of TODAY (30 November
 2026), from examples/product-x/graph.yaml and model-facts-component-m.yaml. No setting file
-is read. Variants EU1-EU7 and the fixture cases change one thing each from the base named in
+is read. Variants EU1-EU11 and the fixture cases change one thing each from the base named in
 their docstring; they are built in the test from plain data, with model-facts files written
 to tmp_path. All data is synthetic.
 """
@@ -17,10 +17,10 @@ import pytest
 import yaml
 from fixed_dates import PRODUCT_X_SETTINGS_TODAY
 from test_product_x_regimes import SCENARIOS
-from test_product_x_rules import EXAMPLE, TODAY, base_data, rule_pack
+from test_product_x_rules import EXAMPLE, TODAY, base_data, evidence, rule_pack
 
-from core.evaluator import Fact
-from core.graph import Graph, load_graph
+from core.evaluator import Fact, TriValue
+from core.graph import EvidenceGrade, Graph, load_graph
 from core.outcomes import Outcome, Reason
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
@@ -37,9 +37,11 @@ K1 = "model.original_compute_communicated_or_published"
 K2 = "model.original_compute_estimated_by_modifier"
 P = "model.original_has_systemic_risk"
 O = "model.modification_compute_over_one_third_original"  # noqa: E741
+D = "model.developer_distinct_from_original_developer"
+E = "model.developer_different_entity_from_original_developer"
 
 APPLIES, DOES_NOT_APPLY = Outcome.APPLIES, Outcome.DOES_NOT_APPLY
-INSUFFICIENT = Outcome.INSUFFICIENT_FACTS
+INSUFFICIENT, UNSETTLED = Outcome.INSUFFICIENT_FACTS, Outcome.UNSETTLED
 
 
 # ---- Runs -----------------------------------------------------------------------------------
@@ -71,9 +73,27 @@ def the_rule(result: SubjectResult) -> RuleResult:
 
 
 def outcome_of(graph: Graph, model_facts: Path) -> tuple[Outcome, tuple[str, ...]]:
-    """(outcome, sorted question facts) of the EU rule for component-m."""
+    """(outcome, sorted question facts) of the EU rule for component-m, whose two readings
+    (narrow, broad) must agree."""
     rule = the_rule(eu_run(graph, model_facts)[0])
+    assert rule.base.readings_agree is True
     return rule.outcome, tuple(sorted(q.fact for q in rule.base.questions))
+
+
+def readings_of(
+    graph: Graph, model_facts: Path
+) -> tuple[Outcome, dict[str, tuple[Outcome, tuple[str, ...]]]]:
+    """The EU rule's outcome for component-m and, per reading id, (outcome, sorted question
+    facts)."""
+    rule = the_rule(eu_run(graph, model_facts)[0])
+    readings = {
+        reading.interpretation_id: (
+            reading.outcome,
+            tuple(sorted(q.fact for q in reading.questions)),
+        )
+        for reading in rule.base.interpretations
+    }
+    return rule.outcome, readings
 
 
 # ---- Variant builders -------------------------------------------------------------------
@@ -141,6 +161,16 @@ def test_base_does_not_apply_with_no_question() -> None:
         "guidance",
     )
     assert rule.base.questions == ()
+    assert rule.base.readings_agree is True
+
+
+def test_base_developer_facts_true() -> None:
+    """Base (DS5c): both developer facts TRUE, declared. component-m's developer vendor-co and
+    base-b's developer base-dev are different entities with no recorded control link."""
+    facts = eu_facts(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS).facts
+    for name in (D, E):
+        assert facts[name].value is TriValue.TRUE, name
+        assert facts[name].grade == EvidenceGrade.DECLARED, name
 
 
 def test_base_reads_e_fine_tune_only() -> None:
@@ -233,6 +263,100 @@ def test_eu7_measure_mismatch() -> None:
     data = base_data()
     base_b(data)["training_compute"]["measure"] = "cumulative"
     assert outcome_of(graph_of(data), MODEL_FACTS) == (INSUFFICIENT, (O,))
+
+
+# ---- Variants EU8-EU11 (DS5c): the developer facts under the two readings -------------------
+
+
+def eu1_data() -> dict[str, Any]:
+    """EU1 (graph): the base with modification 1.2e24 (3 x 1.2e24 over 3.0e24)."""
+    return with_modification(base_data(), 12 * 10**23)
+
+
+def add_edge(data: dict[str, Any], edge: dict[str, Any]) -> dict[str, Any]:
+    """data with one synthetic edge appended (documented evidence)."""
+    data["edges"].append(edge | {"evidence": evidence()})
+    return data
+
+
+def test_eu8_control_link() -> None:
+    """EU8, from EU1: a controls edge from base-dev to vendor-co. Narrow: the developers are
+    linked by recorded control, so the narrow fact is FALSE (control) and the reading does not
+    apply; broad: the broad fact is TRUE and the reading applies. UNSETTLED."""
+    edge = {
+        "id": "e-variant-control",
+        "kind": "controls",
+        "from": "base-dev",
+        "to": "vendor-co",
+        "means": "synthetic board appointment",
+    }
+    graph = graph_of(add_edge(eu1_data(), edge))
+    derivation = eu_facts(graph, MODEL_FACTS).derivations[D]
+    assert (derivation.value, derivation.link, derivation.control_edge_ids) == (
+        TriValue.FALSE,
+        "control",
+        ("e-variant-control",),
+    )
+    assert readings_of(graph, MODEL_FACTS) == (
+        UNSETTLED,
+        {"narrow": (DOES_NOT_APPLY, ()), "broad": (APPLIES, ())},
+    )
+
+
+def test_eu9_ownership_without_control() -> None:
+    """EU9, from EU1: an owns edge, 60 percent, from vendor-co to base-dev. Ownership is not
+    read, so both developer facts stay TRUE: APPLIES, the readings agreeing."""
+    edge = {
+        "id": "e-variant-owns",
+        "kind": "owns",
+        "from": "vendor-co",
+        "to": "base-dev",
+        "percent": 60,
+        "basis": "equity",
+    }
+    graph = graph_of(add_edge(eu1_data(), edge))
+    facts = eu_facts(graph, MODEL_FACTS).facts
+    assert (facts[D].value, facts[E].value) == (TriValue.TRUE, TriValue.TRUE)
+    assert outcome_of(graph, MODEL_FACTS) == (APPLIES, ())
+
+
+def test_eu10_controllers_not_recorded() -> None:
+    """EU10, from EU1: att-controllers-base-dev removed. Narrow: the narrow fact is UNKNOWN
+    (controllers_not_fully_recorded) and the reading asks only for it; broad: APPLIES.
+    UNSETTLED."""
+    data = eu1_data()
+    data["attestations"] = [
+        a for a in data["attestations"] if a["id"] != "att-controllers-base-dev"
+    ]
+    graph = graph_of(data)
+    derivation = eu_facts(graph, MODEL_FACTS).derivations[D]
+    assert (derivation.value, derivation.unknown_reason) == (
+        TriValue.UNKNOWN,
+        "controllers_not_fully_recorded",
+    )
+    assert readings_of(graph, MODEL_FACTS) == (
+        UNSETTLED,
+        {"narrow": (INSUFFICIENT, (D,)), "broad": (APPLIES, ())},
+    )
+
+
+def test_eu11_provided_by_other_entity() -> None:
+    """EU11, from EU1: a provided_by edge from base-b to source-co, which is not base-b's
+    developer. Both developer facts are UNKNOWN (provided_by_other_entity): INSUFFICIENT_FACTS,
+    asking both."""
+    edge = {"id": "e-variant-provided", "kind": "provided_by", "from": "base-b", "to": "source-co"}
+    graph = graph_of(add_edge(eu1_data(), edge))
+    derivations = eu_facts(graph, MODEL_FACTS).derivations
+    for name in (D, E):
+        assert (derivations[name].value, derivations[name].unknown_reason) == (
+            TriValue.UNKNOWN,
+            "provided_by_other_entity",
+        ), name
+    assert outcome_of(graph, MODEL_FACTS) == (INSUFFICIENT, (E, D))
+    assert readings_of(graph, MODEL_FACTS)[1] == {
+        "narrow": (INSUFFICIENT, (D,)),
+        "broad": (INSUFFICIENT, (E,)),
+    }
 
 
 # ---- Fixture cases -------------------------------------------------------------------------
