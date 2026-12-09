@@ -1,6 +1,6 @@
 # Assessment of TEST-SUBJ-001 (model) as of 2026-06-01
 
-Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.
+Prototype analysis, not legal advice. Each line follows from the rules and facts supplied. Where the interpretations of a rule differ, v0 prefers none of them.
 
 Regimes are shown side by side. This memo draws no conclusion across regimes.
 
@@ -8,7 +8,7 @@ Regimes are shown side by side. This memo draws no conclusion across regimes.
 
 ### [TEST-CAP-001] Synthetic rule past the relevance cap
 
-- [TEST-CAP-001] Result: INSUFFICIENT_FACTS. The facts supplied are not enough to assess this rule. The open points are listed below.
+- [TEST-CAP-001] Result: INSUFFICIENT_FACTS. The facts supplied are insufficient to assess this rule. The open points are listed below.
 - [TEST-CAP-001] v0 did not narrow this list: it shows every unknown fact the rule reads, not only those that could change the result.
 - [TEST-CAP-001] Missing fact: test.k01 (not supplied).
 - [TEST-CAP-001] Missing fact: test.k02 (not supplied).

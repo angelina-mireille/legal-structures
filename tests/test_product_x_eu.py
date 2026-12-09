@@ -373,6 +373,26 @@ def test_eu8_eu10_unsettled_basis(graph: Any, basis: UnsettledBasis) -> None:
     assert unsettled_basis(rule.base) is basis
 
 
+def test_eu10_memo_lists_each_interpretation() -> None:
+    """EU10's memo prints the PARTLY_OPEN sentence and each interpretation's result, and the
+    narrow interpretation's missing fact (DS6b)."""
+    lines = render_memo(*eu_run(eu10_graph(), MODEL_FACTS)).split("\n")
+    rid = f"- [{RULE_ID}] "
+    assert (
+        rid + "Result: UNSETTLED. The facts supplied show, under at least one interpretation of"
+        " this rule, whether its conditions are met. Under at least one other, they are"
+        " insufficient to assess the rule, or the result under that interpretation rests on"
+        " facts graded only as suspected. Each interpretation is listed below with its result,"
+        " its summary and its open points. If the open points are resolved, the"
+        " interpretations could give the same result or different results. If they give"
+        " different results, v0 expresses no view on the questions of interpretation on which"
+        " the summaries differ."
+    ) in lines
+    assert rid + "Narrow interpretation: INSUFFICIENT_FACTS." in lines
+    assert rid + f"Missing fact under the narrow interpretation: {D} (UNKNOWN)." in lines
+    assert rid + "Broad interpretation: APPLIES." in lines
+
+
 @pytest.mark.parametrize("graph", [eu8_graph, eu10_graph])
 def test_eu8_eu10_reading_decisive_facts(graph: Any) -> None:
     """EU8 and EU10: each divergence reading carries its interpretation's decisive facts

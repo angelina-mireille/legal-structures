@@ -40,6 +40,7 @@ from core.outcomes import (
 from core.render import render_memo
 from core.results import ExemptionResult, assess_rule_final, assess_subject
 from core.rules import AllExpr, AnyExpr, FactExpr, NotExpr, Rule, RulePack, load_rule_pack
+from core.templates import INTERPRETATION_RELEVANCE_CAPPED
 
 REPO = Path(__file__).resolve().parent.parent
 REAL_TODAY = RULES_TODAY
@@ -457,8 +458,9 @@ def test_t5_agreeing_readings_carry_the_marker(pack: RulePack) -> None:
 
 
 def test_t5_unsettled_capped_prints_no_capped_line(pack: RulePack) -> None:
-    """An UNSETTLED rule has no rule-level list, so the capped line is not printed;
-    the marker stays in the result."""
+    """An UNSETTLED rule has no rule-level list, so the rule-level capped line is not
+    printed; the marker stays in the result. The capped interpretation's own line (W16,
+    DS6b) is printed once, directly above that interpretation's missing-fact lines."""
     facts = {A: fact_of(T)}
     result = assess_subject("TEST-SUBJ-001", "model", pack, facts, as_of=AS_OF)
     by_id = {r.rule_id: r for regime in result.regimes for r in regime.rules}
@@ -466,7 +468,12 @@ def test_t5_unsettled_capped_prints_no_capped_line(pack: RulePack) -> None:
     memo = render_memo(result, pack, facts)
     lines = section(memo, "TEST-SPLITCAP")
     assert lines[0].startswith("- [TEST-SPLITCAP] Result: UNSETTLED.")
-    assert not any("v0 did not narrow" in line for line in lines)
+    assert CAPPED_LINE.format(id="TEST-SPLITCAP") not in lines
+    w16 = INTERPRETATION_RELEVANCE_CAPPED.format(id="TEST-SPLITCAP", name="reading a")
+    assert lines.count(w16) == 1
+    assert lines[lines.index(w16) + 1].startswith(
+        "- [TEST-SPLITCAP] Missing fact under the reading a interpretation: "
+    )
 
 
 # ---- T6: containment ----------------------------------------------------------------------

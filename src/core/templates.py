@@ -14,7 +14,7 @@ from typing import Final
 TITLE: Final[str] = "# Assessment of {subject_id} ({subject_kind}) as of {as_of}"
 DISCLAIMER: Final[str] = (
     "Prototype analysis, not legal advice. Each line follows from the rules and facts"
-    " supplied; where readings differ, no reading is preferred."
+    " supplied. Where the interpretations of a rule differ, v0 prefers none of them."
 )
 NO_AGGREGATION: Final[str] = (
     "Regimes are shown side by side. This memo draws no conclusion across regimes."
@@ -32,12 +32,14 @@ LABEL_APPLIES: Final[str] = "APPLIES"
 SENTENCE_APPLIES: Final[str] = "On the facts supplied, the conditions of this rule are met."
 
 LABEL_TEST_NOT_MET: Final[str] = "DOES_NOT_APPLY (TEST_NOT_MET)"
-SENTENCE_TEST_NOT_MET: Final[str] = "On the facts supplied, the test in this rule is not met."
+SENTENCE_TEST_NOT_MET: Final[str] = (
+    "On the facts supplied, the conditions of this rule are not met."
+)
 
 LABEL_NOT_BOUND: Final[str] = "DOES_NOT_APPLY (NOT_BOUND)"
 SENTENCE_NOT_BOUND: Final[str] = (
-    "On the facts supplied, the binding condition in [{binding_id}] is not met,"
-    " so this rule's test was not assessed."
+    "On the facts supplied, the binding condition in [{binding_id}] is not met, so v0"
+    " does not assess the other conditions of this rule."
 )
 
 LABEL_EXEMPT: Final[str] = "DOES_NOT_APPLY (EXEMPT)"
@@ -59,13 +61,34 @@ SENTENCE_DOES_NOT_APPLY_IF_CONFIRMED: Final[str] = (
 
 LABEL_INSUFFICIENT_FACTS: Final[str] = "INSUFFICIENT_FACTS"
 SENTENCE_INSUFFICIENT_FACTS: Final[str] = (
-    "The facts supplied are not enough to assess this rule. The open points are listed below."
+    "The facts supplied are insufficient to assess this rule. The open points are listed below."
 )
 
 LABEL_UNSETTLED: Final[str] = "UNSETTLED"
-SENTENCE_UNSETTLED: Final[str] = (
-    "The readings of this rule give different results on the facts supplied."
-    " Which reading is right is for counsel; this tool takes no view."
+# One UNSETTLED sentence per unsettled_basis class (D238); core.render picks it.
+SENTENCE_UNSETTLED_DECIDED_DIFFER: Final[str] = (
+    "On the facts supplied, the interpretations of this rule do not all give the same"
+    " result. Each interpretation is listed below with its result, its summary and any"
+    " open points. v0 expresses no view on the questions of interpretation on which the"
+    " summaries differ."
+)
+SENTENCE_UNSETTLED_PARTLY_OPEN: Final[str] = (
+    "The facts supplied show, under at least one interpretation of this rule, whether its"
+    " conditions are met. Under at least one other, they are insufficient to assess the"
+    " rule, or the result under that interpretation rests on facts graded only as"
+    " suspected. Each interpretation is listed below with its result, its summary and its"
+    " open points. If the open points are resolved, the interpretations could give the"
+    " same result or different results. If they give different results, v0 expresses no"
+    " view on the questions of interpretation on which the summaries differ."
+)
+SENTENCE_UNSETTLED_ALL_OPEN: Final[str] = (
+    "The facts supplied do not show, under any interpretation of this rule, whether its"
+    " conditions are met: under each, they are insufficient to assess the rule, or the"
+    " result rests on facts graded only as suspected. The interpretations' results are"
+    " not all the same. Each interpretation is listed below with its result, its summary"
+    " and its open points. If the open points are resolved, the interpretations could"
+    " give the same result or different results. If they give different results, v0"
+    " expresses no view on the questions of interpretation on which the summaries differ."
 )
 
 # ---- Detail lines --------------------------------------------------------------------------
@@ -74,18 +97,19 @@ BASE_UNDER_EXEMPTION: Final[str] = (
     "- [{id}] Without the exemption, the result would be {base_label}: {base_sentence}"
 )
 BINDING_UNRESOLVED: Final[str] = (
-    "- [{id}] Whether [{binding_id}] binds the subject is not settled on the facts"
-    " supplied; the test is not met either way."
+    "- [{id}] The facts supplied do not show whether [{binding_id}] binds the subject."
+    " Either way, the conditions of this rule are not met."
 )
-READING: Final[str] = "- [{id}] Reading {reading_id}: {label}."
-READINGS_AGREE: Final[str] = "- [{id}] All {count} readings of this rule give this result."
+INTERPRETATIONS_AGREE: Final[str] = "- [{id}] Every interpretation of this rule gives this result."
 DECISIVE: Final[str] = (
     "- [{id}] Decisive facts (removing any one would change the result): {facts}."
 )
 NO_DECISIVE: Final[str] = (
     "- [{id}] No single fact is decisive: removing any one fact alone would not change the result."
 )
-DECISIVE_NONE_ALL_READINGS: Final[str] = "- [{id}] No single fact is decisive under every reading."
+DECISIVE_NONE_ALL_INTERPRETATIONS: Final[str] = (
+    "- [{id}] No single fact is decisive under every interpretation."
+)
 RELEVANCE_CAPPED: Final[str] = (
     "- [{id}] v0 did not narrow this list: it shows every unknown fact the rule reads,"
     " not only those that could change the result."
@@ -94,6 +118,34 @@ FACTS_TO_CONFIRM: Final[str] = "- [{id}] Facts to confirm: {facts}."
 QUESTION_MISSING: Final[str] = "- [{id}] Missing fact: {fact}."
 QUESTION_STRONGER: Final[str] = (
     "- [{id}] Stronger evidence needed for {fact}: this rule requires at least {required}."
+)
+
+# ---- Interpretations: {name} is the id with underscores as spaces; {Name} capitalised -----
+
+INTERPRETATION: Final[str] = "- [{id}] {Name} interpretation: {label}."
+INTERPRETATION_SUMMARY: Final[str] = "- [{id}] Summary of the {name} interpretation: {summary}"
+INTERPRETATION_DECISIVE: Final[str] = (
+    "- [{id}] Decisive facts under the {name} interpretation (removing any one would"
+    " change its result): {facts}."
+)
+INTERPRETATION_NO_DECISIVE: Final[str] = (
+    "- [{id}] No single fact is decisive under the {name} interpretation: removing any"
+    " one fact alone would not change its result."
+)
+INTERPRETATION_RELEVANCE_CAPPED: Final[str] = (
+    "- [{id}] Under the {name} interpretation, v0 did not narrow this list: it shows"
+    " every unknown fact the interpretation reads, not only those that could change its"
+    " result."
+)
+INTERPRETATION_FACTS_TO_CONFIRM: Final[str] = (
+    "- [{id}] Facts to confirm under the {name} interpretation: {facts}."
+)
+INTERPRETATION_QUESTION_MISSING: Final[str] = (
+    "- [{id}] Missing fact under the {name} interpretation: {fact}."
+)
+INTERPRETATION_QUESTION_STRONGER: Final[str] = (
+    "- [{id}] Stronger evidence needed under the {name} interpretation for {fact}: the"
+    " interpretation requires at least {required}."
 )
 
 # ---- Exemptions ------------------------------------------------------------------------------
@@ -127,9 +179,9 @@ CLOCK: Final[str] = "- [{id}] Clock: {amount} {unit} after {trigger}. {note}"
 CLOCK_IF_CONFIRMED: Final[str] = (
     " Shown because the conditions of this rule are met if the facts to confirm are confirmed."
 )
-CLOCK_UNDER_READINGS: Final[str] = (
-    " Shown because this rule's conditions are met, or would be met if confirmed,"
-    " under these readings: {readings}."
+CLOCK_UNDER_INTERPRETATIONS: Final[str] = (
+    " Shown because this rule's conditions are met, or would be met if confirmed, under"
+    " these interpretations: {interpretations}."
 )
 
 # ---- Status, source and dates ---------------------------------------------------------------
@@ -137,6 +189,10 @@ CLOCK_UNDER_READINGS: Final[str] = (
 IN_FORCE_UNPUBLISHED: Final[str] = (
     "- [{id}] In force on {as_of} but not published until {published}."
 )
+# ---- Counsel flags (D72): rule-level, in rule-file order ------------------------------------
+
+COUNSEL_FLAG: Final[str] = "- [{id}] Counsel flag {flag_id}: {text}"
+
 PROPOSED_ASSESSED: Final[str] = (
     "- [{id}] Proposed law, not in force; assessed because proposed rules were included."
 )
@@ -148,9 +204,10 @@ SOURCE: Final[str] = (
     "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
     " Verification: {status}, last checked {last_verified}."
 )
-EFFECTIVE: Final[str] = "- [{id}] In effect from {from}. Basis for the dates: {basis}."
+# The renderer adds a final full stop unless the basis already ends with one (W8).
+EFFECTIVE: Final[str] = "- [{id}] In effect from {from}. Basis for the dates: {basis}"
 EFFECTIVE_UNTIL: Final[str] = (
-    "- [{id}] In effect from {from} until, but not including, {to}. Basis for the dates: {basis}."
+    "- [{id}] In effect from {from} until, but not including, {to}. Basis for the dates: {basis}"
 )
 EFFECTIVE_NONE: Final[str] = "- [{id}] No effective date recorded (proposed law)."
 

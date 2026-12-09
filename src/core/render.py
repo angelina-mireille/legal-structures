@@ -21,7 +21,17 @@ from core import templates as tpl
 from core.diff import SubjectDiff
 from core.divergence import DivergenceTable
 from core.evaluator import Fact, TriValue
-from core.outcomes import Direction, Outcome, Question, QuestionKind, Reason
+from core.outcomes import (
+    Direction,
+    InterpretationOutcome,
+    Outcome,
+    Question,
+    QuestionKind,
+    Reason,
+    RuleOutcome,
+    UnsettledBasis,
+    unsettled_basis,
+)
 from core.results import (
     ClockNote,
     ClockStatus,
@@ -31,7 +41,7 @@ from core.results import (
     SubjectResult,
     assess_subject,
 )
-from core.rules import Rule, RulePack
+from core.rules import Interpretation, Rule, RulePack
 
 FORMAT_VERSION: Final[str] = "0.1"
 
@@ -55,7 +65,12 @@ _OUTCOME_TEXT: Final[dict[tuple[Outcome, Reason | None, Direction | None], tuple
         tpl.LABEL_INSUFFICIENT_FACTS,
         tpl.SENTENCE_INSUFFICIENT_FACTS,
     ),
-    (Outcome.UNSETTLED, None, None): (tpl.LABEL_UNSETTLED, tpl.SENTENCE_UNSETTLED),
+}
+
+_UNSETTLED_SENTENCE: Final[dict[UnsettledBasis, str]] = {
+    UnsettledBasis.DECIDED_DIFFER: tpl.SENTENCE_UNSETTLED_DECIDED_DIFFER,
+    UnsettledBasis.PARTLY_OPEN: tpl.SENTENCE_UNSETTLED_PARTLY_OPEN,
+    UnsettledBasis.ALL_OPEN: tpl.SENTENCE_UNSETTLED_ALL_OPEN,
 }
 
 _UNRESOLVED_LABEL: Final[dict[Outcome, str]] = {
@@ -78,15 +93,55 @@ class RenderError(Exception):
 
 
 def outcome_text(
-    outcome: Outcome, reason: Reason | None, direction: Direction | None
+    outcome: Outcome,
+    reason: Reason | None,
+    direction: Direction | None,
+    basis: UnsettledBasis | None = None,
 ) -> tuple[str, str]:
-    """(label, sentence template) for one of the eight valid final combinations (D22)."""
+    """(label, sentence template) for a valid final combination (D22).
+
+    UNSETTLED needs its unsettled_basis class, which picks the sentence (DS6b); any other
+    outcome takes no class. A missing or unexpected class raises RenderError, so no
+    UNSETTLED sentence can be printed without a basis.
+    """
+    if outcome == Outcome.UNSETTLED:
+        if basis is None or reason is not None or direction is not None:
+            raise RenderError(
+                f"UNSETTLED needs an unsettled_basis class and no reason or direction;"
+                f" got reason {reason}, direction {direction}, basis {basis}"
+            )
+        return tpl.LABEL_UNSETTLED, _UNSETTLED_SENTENCE[basis]
+    if basis is not None:
+        raise RenderError(f"an unsettled_basis class is only for UNSETTLED, not {outcome}")
     try:
         return _OUTCOME_TEXT[(outcome, reason, direction)]
     except KeyError:
         raise RenderError(
             f"no template for outcome {outcome}, reason {reason}, direction {direction}"
         ) from None
+
+
+def _result_text(
+    outcome: Outcome, reason: Reason | None, direction: Direction | None, base: RuleOutcome
+) -> tuple[str, str]:
+    """outcome_text, with the unsettled_basis class of base when the outcome is UNSETTLED."""
+    basis = unsettled_basis(base) if outcome == Outcome.UNSETTLED else None
+    return outcome_text(outcome, reason, direction, basis)
+
+
+def _name(interpretation_id: str) -> str:
+    """An interpretation id as printed: each underscore replaced by a space ({name})."""
+    return interpretation_id.replace("_", " ")
+
+
+def _capitalised(name: str) -> str:
+    """name with its first character in upper case ({Name})."""
+    return name[:1].upper() + name[1:]
+
+
+def _with_full_stop(line: str) -> str:
+    """line ending in a full stop: one is added only if it does not end with one (W8)."""
+    return line if line.endswith(".") else line + "."
 
 
 def _ids(ids: Iterable[str]) -> str:
@@ -193,16 +248,75 @@ def _warning_lines(rule: Rule, pack: RulePack) -> list[str]:
     return lines
 
 
-def _readings_lines(item: RuleResult) -> list[str]:
-    """One line per reading when they disagree; the agree line when they agree."""
-    base = item.base
-    if base.readings_agree is True:
-        return [tpl.READINGS_AGREE.format(id=item.rule_id, count=len(base.interpretations))]
-    lines = []
-    for reading in base.interpretations:
-        label, _ = outcome_text(reading.outcome, reading.reason, reading.direction)
+def _paired(item: RuleResult, rule: Rule) -> list[tuple[Interpretation, InterpretationOutcome]]:
+    """Each interpretation with its outcome, in the order the rule file lists them (D237).
+
+    The result stores interpretations in id order; they are looked up by id.
+    """
+    by_id = {i.interpretation_id: i for i in item.base.interpretations}
+    return [(interp, by_id[interp.id]) for interp in rule.interpretations or ()]
+
+
+def _one_interpretation_lines(
+    rule_id: str,
+    interp: Interpretation,
+    outcome: InterpretationOutcome,
+    facts: Mapping[str, Fact],
+    exempt: bool,
+) -> list[str]:
+    """One interpretation of an UNSETTLED rule: result, summary, decisive facts (not for
+    INSUFFICIENT_FACTS, and not under EXEMPT, as (d)2), then its own open lists (W12-W19)."""
+    name = _name(interp.id)
+    label, _ = outcome_text(outcome.outcome, outcome.reason, outcome.direction)
+    lines = [
+        tpl.INTERPRETATION.format(id=rule_id, Name=_capitalised(name), label=label),
+        tpl.INTERPRETATION_SUMMARY.format(id=rule_id, name=name, summary=interp.summary),
+    ]
+    if outcome.outcome in _DEFINITE and not exempt:
+        if outcome.decisive_facts:
+            decisive = _facts_text(outcome.decisive_facts, facts)
+            lines.append(tpl.INTERPRETATION_DECISIVE.format(id=rule_id, name=name, facts=decisive))
+        else:
+            lines.append(tpl.INTERPRETATION_NO_DECISIVE.format(id=rule_id, name=name))
+    if outcome.relevance_capped and (outcome.facts_to_confirm or outcome.questions):
+        lines.append(tpl.INTERPRETATION_RELEVANCE_CAPPED.format(id=rule_id, name=name))
+    if outcome.facts_to_confirm:
+        confirm = _facts_text(outcome.facts_to_confirm, facts)
         lines.append(
-            tpl.READING.format(id=item.rule_id, reading_id=reading.interpretation_id, label=label)
+            tpl.INTERPRETATION_FACTS_TO_CONFIRM.format(id=rule_id, name=name, facts=confirm)
+        )
+    for question in outcome.questions:
+        fact = _fact_text(question.fact, facts)
+        if question.kind == QuestionKind.MISSING:
+            lines.append(
+                tpl.INTERPRETATION_QUESTION_MISSING.format(id=rule_id, name=name, fact=fact)
+            )
+        else:
+            required = question.required_grade.value if question.required_grade else ""
+            lines.append(
+                tpl.INTERPRETATION_QUESTION_STRONGER.format(
+                    id=rule_id, name=name, fact=fact, required=required
+                )
+            )
+    return lines
+
+
+def _interpretation_lines(item: RuleResult, rule: Rule, facts: Mapping[str, Fact]) -> list[str]:
+    """In rule-file order: each interpretation in full when they disagree (UNSETTLED); the
+    agree line and each summary when they agree."""
+    rid = item.rule_id
+    pairs = _paired(item, rule)
+    if item.base.readings_agree is True:
+        lines = [tpl.INTERPRETATIONS_AGREE.format(id=rid)]
+        lines += [
+            tpl.INTERPRETATION_SUMMARY.format(id=rid, name=_name(i.id), summary=i.summary)
+            for i, _ in pairs
+        ]
+        return lines
+    lines = []
+    for interp, outcome in pairs:
+        lines += _one_interpretation_lines(
+            rid, interp, outcome, facts, exempt=item.reason == Reason.EXEMPT
         )
     return lines
 
@@ -215,7 +329,7 @@ def _decisive_lines(item: RuleResult, facts: Mapping[str, Fact]) -> list[str]:
     if base.decisive_facts:
         return [tpl.DECISIVE.format(id=item.rule_id, facts=_facts_text(base.decisive_facts, facts))]
     if base.interpretations:
-        return [tpl.DECISIVE_NONE_ALL_READINGS.format(id=item.rule_id)]
+        return [tpl.DECISIVE_NONE_ALL_INTERPRETATIONS.format(id=item.rule_id)]
     return [tpl.NO_DECISIVE.format(id=item.rule_id)]
 
 
@@ -260,15 +374,19 @@ def _exemption_lines(rule_id: str, ex: ExemptionResult, facts: Mapping[str, Fact
     return lines
 
 
-def _clock_line(rule_id: str, clock: ClockNote) -> str:
-    """The clock line, with the reason it is shown for IF_CONFIRMED and UNDER_READINGS."""
+def _clock_line(rule: Rule, clock: ClockNote) -> str:
+    """The clock line, with the reason it is shown for IF_CONFIRMED and UNDER_READINGS; the
+    interpretations are named in rule-file order (W7)."""
     line = tpl.CLOCK.format(
-        id=rule_id, amount=clock.amount, unit=clock.unit, trigger=clock.trigger, note=clock.note
+        id=rule.id, amount=clock.amount, unit=clock.unit, trigger=clock.trigger, note=clock.note
     )
     if clock.status == ClockStatus.IF_CONFIRMED:
         line += tpl.CLOCK_IF_CONFIRMED
     elif clock.status == ClockStatus.UNDER_READINGS:
-        line += tpl.CLOCK_UNDER_READINGS.format(readings=tpl.LIST_SEPARATOR.join(clock.readings))
+        names = [_name(i.id) for i in rule.interpretations or () if i.id in clock.readings]
+        line += tpl.CLOCK_UNDER_INTERPRETATIONS.format(
+            interpretations=tpl.LIST_SEPARATOR.join(names)
+        )
     return line
 
 
@@ -281,23 +399,24 @@ def _effective_line(rule: Rule) -> str:
         return tpl.EFFECTIVE_NONE.format(id=rule.id)
     values: dict[str, Any] = {"id": rule.id, "from": eff.from_.isoformat(), "basis": eff.basis}
     if eff.to is None:
-        return tpl.EFFECTIVE.format(**values)
-    return tpl.EFFECTIVE_UNTIL.format(**values, to=eff.to.isoformat())
+        return _with_full_stop(tpl.EFFECTIVE.format(**values))
+    return _with_full_stop(tpl.EFFECTIVE_UNTIL.format(**values, to=eff.to.isoformat()))
 
 
 def _rule_lines(
     item: RuleResult, rule: Rule, pack: RulePack, facts: Mapping[str, Fact], as_of: str
 ) -> list[str]:
-    """Every statement line of one rule section, in the D21 order."""
+    """Every statement line of one rule section, in the D21 order as revised in DS6b:
+    interpretations in rule-file order, and counsel flags after in-force-but-unpublished."""
     rid = item.rule_id
     base = item.base
     lines = _warning_lines(rule, pack)
-    label, sentence = outcome_text(item.outcome, item.reason, item.direction)
+    label, sentence = _result_text(item.outcome, item.reason, item.direction, base)
     lines.append(
         tpl.RESULT.format(id=rid, label=label, sentence=_sentence(sentence, rule, item.exempted_by))
     )
     if item.reason == Reason.EXEMPT:
-        base_label, base_sentence = outcome_text(base.outcome, base.reason, base.direction)
+        base_label, base_sentence = _result_text(base.outcome, base.reason, base.direction, base)
         lines.append(
             tpl.BASE_UNDER_EXEMPTION.format(
                 id=rid, base_label=base_label, base_sentence=_sentence(base_sentence, rule, ())
@@ -306,7 +425,7 @@ def _rule_lines(
     if base.binding_unresolved:
         lines.append(tpl.BINDING_UNRESOLVED.format(id=rid, binding_id=rule.binding))
     if base.interpretations:
-        lines += _readings_lines(item)
+        lines += _interpretation_lines(item, rule, facts)
     lines += _decisive_lines(item, facts)
     if base.relevance_capped and (base.facts_to_confirm or base.questions):
         lines.append(tpl.RELEVANCE_CAPPED.format(id=rid))
@@ -318,13 +437,17 @@ def _rule_lines(
     for ex in item.exemptions:
         lines += _exemption_lines(rid, ex, facts)
     if item.clock is not None:
-        lines.append(_clock_line(rid, item.clock))
+        lines.append(_clock_line(rule, item.clock))
     if item.in_force_unpublished and rule.effective.published is not None:
         lines.append(
             tpl.IN_FORCE_UNPUBLISHED.format(
                 id=rid, as_of=as_of, published=rule.effective.published.isoformat()
             )
         )
+    lines += [
+        tpl.COUNSEL_FLAG.format(id=rid, flag_id=flag.id, text=flag.text)
+        for flag in rule.counsel_flags
+    ]
     if item.law_status == "proposed":
         lines.append(tpl.PROPOSED_ASSESSED.format(id=rid))
     elif item.law_status == "guidance":

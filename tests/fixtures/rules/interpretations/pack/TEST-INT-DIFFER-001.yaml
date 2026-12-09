@@ -1,0 +1,39 @@
+# Synthetic test rule. Not law. Interpretations whose decided results differ; counsel flags not in id order.
+id: TEST-INT-DIFFER-001
+version: 1.0.0
+regime: TEST
+title: "Synthetic rule whose interpretations give different decided results"
+law_status: in_force
+applies_to: model
+binding: null
+interpretations:
+  - id: narrow
+    summary: "Synthetic narrow summary for tests."
+    trigger:
+      fact: test.d1
+  - id: broad
+    summary: "Synthetic broad summary for tests."
+    trigger:
+      any:
+        - fact: test.d2
+        - fact: test.d3
+effect: TEST_INTERPRETATIONS
+unless: []
+citation:
+  primary: "Test Source s. 7"
+  source_id: test-source-1
+  source_url: "https://example.org/test-source-1"
+  pinpoint_quote_hash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+verification:
+  status: verified
+  last_verified: 2026-11-01
+  verified_by: user
+clock: null
+effective:
+  from: 2026-01-01
+  basis: "synthetic test fixture"
+counsel_flags:
+  - id: zeta_flag
+    text: "Synthetic counsel flag for tests."
+  - id: alpha_flag
+    text: "Second synthetic counsel flag for tests."

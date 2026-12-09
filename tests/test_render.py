@@ -25,7 +25,7 @@ from core import templates
 from core.diff import SubjectDiff, diff_subjects
 from core.divergence import DivergenceTable, divergence_table
 from core.evaluator import Fact, TriValue
-from core.outcomes import Direction, Outcome, Reason
+from core.outcomes import Direction, Outcome, Reason, UnsettledBasis, unsettled_basis
 from core.render import RenderError, outcome_text, render_json, render_memo, render_result_json
 from core.results import SubjectResult, assess_subject
 from core.rules import RulePack, load_rule_pack
@@ -52,7 +52,7 @@ CLOCK_72 = {"amount": 72, "unit": "hours", "trigger": "the test notice is receiv
 
 DISCLAIMER = (
     "Prototype analysis, not legal advice. Each line follows from the rules and facts"
-    " supplied; where readings differ, no reading is preferred."
+    " supplied. Where the interpretations of a rule differ, v0 prefers none of them."
 )
 NO_AGGREGATION = "Regimes are shown side by side. This memo draws no conclusion across regimes."
 NO_DECISIVE_TEXT = (
@@ -86,10 +86,10 @@ def any_(*children: dict[str, Any]) -> dict[str, Any]:
 
 
 def readings(a: dict[str, Any], b: dict[str, Any]) -> list[dict[str, Any]]:
-    """Two interpretations, reading_a and reading_b, with the given triggers."""
+    """Two interpretations, narrow and broad (in that file order), with the given triggers."""
     return [
-        {"id": "reading_a", "summary": "Test reading A.", "trigger": a},
-        {"id": "reading_b", "summary": "Test reading B.", "trigger": b},
+        {"id": "narrow", "summary": "Synthetic narrow summary for tests.", "trigger": a},
+        {"id": "broad", "summary": "Synthetic broad summary for tests.", "trigger": b},
     ]
 
 
@@ -228,14 +228,14 @@ FULL_RULES: list[dict[str, Any]] = [
     # Top level, regime TEST-B.
     rule_dict(
         "TEST-B-AGREE-001",
-        title="Synthetic rule whose readings agree",
+        title="Synthetic rule whose interpretations agree",
         interpretations=readings(f_("test.ra1"), f_("test.ra2")),
         regime="TEST-B",
         effective={"from": EFFECTIVE_FROM, "to": date(2027, 1, 1), "basis": BASIS},
     ),
     rule_dict(
         "TEST-B-SPLIT-001",
-        title="Synthetic rule whose readings differ",
+        title="Synthetic rule whose interpretations differ",
         interpretations=readings(f_("test.rs1"), f_("test.rs2")),
         clock=CLOCK_30,
         regime="TEST-B",
@@ -435,6 +435,43 @@ def build_memo_guidance(tmp_path: Path) -> str:
     return render_memo(result, pack, GUIDANCE_FACTS)
 
 
+# ---- memo_interpretations: interpretations, counsel flags and dates (DS6b) --------------
+# Built from tests/fixtures/rules/interpretations/pack/ (synthetic, regime TEST).
+
+INTERPRETATIONS_PACK = (
+    Path(__file__).resolve().parent / "fixtures" / "rules" / "interpretations" / "pack"
+)
+# Not supplied: test.k01-test.k13, test.t3.
+INTERPRETATIONS_FACTS: dict[str, Fact] = {
+    "test.a1": fact_of(T, "declared"),
+    "test.a2": fact_of(F, "suspected"),
+    "test.c1": fact_of(T),
+    "test.c2": fact_of(T, "suspected"),
+    "test.d1": fact_of(F),
+    "test.d2": fact_of(T),
+    "test.d3": fact_of(T),
+    "test.g1": fact_of(T),
+    "test.g2": fact_of(T),
+    "test.p1": fact_of(T),
+    "test.t1": fact_of(T),
+    "test.t2": fact_of(F),
+}
+
+
+def interpretations_case(
+    tmp_path: Path,
+) -> tuple[SubjectResult, RulePack, dict[str, Fact]]:
+    """The memo_interpretations result, pack and facts (tmp_path unused)."""
+    pack = load_rule_pack(INTERPRETATIONS_PACK, FIXTURE_SOURCES, TODAY)
+    result = assess_subject(SUBJECT, KIND, pack, INTERPRETATIONS_FACTS, as_of=AS_OF)
+    return result, pack, INTERPRETATIONS_FACTS
+
+
+def build_memo_interpretations(tmp_path: Path) -> str:
+    """memo_interpretations.md."""
+    return render_memo(*interpretations_case(tmp_path))
+
+
 OUTPUTS: dict[str, Callable[[Path], str]] = {
     "memo_full.md": build_memo_full,
     "memo_small.md": build_memo_small,
@@ -446,6 +483,7 @@ OUTPUTS: dict[str, Callable[[Path], str]] = {
     "product_x_dhs_result.json": build_product_x_dhs_result,
     "product_x_eu_memo.md": build_product_x_eu_memo,
     "product_x_eu_result.json": build_product_x_eu_result,
+    "memo_interpretations.md": build_memo_interpretations,
 }
 
 
@@ -488,11 +526,11 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "LABEL_APPLIES": "APPLIES",
     "SENTENCE_APPLIES": "On the facts supplied, the conditions of this rule are met.",
     "LABEL_TEST_NOT_MET": "DOES_NOT_APPLY (TEST_NOT_MET)",
-    "SENTENCE_TEST_NOT_MET": "On the facts supplied, the test in this rule is not met.",
+    "SENTENCE_TEST_NOT_MET": "On the facts supplied, the conditions of this rule are not met.",
     "LABEL_NOT_BOUND": "DOES_NOT_APPLY (NOT_BOUND)",
     "SENTENCE_NOT_BOUND": (
-        "On the facts supplied, the binding condition in [{binding_id}] is not met,"
-        " so this rule's test was not assessed."
+        "On the facts supplied, the binding condition in [{binding_id}] is not met, so v0"
+        " does not assess the other conditions of this rule."
     ),
     "LABEL_EXEMPT": "DOES_NOT_APPLY (EXEMPT)",
     "SENTENCE_EXEMPT": (
@@ -510,25 +548,71 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     ),
     "LABEL_INSUFFICIENT_FACTS": "INSUFFICIENT_FACTS",
     "SENTENCE_INSUFFICIENT_FACTS": (
-        "The facts supplied are not enough to assess this rule. The open points are listed below."
+        "The facts supplied are insufficient to assess this rule. The open points are listed below."
     ),
     "LABEL_UNSETTLED": "UNSETTLED",
-    "SENTENCE_UNSETTLED": (
-        "The readings of this rule give different results on the facts supplied."
-        " Which reading is right is for counsel; this tool takes no view."
+    "SENTENCE_UNSETTLED_DECIDED_DIFFER": (
+        "On the facts supplied, the interpretations of this rule do not all give the same"
+        " result. Each interpretation is listed below with its result, its summary and any"
+        " open points. v0 expresses no view on the questions of interpretation on which the"
+        " summaries differ."
+    ),
+    "SENTENCE_UNSETTLED_PARTLY_OPEN": (
+        "The facts supplied show, under at least one interpretation of this rule, whether its"
+        " conditions are met. Under at least one other, they are insufficient to assess the"
+        " rule, or the result under that interpretation rests on facts graded only as"
+        " suspected. Each interpretation is listed below with its result, its summary and its"
+        " open points. If the open points are resolved, the interpretations could give the"
+        " same result or different results. If they give different results, v0 expresses no"
+        " view on the questions of interpretation on which the summaries differ."
+    ),
+    "SENTENCE_UNSETTLED_ALL_OPEN": (
+        "The facts supplied do not show, under any interpretation of this rule, whether its"
+        " conditions are met: under each, they are insufficient to assess the rule, or the"
+        " result rests on facts graded only as suspected. The interpretations' results are"
+        " not all the same. Each interpretation is listed below with its result, its summary"
+        " and its open points. If the open points are resolved, the interpretations could"
+        " give the same result or different results. If they give different results, v0"
+        " expresses no view on the questions of interpretation on which the summaries differ."
     ),
     "BASE_UNDER_EXEMPTION": (
         "- [{id}] Without the exemption, the result would be {base_label}: {base_sentence}"
     ),
     "BINDING_UNRESOLVED": (
-        "- [{id}] Whether [{binding_id}] binds the subject is not settled on the facts"
-        " supplied; the test is not met either way."
+        "- [{id}] The facts supplied do not show whether [{binding_id}] binds the subject."
+        " Either way, the conditions of this rule are not met."
     ),
-    "READING": "- [{id}] Reading {reading_id}: {label}.",
-    "READINGS_AGREE": "- [{id}] All {count} readings of this rule give this result.",
+    "INTERPRETATION": "- [{id}] {Name} interpretation: {label}.",
+    "INTERPRETATION_SUMMARY": "- [{id}] Summary of the {name} interpretation: {summary}",
+    "INTERPRETATION_DECISIVE": (
+        "- [{id}] Decisive facts under the {name} interpretation (removing any one would"
+        " change its result): {facts}."
+    ),
+    "INTERPRETATION_NO_DECISIVE": (
+        "- [{id}] No single fact is decisive under the {name} interpretation: removing any"
+        " one fact alone would not change its result."
+    ),
+    "INTERPRETATION_RELEVANCE_CAPPED": (
+        "- [{id}] Under the {name} interpretation, v0 did not narrow this list: it shows"
+        " every unknown fact the interpretation reads, not only those that could change its"
+        " result."
+    ),
+    "INTERPRETATION_FACTS_TO_CONFIRM": (
+        "- [{id}] Facts to confirm under the {name} interpretation: {facts}."
+    ),
+    "INTERPRETATION_QUESTION_MISSING": (
+        "- [{id}] Missing fact under the {name} interpretation: {fact}."
+    ),
+    "INTERPRETATION_QUESTION_STRONGER": (
+        "- [{id}] Stronger evidence needed under the {name} interpretation for {fact}: the"
+        " interpretation requires at least {required}."
+    ),
+    "INTERPRETATIONS_AGREE": "- [{id}] Every interpretation of this rule gives this result.",
     "DECISIVE": "- [{id}] Decisive facts (removing any one would change the result): {facts}.",
     "NO_DECISIVE": "- [{id}] " + NO_DECISIVE_TEXT,
-    "DECISIVE_NONE_ALL_READINGS": "- [{id}] No single fact is decisive under every reading.",
+    "DECISIVE_NONE_ALL_INTERPRETATIONS": (
+        "- [{id}] No single fact is decisive under every interpretation."
+    ),
     "RELEVANCE_CAPPED": (
         "- [{id}] v0 did not narrow this list: it shows every unknown fact the rule reads,"
         " not only those that could change the result."
@@ -560,11 +644,12 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "CLOCK_IF_CONFIRMED": (
         " Shown because the conditions of this rule are met if the facts to confirm are confirmed."
     ),
-    "CLOCK_UNDER_READINGS": (
-        " Shown because this rule's conditions are met, or would be met if confirmed,"
-        " under these readings: {readings}."
+    "CLOCK_UNDER_INTERPRETATIONS": (
+        " Shown because this rule's conditions are met, or would be met if confirmed, under"
+        " these interpretations: {interpretations}."
     ),
     "IN_FORCE_UNPUBLISHED": "- [{id}] In force on {as_of} but not published until {published}.",
+    "COUNSEL_FLAG": "- [{id}] Counsel flag {flag_id}: {text}",
     "PROPOSED_ASSESSED": (
         "- [{id}] Proposed law, not in force; assessed because proposed rules were included."
     ),
@@ -576,10 +661,10 @@ EXPECTED_TEMPLATES: dict[str, str] = {
         "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
         " Verification: {status}, last checked {last_verified}."
     ),
-    "EFFECTIVE": "- [{id}] In effect from {from}. Basis for the dates: {basis}.",
+    "EFFECTIVE": "- [{id}] In effect from {from}. Basis for the dates: {basis}",
     "EFFECTIVE_UNTIL": (
         "- [{id}] In effect from {from} until, but not including, {to}."
-        " Basis for the dates: {basis}."
+        " Basis for the dates: {basis}"
     ),
     "EFFECTIVE_NONE": "- [{id}] No effective date recorded (proposed law).",
     "WARNING": "- [{id}] Warning {code}: {message}",
@@ -614,15 +699,31 @@ def test_every_template_appears_in_a_snapshot() -> None:
     """Each template, with its placeholders filled, appears in at least one memo snapshot."""
     text = "".join(
         (SNAPSHOTS / name).read_text(encoding="utf-8")
-        for name in ("memo_full.md", "memo_small.md", "memo_capped.md", "memo_guidance.md")
+        for name in (
+            "memo_full.md",
+            "memo_small.md",
+            "memo_capped.md",
+            "memo_guidance.md",
+            "memo_interpretations.md",
+        )
     )
     missing = []
     for name, template in template_constants().items():
-        parts = re.split(r"\{[a-z_]+\}", template)
+        parts = re.split(r"\{[A-Za-z_]+\}", template)
         pattern = ".+?".join(re.escape(part) for part in parts)
         if not re.search(pattern, text):
             missing.append(name)
     assert missing == []
+
+
+def test_no_memo_snapshot_contains_reading() -> None:
+    """No memo snapshot contains "reading", case-insensitively (DS6b)."""
+    found = [
+        path.name
+        for path in sorted(SNAPSHOTS.glob("*.md"))
+        if "reading" in path.read_text(encoding="utf-8").lower()
+    ]
+    assert found == []
 
 
 # ---- 3. Every statement carries its rule ID (the done-when) ----------------------------------
@@ -681,6 +782,12 @@ def test_every_statement_carries_rule_id_memo_capped() -> None:
     check_rule_ids(memo, [], [])
 
 
+def test_every_statement_carries_rule_id_memo_interpretations() -> None:
+    """memo_interpretations: every statement line starts with the id of its rule."""
+    memo = (SNAPSHOTS / "memo_interpretations.md").read_text(encoding="utf-8")
+    check_rule_ids(memo, [], [])
+
+
 # ---- 4. Outcome templates -------------------------------------------------------------------
 
 VALID_COMBINATIONS = [
@@ -692,13 +799,13 @@ VALID_COMBINATIONS = [
     (
         (Outcome.DOES_NOT_APPLY, Reason.TEST_NOT_MET, None),
         "DOES_NOT_APPLY (TEST_NOT_MET)",
-        "On the facts supplied, the test in this rule is not met.",
+        "On the facts supplied, the conditions of this rule are not met.",
     ),
     (
         (Outcome.DOES_NOT_APPLY, Reason.NOT_BOUND, None),
         "DOES_NOT_APPLY (NOT_BOUND)",
-        "On the facts supplied, the binding condition in [{binding_id}] is not met,"
-        " so this rule's test was not assessed.",
+        "On the facts supplied, the binding condition in [{binding_id}] is not met, so v0"
+        " does not assess the other conditions of this rule.",
     ),
     (
         (Outcome.DOES_NOT_APPLY, Reason.EXEMPT, None),
@@ -720,22 +827,48 @@ VALID_COMBINATIONS = [
     (
         (Outcome.INSUFFICIENT_FACTS, None, None),
         "INSUFFICIENT_FACTS",
-        "The facts supplied are not enough to assess this rule. The open points are listed below.",
+        "The facts supplied are insufficient to assess this rule. The open points are listed"
+        " below.",
     ),
     (
-        (Outcome.UNSETTLED, None, None),
+        (Outcome.UNSETTLED, None, None, UnsettledBasis.DECIDED_DIFFER),
         "UNSETTLED",
-        "The readings of this rule give different results on the facts supplied."
-        " Which reading is right is for counsel; this tool takes no view.",
+        "On the facts supplied, the interpretations of this rule do not all give the same"
+        " result. Each interpretation is listed below with its result, its summary and any"
+        " open points. v0 expresses no view on the questions of interpretation on which the"
+        " summaries differ.",
+    ),
+    (
+        (Outcome.UNSETTLED, None, None, UnsettledBasis.PARTLY_OPEN),
+        "UNSETTLED",
+        "The facts supplied show, under at least one interpretation of this rule, whether its"
+        " conditions are met. Under at least one other, they are insufficient to assess the"
+        " rule, or the result under that interpretation rests on facts graded only as"
+        " suspected. Each interpretation is listed below with its result, its summary and its"
+        " open points. If the open points are resolved, the interpretations could give the"
+        " same result or different results. If they give different results, v0 expresses no"
+        " view on the questions of interpretation on which the summaries differ.",
+    ),
+    (
+        (Outcome.UNSETTLED, None, None, UnsettledBasis.ALL_OPEN),
+        "UNSETTLED",
+        "The facts supplied do not show, under any interpretation of this rule, whether its"
+        " conditions are met: under each, they are insufficient to assess the rule, or the"
+        " result rests on facts graded only as suspected. The interpretations' results are"
+        " not all the same. Each interpretation is listed below with its result, its summary"
+        " and its open points. If the open points are resolved, the interpretations could"
+        " give the same result or different results. If they give different results, v0"
+        " expresses no view on the questions of interpretation on which the summaries differ.",
     ),
 ]
 
 
 @pytest.mark.parametrize(("key", "label", "sentence"), VALID_COMBINATIONS)
 def test_outcome_template_for_each_valid_combination(
-    key: tuple[Outcome, Reason | None, Direction | None], label: str, sentence: str
+    key: tuple[Any, ...], label: str, sentence: str
 ) -> None:
-    """Each of the eight valid final combinations has its label and sentence."""
+    """Each of the seven other valid final combinations, and UNSETTLED with each
+    unsettled_basis class, has its label and sentence."""
     assert outcome_text(*key) == (label, sentence)
 
 
@@ -759,6 +892,114 @@ def test_outcome_template_invalid_combination_raises(
         outcome_text(*key)
 
 
+def test_unsettled_sentence_needs_a_basis() -> None:
+    """No UNSETTLED sentence without an unsettled_basis class, and no class for any other
+    outcome (DS6b)."""
+    with pytest.raises(RenderError):
+        outcome_text(Outcome.UNSETTLED, None, None)
+    with pytest.raises(RenderError):
+        outcome_text(Outcome.APPLIES, None, None, UnsettledBasis.DECIDED_DIFFER)
+
+
+def test_interpretations_print_in_rule_file_order(tmp_path: Path) -> None:
+    """A rule listing narrow before broad prints narrow first, although the result stores
+    the interpretations in id order (broad first) (D237)."""
+    rule = rule_dict(
+        "TEST-ORDER-001",
+        title="Synthetic rule whose interpretations are listed out of id order",
+        interpretations=[
+            {
+                "id": "narrow",
+                "summary": "Synthetic narrow summary for tests.",
+                "trigger": f_("test.n"),
+            },
+            {
+                "id": "broad",
+                "summary": "Synthetic broad summary for tests.",
+                "trigger": f_("test.b"),
+            },
+        ],
+    )
+    facts = {"test.n": fact_of(T), "test.b": fact_of(F)}
+    pack = write_pack(tmp_path, [rule])
+    result = assess_subject(SUBJECT, KIND, pack, facts, as_of=AS_OF)
+    (item,) = result.regimes[0].rules
+    assert [i.interpretation_id for i in item.base.interpretations] == ["broad", "narrow"]
+    lines = sections(render_memo(result, pack, facts))["TEST-ORDER-001"]
+    narrow = lines.index("- [TEST-ORDER-001] Narrow interpretation: APPLIES.")
+    broad = lines.index("- [TEST-ORDER-001] Broad interpretation: DOES_NOT_APPLY (TEST_NOT_MET).")
+    assert narrow < broad
+
+
+def test_exempt_unsettled_rule_has_no_interpretation_decisive_line(tmp_path: Path) -> None:
+    """Under EXEMPT, no interpretation gets a decisive line (W14 or W15), as (d)2 holds for
+    the rule-level lines; each interpretation's result and summary still print (DS6b)."""
+    rules = [
+        rule_dict(
+            "TEST-EXU-001",
+            title="Synthetic rule whose interpretations differ, under an applying exemption",
+            interpretations=readings(f_("test.xn"), f_("test.xb")),
+            unless=["TEST-EXU-X"],
+        ),
+        rule_dict("TEST-EXU-X", f_("test.xe")),
+    ]
+    facts = {"test.xn": fact_of(T), "test.xb": fact_of(F), "test.xe": fact_of(T)}
+    pack = write_pack(tmp_path, rules)
+    result = assess_subject(SUBJECT, KIND, pack, facts, as_of=AS_OF)
+    (item,) = result.regimes[0].rules
+    assert (item.reason, item.base.outcome) == (Reason.EXEMPT, Outcome.UNSETTLED)
+    lines = sections(render_memo(result, pack, facts))["TEST-EXU-001"]
+    assert not any("Decisive facts under" in line for line in lines)
+    assert not any("No single fact is decisive under" in line for line in lines)
+    assert "- [TEST-EXU-001] Narrow interpretation: APPLIES." in lines
+    assert "- [TEST-EXU-001] Broad interpretation: DOES_NOT_APPLY (TEST_NOT_MET)." in lines
+    assert (
+        "- [TEST-EXU-001] Summary of the narrow interpretation: Synthetic narrow summary for tests."
+        in lines
+    )
+    assert (
+        "- [TEST-EXU-001] Summary of the broad interpretation: Synthetic broad summary for tests."
+        in lines
+    )
+
+
+def test_interpretations_pack(tmp_path: Path) -> None:
+    """The interpretations fixture pack shows each UNSETTLED basis, a three-interpretation
+    rule with its third interpretation open, W16 above a capped list, W19 and W20 (DS6b)."""
+    result, pack, facts = interpretations_case(tmp_path)
+    by_id = {r.rule_id: r for regime in result.regimes for r in regime.rules}
+    assert unsettled_basis(by_id["TEST-INT-DIFFER-001"].base) is UnsettledBasis.DECIDED_DIFFER
+    assert unsettled_basis(by_id["TEST-INT-OPEN-001"].base) is UnsettledBasis.PARTLY_OPEN
+    assert unsettled_basis(by_id["TEST-INT-COND-001"].base) is UnsettledBasis.PARTLY_OPEN
+    assert unsettled_basis(by_id["TEST-INT-ALLOPEN-001"].base) is UnsettledBasis.ALL_OPEN
+    three = by_id["TEST-INT-THREE-001"].base
+    assert unsettled_basis(three) is UnsettledBasis.DECIDED_DIFFER
+    assert {i.interpretation_id: i.outcome for i in three.interpretations}["third"] in (
+        Outcome.INSUFFICIENT_FACTS,
+        Outcome.CONDITIONAL,
+    )
+    by_rule = sections(render_memo(result, pack, facts))
+    lines = by_rule["TEST-INT-OPEN-001"]
+    capped = lines.index(
+        "- [TEST-INT-OPEN-001] Under the narrow interpretation, v0 did not narrow this list: it"
+        " shows every unknown fact the interpretation reads, not only those that could change"
+        " its result."
+    )
+    assert lines[capped + 1] == (
+        "- [TEST-INT-OPEN-001] Missing fact under the narrow interpretation:"
+        " test.k01 (not supplied)."
+    )
+    assert (
+        "- [TEST-INT-ALLOPEN-001] Stronger evidence needed under the narrow interpretation for"
+        " test.a1 (TRUE, declared): the interpretation requires at least documented."
+    ) in by_rule["TEST-INT-ALLOPEN-001"]
+    flags = [line for line in by_rule["TEST-INT-DIFFER-001"] if "Counsel flag" in line]
+    assert flags == [
+        "- [TEST-INT-DIFFER-001] Counsel flag zeta_flag: Synthetic counsel flag for tests.",
+        "- [TEST-INT-DIFFER-001] Counsel flag alpha_flag: Second synthetic counsel flag for tests.",
+    ]
+
+
 # ---- 5. Banned words --------------------------------------------------------------------------
 
 BANNED = (
@@ -778,6 +1019,11 @@ BANNED = (
     "illegal",
     "lawful",
 )
+
+
+def test_no_template_contains_reading() -> None:
+    """No template constant contains "reading", case-insensitively (DS6b)."""
+    assert [n for n, v in template_constants().items() if "reading" in v.lower()] == []
 
 
 def test_no_banned_words_in_templates() -> None:
@@ -878,7 +1124,7 @@ def test_no_decisive_never_for_rule_with_readings(tmp_path: Path) -> None:
     for rule_id in ("TEST-B-AGREE-001", "TEST-B-SPLIT-001"):
         assert all(NO_DECISIVE_TEXT not in line for line in by_rule[rule_id])
     assert (
-        "- [TEST-B-AGREE-001] No single fact is decisive under every reading."
+        "- [TEST-B-AGREE-001] No single fact is decisive under every interpretation."
         in (by_rule["TEST-B-AGREE-001"])
     )
     assert "- [TEST-ANY-001] " + NO_DECISIVE_TEXT in by_rule["TEST-ANY-001"]

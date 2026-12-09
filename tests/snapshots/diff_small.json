@@ -1,7 +1,7 @@
 {
   "format_version": "0.1",
   "kind": "subject_diff",
-  "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.",
+  "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied. Where the interpretations of a rule differ, v0 prefers none of them.",
   "data": {
     "before": {
       "subject_id": "TEST-SUBJ-001",

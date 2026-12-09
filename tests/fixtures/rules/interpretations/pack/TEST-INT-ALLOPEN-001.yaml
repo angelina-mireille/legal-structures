@@ -1,0 +1,33 @@
+# Synthetic test rule. Not law. No interpretation decided.
+id: TEST-INT-ALLOPEN-001
+version: 1.0.0
+regime: TEST
+title: "Synthetic rule with no interpretation decided"
+law_status: in_force
+applies_to: model
+binding: null
+interpretations:
+  - id: narrow
+    summary: "Synthetic narrow summary for tests."
+    trigger:
+      fact: test.a1
+      min_grade: documented
+  - id: broad
+    summary: "Synthetic broad summary for tests."
+    trigger:
+      fact: test.a2
+effect: TEST_INTERPRETATIONS
+unless: []
+citation:
+  primary: "Test Source s. 7"
+  source_id: test-source-1
+  source_url: "https://example.org/test-source-1"
+  pinpoint_quote_hash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+verification:
+  status: verified
+  last_verified: 2026-11-01
+  verified_by: user
+clock: null
+effective:
+  from: 2026-01-01
+  basis: "Synthetic basis for tests, with a final full stop."

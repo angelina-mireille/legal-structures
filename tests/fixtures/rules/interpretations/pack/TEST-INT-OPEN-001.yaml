@@ -1,0 +1,46 @@
+# Synthetic test rule. Not law. One interpretation decided, one short of facts and past the relevance cap.
+id: TEST-INT-OPEN-001
+version: 1.0.0
+regime: TEST
+title: "Synthetic rule with one interpretation short of facts"
+law_status: in_force
+applies_to: model
+binding: null
+interpretations:
+  - id: narrow
+    summary: "Synthetic narrow summary for tests."
+    trigger:
+      all:
+        - fact: test.k01
+        - fact: test.k02
+        - fact: test.k03
+        - fact: test.k04
+        - fact: test.k05
+        - fact: test.k06
+        - fact: test.k07
+        - fact: test.k08
+        - fact: test.k09
+        - fact: test.k10
+        - fact: test.k11
+        - fact: test.k12
+        - fact: test.k13
+        - fact: test.k13
+  - id: broad
+    summary: "Synthetic broad summary for tests."
+    trigger:
+      fact: test.p1
+effect: TEST_INTERPRETATIONS
+unless: []
+citation:
+  primary: "Test Source s. 7"
+  source_id: test-source-1
+  source_url: "https://example.org/test-source-1"
+  pinpoint_quote_hash: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+verification:
+  status: verified
+  last_verified: 2026-11-01
+  verified_by: user
+clock: null
+effective:
+  from: 2026-01-01
+  basis: "synthetic test fixture"

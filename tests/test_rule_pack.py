@@ -666,6 +666,13 @@ def test_pack_loads_twelve_rules_with_dow_warnings_only() -> None:
     )
 
 
+def test_every_effective_basis_ends_in_full_stop() -> None:
+    """Every rule has an effective-date basis ending in a full stop, so the memo's date line
+    prints it as it is (DS6b, W8)."""
+    pack = load_pack()
+    assert [r.id for r in pack.rules if not (r.effective.basis or "").endswith(".")] == []
+
+
 def test_every_read_fact_is_specified_and_registered() -> None:
     """D88, extended: each fact a rule reads, any role prefix removed, is in ALL_FACT_SPECS
     and is a row of the facts register."""

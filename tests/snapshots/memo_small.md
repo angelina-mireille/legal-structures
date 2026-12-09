@@ -1,6 +1,6 @@
 # Assessment of TEST-SUBJ-001 (model) as of 2026-06-01
 
-Prototype analysis, not legal advice. Each line follows from the rules and facts supplied; where readings differ, no reading is preferred.
+Prototype analysis, not legal advice. Each line follows from the rules and facts supplied. Where the interpretations of a rule differ, v0 prefers none of them.
 
 Regimes are shown side by side. This memo draws no conclusion across regimes.
 
