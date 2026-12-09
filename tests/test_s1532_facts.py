@@ -17,7 +17,7 @@ import pytest
 from fixed_dates import RECORDS_TODAY
 from pydantic import ValidationError
 from quote_hash import extract_text
-from test_facts import REGISTER, Case, evidence, register_facts, register_memo_labels
+from test_facts import REGISTER, Case, evidence, gap, register_facts, register_memo_labels
 
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, load_graph
@@ -32,6 +32,7 @@ from downstream.facts import (
     STAKE_THRESHOLD,
     SUPPLIED_FACTS,
     DeveloperLimb,
+    FactGap,
     FactsError,
     FactSet,
     Supplied,
@@ -315,7 +316,7 @@ def test_true_case(fact: str, limb: str, walk: tuple[str, ...]) -> None:
     assert derivation.path == (*walk, *limb_edges)
     assert derivation.path_length == len(walk) + len(limb_edges)
     assert derivation.match_id == match_id
-    assert derivation.reasons == () and derivation.legal_gaps == ()
+    assert derivation.fact_gaps == () and derivation.legal_gaps == ()
 
 
 @pytest.mark.parametrize("fact", DERIVED)
@@ -324,7 +325,7 @@ def test_false_case(fact: str) -> None:
     derivation = base().derive().derivations[fact]
     assert (derivation.value, derivation.grade) == (FALSE, DOCUMENTED)
     assert derivation.path == () and derivation.match_id is None
-    assert derivation.reasons == () and derivation.legal_gaps == ()
+    assert derivation.fact_gaps == () and derivation.legal_gaps == ()
     assert "scr" in derivation.evidence_ids
 
 
@@ -342,36 +343,36 @@ def test_false_evidence_ids() -> None:
     assert result.derivations[FACT_1].evidence_ids == ("att-dev", "att-lin", "scr")
 
 
-NO_SCREENING = f"no screening for record {C2B}"
+NO_SCREENING = gap("no_screening", record_id=C2B)
 UNKNOWN_CASES = {
     "developed_by": (lambda: base().drop("scr"), NO_SCREENING),
     "owned_by": (
         lambda: base().drop("att-own-lab"),
-        "lab is not covered by an owners attestation",
+        gap("not_attested", node="lab", scope="owners"),
     ),
     "stake_equity": (
         lambda: with_direct(base(), "att-own-lab", "owners", "lab"),
-        "lab is not covered by an upstream owners attestation",
+        gap("not_attested_upstream", node="lab", scope="owners"),
     ),
     "stake_any_basis": (
         lambda: base().drop("att-own-lab"),
-        "lab is not covered by an upstream owners attestation",
+        gap("not_attested_upstream", node="lab", scope="owners"),
     ),
     "funded_by": (
         lambda: base().drop("att-fund-lab"),
-        "lab is not covered by a funders attestation",
+        gap("not_attested", node="lab", scope="funders"),
     ),
     "funded_through_chain": (
         lambda: with_direct(base(), "att-fund-lab", "funders", "lab"),
-        "lab is not covered by an upstream funders attestation",
+        gap("not_attested_upstream", node="lab", scope="funders"),
     ),
     "supported_by": (
         lambda: base().drop("att-sup-lab"),
-        "lab is not covered by a supporters attestation",
+        gap("not_attested", node="lab", scope="supporters"),
     ),
     "supported_through_chain": (
         lambda: with_direct(base(), "att-sup-lab", "supporters", "lab"),
-        "lab is not covered by an upstream supporters attestation",
+        gap("not_attested_upstream", node="lab", scope="supporters"),
     ),
 }
 UNKNOWN_PARAMS = [(REACH_1[limb], limb) for limb in LIMBS] + [
@@ -381,11 +382,11 @@ UNKNOWN_PARAMS = [(REACH_1[limb], limb) for limb in LIMBS] + [
 
 @pytest.mark.parametrize(("fact", "limb"), UNKNOWN_PARAMS)
 def test_unknown_case(fact: str, limb: str) -> None:
-    """Each derived fact: one missing completeness piece gives UNKNOWN with its reason."""
-    build, reason = UNKNOWN_CASES[limb]
+    """Each derived fact: one missing completeness piece gives UNKNOWN with its fact gap."""
+    build, fact_gap = UNKNOWN_CASES[limb]
     derivation = build().derive().derivations[fact]
     assert (derivation.value, derivation.grade) == (UNKNOWN, None)
-    assert derivation.reasons == (reason,)
+    assert derivation.fact_gaps == (fact_gap,)
     assert derivation.legal_gaps == ()
     assert derivation.path == () and derivation.evidence_ids == ()
 
@@ -489,13 +490,19 @@ def test_voting_stake_counts_on_any_basis_only() -> None:
 
 
 def test_unknown_basis_stake_is_a_fact_gap_for_equity() -> None:
-    """Unknown basis 25: fact 3 UNKNOWN with a reason and no legal gap; fact 4 TRUE."""
+    """Unknown basis 25: fact 3 UNKNOWN with a fact gap and no legal gap; fact 4 TRUE."""
     result = base().owns("e-own", "src", "lab", 25, basis="unknown").derive()
     derivation = result.derivations[FACT_3]
     assert derivation.value is UNKNOWN
     assert derivation.legal_gaps == ()
-    assert derivation.reasons == (
-        "owns edge e-own: src holds 25 percent of lab on an unknown basis",
+    assert derivation.fact_gaps == (
+        gap(
+            "ownership_basis_unknown",
+            holder="src",
+            percent="25",
+            developer="lab",
+            edge="e-own",
+        ),
     )
     assert result.facts[FACT_4].value is TRUE
 
@@ -513,7 +520,7 @@ def test_indirect_stake_is_a_legal_gap() -> None:
         derivation = result.derivations[fact]
         assert (derivation.value, derivation.grade) == (UNKNOWN, None)
         assert derivation.legal_gaps == ("indirect_stake_method_not_stated",)
-        assert derivation.reasons == ()
+        assert derivation.fact_gaps == ()
         assert derivation.flag_ids == ("indirect_stake",)
 
 
@@ -560,12 +567,20 @@ def one_holder(first: tuple[Any, str], second: tuple[Any, str]) -> S1532Case:
     return case.owns("e-own-2", "src", "lab", second[0], basis=second[1])
 
 
-def unknown_basis_reason(basis: str) -> str:
-    """The fact-gap reason for e-own-1 and e-own-2 in lab counted on basis."""
-    return (
-        "lab: owns edges e-own-1, e-own-2 reach 20 percent only if the stakes on an unknown"
-        f" basis are {basis} stakes"
+def unknown_basis_gap(basis: str, holders: tuple[str, ...]) -> FactGap:
+    """The fact gap for e-own-1 and e-own-2 in lab, held by holders, counted on basis."""
+    return gap(
+        "ownership_interests_reach_threshold_only_if",
+        holders=holders,
+        developer="lab",
+        threshold="20",
+        basis=basis,
+        edges=("e-own-1", "e-own-2"),
     )
+
+
+# The holders of e-own-1 and e-own-2 that each builder records.
+HOLDERS = {one_holder: ("src",), two_holders: ("src", "src2")}
 
 
 @pytest.mark.parametrize("holders", [one_holder, two_holders])
@@ -577,7 +592,7 @@ def test_unknown_basis_stake_counts_as_missing_fact(holders: Any) -> None:
         derivation = result.derivations[fact]
         assert (derivation.value, derivation.grade) == (UNKNOWN, None)
         assert derivation.legal_gaps == ()
-        assert derivation.reasons == (unknown_basis_reason("equity"),)
+        assert derivation.fact_gaps == (unknown_basis_gap("equity", HOLDERS[holders]),)
         assert derivation.flag_ids == ()
 
 
@@ -587,7 +602,7 @@ def test_unknown_basis_with_voting_stake() -> None:
     derivation = result.derivations[FACT_4]
     assert derivation.value is UNKNOWN
     assert derivation.legal_gaps == ()
-    assert derivation.reasons == (unknown_basis_reason("voting"),)
+    assert derivation.fact_gaps == (unknown_basis_gap("voting", ("src",)),)
     assert result.facts[FACT_3] == Fact(value=FALSE, grade=DOCUMENTED)
 
 
@@ -614,9 +629,16 @@ def test_legal_gap_on_one_developer_keeps_fact_gap_on_another() -> None:
     assert derivation.value is UNKNOWN
     assert derivation.legal_gaps == ("stake_aggregation_not_stated",)
     assert (
-        "ven: owns edges e-own-v1, e-own-v2 reach 20 percent only if the stakes on an unknown"
-        " basis are equity stakes"
-    ) in derivation.reasons
+        gap(
+            "ownership_interests_reach_threshold_only_if",
+            holders=("src",),
+            developer="ven",
+            threshold="20",
+            basis="equity",
+            edges=("e-own-v1", "e-own-v2"),
+        )
+        in derivation.fact_gaps
+    )
 
 
 def test_direct_owners_coverage_suffices_for_owned_by_only() -> None:

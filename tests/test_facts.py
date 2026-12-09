@@ -22,6 +22,7 @@ from downstream.facts import (
     FACT_SPECS,
     FACT_TABLES,
     SUPPLIED_FACTS,
+    FactGap,
     FactsError,
     FactSet,
     Supplied,
@@ -38,6 +39,12 @@ FIXTURE_RECORDS = TESTS / "fixtures" / "excluded_sources"
 FIXTURE_SOURCES = TESTS / "fixtures" / "rules" / "sources"
 REGISTER = REPO / "docs" / "facts-register.md"
 RECORD_ID = "test-named-source-1"
+
+
+def gap(code: str, **slots: Any) -> FactGap:
+    """A fact gap with these slots (DS6c2)."""
+    return FactGap(code=code, slots=slots)  # type: ignore[arg-type]
+
 
 DECLARED = EvidenceGrade.DECLARED
 DOCUMENTED = EvidenceGrade.DOCUMENTED
@@ -442,7 +449,7 @@ def test_true_case(fact: str) -> None:
     assert derivation.path == path
     assert derivation.path_length == len(path)
     assert derivation.match_id == "m-src"
-    assert derivation.reasons == ()
+    assert derivation.fact_gaps == ()
 
 
 @pytest.mark.parametrize("fact", DERIVED_FACTS)
@@ -455,7 +462,7 @@ def test_false_case(fact: str) -> None:
     assert derivation.match_id is None
     assert derivation.path_length is None
     assert "scr" in derivation.evidence_ids
-    assert derivation.reasons == ()
+    assert derivation.fact_gaps == ()
 
 
 def _unknown_provided() -> Case:
@@ -528,45 +535,48 @@ def _unknown_dataset() -> Case:
     return base().drop("att-dev")
 
 
-NO_SCREENING = f"no screening for record {RECORD_ID}"
+NO_SCREENING = gap("no_screening", record_id=RECORD_ID)
 
 UNKNOWN_CASES = {
-    PROVIDED: (_unknown_provided, ("sw is not covered by a providers attestation",)),
+    PROVIDED: (_unknown_provided, (gap("not_attested", node="sw", scope="providers"),)),
     DEVELOPED: (_unknown_developed, (NO_SCREENING,)),
-    PROVIDED_AFF: (_unknown_provided_aff, ("ven is not covered by a controllers attestation",)),
-    DEVELOPED_AFF: (_unknown_developed_aff, ("src is not covered by a controllers attestation",)),
-    INC_MODEL: (_unknown_inc_model, ("m1 is not covered by a developers attestation",)),
-    INC_DERIVED: (_unknown_inc_derived, ("m1 is not covered by a lineage attestation",)),
+    PROVIDED_AFF: (_unknown_provided_aff, (gap("not_attested", node="ven", scope="controllers"),)),
+    DEVELOPED_AFF: (
+        _unknown_developed_aff,
+        (gap("not_attested", node="src", scope="controllers"),),
+    ),
+    INC_MODEL: (_unknown_inc_model, (gap("not_attested", node="m1", scope="developers"),)),
+    INC_DERIVED: (_unknown_inc_derived, (gap("not_attested", node="m1", scope="lineage"),)),
     IMPLEMENTATION: (_unknown_implementation, (NO_SCREENING,)),
-    INC_SOFTWARE: (_unknown_inc_software, ("lib is not covered by a providers attestation",)),
-    DISTILLATION: (_unknown_distillation, ("m1 is not covered by a lineage attestation",)),
+    INC_SOFTWARE: (_unknown_inc_software, (gap("not_attested", node="lib", scope="providers"),)),
+    DISTILLATION: (_unknown_distillation, (gap("not_attested", node="m1", scope="lineage"),)),
     OUTPUTS: (_unknown_outputs, (NO_SCREENING,)),
     TOOL: (
         _unknown_tool,
         (
-            "m1 is not covered by a developers attestation",
-            "tool is not covered by a developers attestation",
+            gap("not_attested", node="m1", scope="developers"),
+            gap("not_attested", node="tool", scope="developers"),
         ),
     ),
     CODE: (
         _unknown_code,
         (
-            "lib is not covered by a lineage attestation",
-            "m1 is not covered by a lineage attestation",
+            gap("not_attested", node="lib", scope="lineage"),
+            gap("not_attested", node="m1", scope="lineage"),
         ),
     ),
-    DATASET: (_unknown_dataset, ("m1 is not covered by a developers attestation",)),
+    DATASET: (_unknown_dataset, (gap("not_attested", node="m1", scope="developers"),)),
 }
 
 
 @pytest.mark.parametrize("fact", DERIVED_FACTS)
 def test_unknown_case(fact: str) -> None:
-    """Each derived fact: missing completeness evidence gives UNKNOWN with its reasons."""
-    build, reasons = UNKNOWN_CASES[fact]
+    """Each derived fact: missing completeness evidence gives UNKNOWN with its fact gaps."""
+    build, fact_gaps = UNKNOWN_CASES[fact]
     result = build().derive()
     assert result.facts[fact] == Fact(value=UNKNOWN, grade=None)
     derivation = result.derivations[fact]
-    assert derivation.reasons == reasons
+    assert derivation.fact_gaps == fact_gaps
     assert derivation.path == ()
     assert derivation.evidence_ids == ()
 
@@ -687,7 +697,7 @@ def test_direct_covers_only_its_subject() -> None:
     case = base().drop("att-lin").att("att-lin", "lineage", "sw", coverage="direct")
     derivation = case.derive().derivations[INC_MODEL]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("m1 is not covered by a lineage attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="m1", scope="lineage"),)
 
 
 def test_direct_attestation_on_each_node_covers_all() -> None:
@@ -746,8 +756,8 @@ def test_missing_controllers_on_named_source_gives_unknown() -> None:
     """Without a controllers attestation on src, the affiliate facts are UNKNOWN."""
     result = base().drop("att-ctl-src").derive()
     for fact in (PROVIDED_AFF, DEVELOPED_AFF):
-        assert result.derivations[fact].reasons == (
-            "src is not covered by a controllers attestation",
+        assert result.derivations[fact].fact_gaps == (
+            gap("not_attested", node="src", scope="controllers"),
         )
 
 
@@ -758,13 +768,13 @@ def test_missing_screening_gives_unknown() -> None:
     """No screening: a FALSE that needs it becomes UNKNOWN."""
     result = base().drop("scr").derive()
     assert all(result.facts[fact].value is UNKNOWN for fact in DERIVED_FACTS)
-    assert result.derivations[PROVIDED].reasons == (NO_SCREENING,)
+    assert result.derivations[PROVIDED].fact_gaps == (NO_SCREENING,)
 
 
 def test_screening_for_other_record_does_not_count() -> None:
     """A screening for a different record is ignored."""
     result = base().drop("scr").screening("scr-other", record="other-record").derive()
-    assert result.derivations[PROVIDED].reasons == (NO_SCREENING,)
+    assert result.derivations[PROVIDED].fact_gaps == (NO_SCREENING,)
 
 
 def test_match_to_other_record_does_not_count() -> None:
@@ -792,7 +802,113 @@ def test_supplied_fact_present_and_absent() -> None:
     assert result.facts[CONTEXT_FACTS[0]] == supplied
     assert result.derivations[CONTEXT_FACTS[0]].grade is DECLARED
     assert result.facts[CONTEXT_FACTS[1]] == Fact(value=UNKNOWN, grade=None)
-    assert result.derivations[CONTEXT_FACTS[1]].reasons == ("not in setting test-setting",)
+    assert result.derivations[CONTEXT_FACTS[1]].fact_gaps == (
+        gap("not_in_setting", setting_id="test-setting"),
+    )
+
+
+# ---- Fact gaps (DS6c2) ----------------------------------------------------------------------
+
+U6 = "ownership_interests_reach_threshold_only_if"
+U6_SLOTS: dict[str, Any] = {
+    "holders": ("src",),
+    "developer": "lab",
+    "threshold": "20",
+    "basis": "equity",
+    "edges": ("e-own-1", "e-own-2"),
+}
+
+
+def test_fact_gap_refuses_a_missing_slot() -> None:
+    """A fact gap without one of its code's slots is refused at construction."""
+    with pytest.raises(ValueError, match="missing slot"):
+        gap("not_attested", node="m1")
+
+
+def test_fact_gap_refuses_an_unknown_slot() -> None:
+    """A fact gap with a slot its code does not have is refused at construction."""
+    with pytest.raises(ValueError, match="unknown slot"):
+        gap("no_screening", record_id="r", node="m1")
+
+
+def test_fact_gap_refuses_a_string_for_a_list_slot() -> None:
+    """holders and edges must be tuples, not strings."""
+    with pytest.raises(ValueError, match="holders"):
+        gap(U6, **{**U6_SLOTS, "holders": "src"})
+
+
+def test_fact_gap_refuses_a_tuple_for_a_string_slot() -> None:
+    """Every slot other than holders and edges must be a string."""
+    with pytest.raises(ValueError, match="node"):
+        gap("not_attested", node=("m1",), scope="lineage")
+
+
+def test_fact_gap_refuses_an_empty_string() -> None:
+    """A string slot may not be empty."""
+    with pytest.raises(ValueError, match="record_id"):
+        gap("no_screening", record_id="")
+
+
+def test_fact_gap_refuses_an_empty_tuple() -> None:
+    """A list slot may not be empty."""
+    with pytest.raises(ValueError, match="edges"):
+        gap(U6, **{**U6_SLOTS, "edges": ()})
+
+
+def test_fact_gap_refuses_an_empty_string_in_a_tuple() -> None:
+    """A list slot's items may not be empty."""
+    with pytest.raises(ValueError, match="holders"):
+        gap(U6, **{**U6_SLOTS, "holders": ("src", "")})
+
+
+def test_fact_gap_slots_sorted_and_lists_become_tuples() -> None:
+    """Slots are stored as (name, value) pairs sorted by name; a list value becomes a tuple."""
+    found = gap(U6, **{**U6_SLOTS, "edges": ["e-own-1", "e-own-2"]})
+    assert found.slots == (
+        ("basis", "equity"),
+        ("developer", "lab"),
+        ("edges", ("e-own-1", "e-own-2")),
+        ("holders", ("src",)),
+        ("threshold", "20"),
+    )
+
+
+def test_fact_gap_is_hashable() -> None:
+    """Equal fact gaps hash equal, so a set keeps one."""
+    first = gap("not_attested", node="m1", scope="lineage")
+    second = gap("not_attested", scope="lineage", node="m1")
+    assert first == second
+    assert len({first, second}) == 1
+
+
+def test_fact_gap_sorts_by_code_then_slots() -> None:
+    """sorted() orders fact gaps by code, then by slots."""
+    a = gap("no_screening", record_id="r")
+    b = gap("not_attested", node="lib", scope="lineage")
+    c = gap("not_attested", node="m1", scope="developers")
+    d = gap("not_attested", node="m1", scope="lineage")
+    assert sorted([d, c, b, a]) == [a, b, c, d]
+    assert sorted([d, c, b, a], key=FactGap.sort_key) == [a, b, c, d]
+
+
+def test_fact_gap_json_round_trip() -> None:
+    """Slots serialize as a JSON object with sorted keys, list slots as arrays; a dump
+    reloads to the same fact gap."""
+    found = gap(U6, **U6_SLOTS)
+    dumped = found.model_dump(mode="json")
+    assert dumped == {
+        "code": U6,
+        "slots": {
+            "basis": "equity",
+            "developer": "lab",
+            "edges": ["e-own-1", "e-own-2"],
+            "holders": ["src"],
+            "threshold": "20",
+        },
+    }
+    assert list(dumped["slots"]) == sorted(dumped["slots"])
+    assert FactGap.model_validate(dumped) == found
+    assert FactGap.model_validate_json(found.model_dump_json()) == found
 
 
 # ---- FactsError ---------------------------------------------------------------------------

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 from fixed_dates import RECORDS_TODAY
-from test_facts import Case, evidence, register_facts, register_memo_labels
+from test_facts import Case, evidence, gap, register_facts, register_memo_labels
 from test_s1532_facts import EXAMPLE, LIMBS, _true, real_records
 from test_s1532_facts import base as s1532_base
 
@@ -375,7 +375,7 @@ def test_false_case(fact: str, record: str) -> None:
     assert (derivation.value, derivation.grade) == (FALSE, DOCUMENTED)
     assert derivation.path == () and derivation.match_id is None
     assert derivation.match_basis is None
-    assert derivation.reasons == ()
+    assert derivation.fact_gaps == ()
     assert SCREENING_ID[record] in derivation.evidence_ids
 
 
@@ -397,41 +397,49 @@ def test_false_evidence_ids() -> None:
 
 
 UNKNOWN_CASES = {
-    E1: (lambda: base().drop("att-prov"), NAMED, ("m1 is not covered by a providers attestation",)),
+    E1: (
+        lambda: base().drop("att-prov"),
+        NAMED,
+        (gap("not_attested", node="m1", scope="providers"),),
+    ),
     E2: (
         lambda: base().drop("scr-named"),
         NAMED,
-        (f"no screening for record {NAMED}",),
+        (gap("no_screening", record_id=NAMED),),
     ),
     E3: (
         lambda: base().drop("att-ctl-lab"),
         NAMED,
-        ("lab is not covered by a controllers attestation",),
+        (gap("not_attested", node="lab", scope="controllers"),),
     ),
     E4: (
         lambda: base().drop("att-ctl-src"),
         NAMED,
-        ("src is not covered by a controllers attestation",),
+        (gap("not_attested", node="src", scope="controllers"),),
     ),
     A1: (
         lambda: base().drop("att-lin"),
         ASSETS,
         (
-            "m1 is not covered by a lineage attestation",
-            "sw is not covered by a lineage attestation",
+            gap("not_attested", node="m1", scope="lineage"),
+            gap("not_attested", node="sw", scope="lineage"),
         ),
     ),
-    A2: (lambda: base().drop("scr-assets"), ASSETS, (f"no screening for record {ASSETS}",)),
+    A2: (
+        lambda: base().drop("scr-assets"),
+        ASSETS,
+        (gap("no_screening", record_id=ASSETS),),
+    ),
 }
 
 
 @pytest.mark.parametrize("fact", list(UNKNOWN_CASES))
 def test_unknown_case(fact: str) -> None:
-    """Each derived fact: one missing completeness piece gives UNKNOWN with its reasons."""
-    build, record, reasons = UNKNOWN_CASES[fact]
+    """Each derived fact: one missing completeness piece gives UNKNOWN with its fact gaps."""
+    build, record, fact_gaps = UNKNOWN_CASES[fact]
     derivation = build().derive(record_id=record).derivations[fact]
     assert (derivation.value, derivation.grade) == (UNKNOWN, None)
-    assert derivation.reasons == reasons
+    assert derivation.fact_gaps == fact_gaps
     assert derivation.path == () and derivation.evidence_ids == ()
     assert derivation.match_basis is None
 
@@ -572,7 +580,7 @@ def test_every_v_needs_controllers_coverage() -> None:
     case.node("lab2", "entity")
     derivation = case.derive().derivations[E3]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("lab2 is not covered by a controllers attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="lab2", scope="controllers"),)
 
 
 def test_e4_needs_coverage_of_v_on_a_non_ending_model() -> None:
@@ -580,7 +588,7 @@ def test_e4_needs_coverage_of_v_on_a_non_ending_model() -> None:
     case = base().node("lab2", "entity").edge("e-dev-m1-lab2", "developed_by", "m1", "lab2")
     derivation = case.derive().derivations[E4]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("lab2 is not covered by a controllers attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="lab2", scope="controllers"),)
 
 
 # ---- 5. A1 and A2 --------------------------------------------------------------------------
@@ -644,7 +652,9 @@ def test_entity_screening_missing_a_declared_basis(record: str, basis: str) -> N
     case = base().drop(screening_id).screening(screening_id, record=record, bases=bases)
     derivation = case.derive(record_id=record).derivations[E1]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == (f"screening {screening_id} did not check basis {basis}",)
+    assert derivation.fact_gaps == (
+        gap("screening_basis_not_checked", screening_id=screening_id, basis=basis),
+    )
 
 
 def test_entity_screening_without_printed_name() -> None:
@@ -653,7 +663,9 @@ def test_entity_screening_without_printed_name() -> None:
     case = base().drop("scr-named").screening("scr-named", bases=bases)
     derivation = case.derive().derivations[E1]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("screening scr-named did not check basis printed_name",)
+    assert derivation.fact_gaps == (
+        gap("screening_basis_not_checked", screening_id="scr-named", basis="printed_name"),
+    )
 
 
 @pytest.mark.parametrize(
@@ -666,8 +678,8 @@ def test_asset_screening_missing_a_basis(checked: str, missing: str) -> None:
     result = case.derive(record_id=ASSETS)
     for fact in ASSET_DERIVED:
         assert result.derivations[fact].value is UNKNOWN
-        assert result.derivations[fact].reasons == (
-            f"screening scr-assets did not check basis {missing}",
+        assert result.derivations[fact].fact_gaps == (
+            gap("screening_basis_not_checked", screening_id="scr-assets", basis=missing),
         )
 
 
@@ -675,7 +687,7 @@ def test_end_model_with_developers_but_no_providers_coverage() -> None:
     """Developers coverage without providers coverage of an end model: E1 UNKNOWN."""
     derivation = base().drop("att-prov").derive().derivations[E1]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("m1 is not covered by a providers attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="m1", scope="providers"),)
 
 
 def test_model_in_derived_chain_without_party_coverage() -> None:
@@ -686,9 +698,9 @@ def test_model_in_derived_chain_without_party_coverage() -> None:
     case.att("att-prov-m1", "providers", "m1", coverage="direct")
     result = case.derive()
     assert result.derivations[E2].value is UNKNOWN
-    assert result.derivations[E2].reasons == (
-        "m0 is not covered by a developers attestation",
-        "m0 is not covered by a providers attestation",
+    assert result.derivations[E2].fact_gaps == (
+        gap("not_attested", node="m0", scope="developers"),
+        gap("not_attested", node="m0", scope="providers"),
     )
     assert result.facts[E1] == Fact(value=FALSE, grade=DOCUMENTED)
 
@@ -699,7 +711,7 @@ def test_missing_controllers_on_member_of_c_v() -> None:
     case.edge("e-ctl-xl", "controls", "x", "lab")
     derivation = case.derive().derivations[E3]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("x is not covered by a controllers attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="x", scope="controllers"),)
 
 
 def test_missing_controllers_on_member_of_c_anchor() -> None:
@@ -708,7 +720,7 @@ def test_missing_controllers_on_member_of_c_anchor() -> None:
     case.edge("e-ctl-ys", "controls", "y", "src")
     derivation = case.derive().derivations[E3]
     assert derivation.value is UNKNOWN
-    assert derivation.reasons == ("y is not covered by a controllers attestation",)
+    assert derivation.fact_gaps == (gap("not_attested", node="y", scope="controllers"),)
 
 
 def test_no_anchor_with_complete_coverage_is_false() -> None:
@@ -725,7 +737,7 @@ def test_no_screening(record: str) -> None:
     derived = ASSET_DERIVED if record == ASSETS else (E1, E2)
     for fact in derived:
         assert result.derivations[fact].value is UNKNOWN
-        assert result.derivations[fact].reasons == (f"no screening for record {record}",)
+        assert result.derivations[fact].fact_gaps == (gap("no_screening", record_id=record),)
 
 
 # ---- 7. Situational flags ------------------------------------------------------------------
@@ -834,8 +846,8 @@ def test_valid_dow_setting_passes() -> None:
     assert result.facts["context.civilian_nss"] == Fact(value=TRUE, grade=DECLARED)
     assert result.facts["context.dow_system"] == Fact(value=FALSE, grade=DECLARED)
     assert result.facts["context.sci_system"] == Fact(value=FALSE, grade=DECLARED)
-    assert result.derivations["context.federal_contract_performance"].reasons == (
-        "not in setting test-setting",
+    assert result.derivations["context.federal_contract_performance"].fact_gaps == (
+        gap("not_in_setting", setting_id="test-setting"),
     )
 
 
@@ -1108,7 +1120,8 @@ def test_asset_matched_subject_reports_no_empty_route() -> None:
 # ---- 12. DHS and s. 1532 unchanged ---------------------------------------------------------
 
 # Recorded from the DS4b-mapping-1 code (commit 2195695) before this milestone's changes:
-# (value, grade, path, match_id, evidence_ids, reasons, legal_gaps, flag_ids).
+# (value, grade, path, match_id, evidence_ids, fact_gaps, legal_gaps, flag_ids); fact_gaps
+# were reasons at that commit (DS6c2).
 PRODUCT_X_DHS = {
     "software.provided_by_named_source": (
         "false",
@@ -1301,7 +1314,7 @@ S1532_BASE = {
         (),
         None,
         (),
-        ("not in setting test-setting",),
+        (gap("not_in_setting", setting_id="test-setting"),),
         (),
         (),
     ),
@@ -1311,7 +1324,7 @@ S1532_BASE = {
         (),
         None,
         (),
-        ("not in setting test-setting",),
+        (gap("not_in_setting", setting_id="test-setting"),),
         (),
         (),
     ),
@@ -1319,7 +1332,8 @@ S1532_BASE = {
 
 
 def snapshot(result: FactSet) -> dict[str, tuple[Any, ...]]:
-    """Each derivation as (value, grade, path, match id, evidence ids, reasons, gaps, flags)."""
+    """Each derivation as (value, grade, path, match id, evidence ids, fact gaps, legal gaps,
+    flags)."""
     return {
         fact: (
             d.value.value,
@@ -1327,7 +1341,7 @@ def snapshot(result: FactSet) -> dict[str, tuple[Any, ...]]:
             d.path,
             d.match_id,
             d.evidence_ids,
-            d.reasons,
+            d.fact_gaps,
             d.legal_gaps,
             d.flag_ids,
         )

@@ -180,7 +180,7 @@ def test_base_all_role_facts_false() -> None:
     FALSE: none TRUE, none UNKNOWN."""
     facts = three_regime_facts("civilian")
     found = {
-        name: (fact.value, facts.derivations[name].reasons)
+        name: (fact.value, facts.derivations[name].fact_gaps)
         for name, fact in facts.facts.items()
         if name.split(".", 1)[0] in NON_DHS_ROLES
     }

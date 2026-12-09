@@ -18,7 +18,8 @@ Fail closed (D33, D76): a derived fact is TRUE when a qualifying path exists, gr
 the weakest link of the strongest path (the match counts as the last link). It is FALSE
 only when no path exists and the completeness evidence for its pattern (attestations and
 the record's screening) is present, graded at the weakest piece used. Otherwise UNKNOWN.
-A legal gap (D126) or a fact gap also makes a fact UNKNOWN, never FALSE.
+A legal gap (D126) or a fact gap also makes a fact UNKNOWN, never FALSE. Each fact gap is a
+code with named slots (FactGap, DS6c2); downstream.labels holds the approved label of each code.
 
 Pure: no I/O, no clock, and inputs are never changed. This module names no source.
 """
@@ -28,9 +29,16 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Annotated, Final, Literal
+from typing import Annotated, Any, Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from core.evaluator import GRADE_RANK, Fact, TriValue
 from core.graph import (
@@ -527,7 +535,7 @@ FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     FactSpec(
         fact="software.incorporates_named_source_model",
         pattern=LineageWalk(segments=(_INCORPORATES_1,), end_kinds=_MODEL, end_parties=_DEVELOPED),
-        memo_label="Incorporates a named-source model",
+        memo_label="Incorporates a model the named source developed",
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
@@ -535,7 +543,7 @@ FACT_SPECS: Final[tuple[FactSpec, ...]] = (
         pattern=LineageWalk(
             segments=(_INCORPORATES_1, _DERIVED_1), end_kinds=_MODEL, end_parties=_DEVELOPED
         ),
-        memo_label="Incorporates a model derived from a named-source model",
+        memo_label="Incorporates a model derived from a model the named source developed",
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
@@ -556,43 +564,61 @@ FACT_SPECS: Final[tuple[FactSpec, ...]] = (
             end_kinds=frozenset({"software"}),
             end_parties=frozenset({"provided_by", "developed_by"}),
         ),
-        memo_label="Incorporates named-source software",
+        memo_label="Incorporates software the named source provided or developed",
         flags=(FLAG_COMPONENT_AS_PROVIDED, FLAG_LINEAGE_DEPTH),
     ),
     FactSpec(
         fact="software.lineage_to_named_source_includes_distillation",
         pattern=_broad_lineage("distilled_from"),
-        memo_label="Lineage path to the named source includes distillation",
+        memo_label=(
+            "Recorded lineage to a model, dataset or software the named source developed includes"
+            " distillation"
+        ),
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
         fact="software.lineage_to_named_source_includes_training_on_outputs",
         pattern=_broad_lineage("trained_on_output_of"),
-        memo_label="Lineage path to the named source includes training on model outputs",
+        memo_label=(
+            "Recorded lineage to a model, dataset or software the named source developed includes"
+            " training on outputs"
+        ),
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
         fact="software.lineage_to_named_source_includes_tool_use",
         pattern=_broad_lineage("developed_with_tool"),
-        memo_label="Lineage path to the named source includes development with a tool",
+        memo_label=(
+            "Recorded lineage to a model, dataset or software the named source developed includes"
+            " use of a development tool"
+        ),
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
         fact="software.lineage_to_named_source_includes_code_use",
         pattern=_broad_lineage("uses_code_from"),
-        memo_label="Lineage path to the named source includes use of code",
+        memo_label=(
+            "Recorded lineage to a model, dataset or software the named source developed includes"
+            " use of code"
+        ),
         flags=(FLAG_CODE_FIRST, FLAG_LINEAGE_DEPTH),
     ),
     FactSpec(
         fact="software.lineage_to_named_source_includes_dataset_training",
         pattern=_broad_lineage("trained_on"),
-        memo_label="Lineage path to the named source includes training on a dataset",
+        memo_label=(
+            "Recorded lineage to a model, dataset or software the named source developed includes"
+            " training on a dataset"
+        ),
         flags=(FLAG_LINEAGE_DEPTH,),
     ),
     FactSpec(
         fact="context.civilian_agency_it_or_procurement",
         pattern=Supplied(),
-        memo_label="In civilian agency IT or procurement",
+        memo_label=(
+            "In, or offered for, the information technology systems or procurements of a federal"
+            " civilian executive branch agency"
+        ),
     ),
     FactSpec(
         fact="context.nss_or_sci_system",
@@ -605,7 +631,7 @@ FACT_SPECS: Final[tuple[FactSpec, ...]] = (
     FactSpec(
         fact="context.used_to_provide_to_civilian_agencies",
         pattern=Supplied(),
-        memo_label="Used to provide products and services to civilian agencies",
+        memo_label="Used to provide products and services to civilian agencies (footnote 13)",
     ),
 )
 
@@ -901,6 +927,110 @@ MODEL_SUPPLIED_FACTS: Final[frozenset[str]] = frozenset(
 )
 
 
+# ---- Fact gaps (DS6c2) ----------------------------------------------------------------------
+
+# Why a derived or supplied fact is UNKNOWN when the recorded facts, not the source, are short.
+FactGapCode = Literal[
+    "not_attested",
+    "not_attested_upstream",
+    "no_screening",
+    "screening_basis_not_checked",
+    "ownership_basis_unknown",
+    "ownership_interests_reach_threshold_only_if",
+    "not_in_setting",
+]
+SlotValue = str | tuple[str, ...]
+
+# Code -> (printed slots, in the order the label prints them; unprinted slots). The EU codes
+# have no slots; downstream.labels adds them (ALL_FACT_GAP_SLOTS).
+FACT_GAP_SLOTS: Final[Mapping[str, tuple[tuple[str, ...], tuple[str, ...]]]] = {
+    "not_attested": (("node", "scope"), ()),
+    "not_attested_upstream": (("node", "scope"), ()),
+    "no_screening": (("record_id",), ()),
+    "screening_basis_not_checked": (("screening_id", "basis"), ()),
+    "ownership_basis_unknown": (("holder", "percent", "developer"), ("edge",)),
+    "ownership_interests_reach_threshold_only_if": (
+        ("holders", "developer", "threshold", "basis"),
+        ("edges",),
+    ),
+    "not_in_setting": (("setting_id",), ()),
+}
+# The slots that hold a tuple of strings; every other slot holds a string.
+LIST_SLOTS: Final[frozenset[str]] = frozenset({"holders", "edges"})
+
+
+class FactGap(_Frozen):
+    """A fact gap: a code and its slots (DS6c2).
+
+    slots holds (name, value) pairs sorted by name, so a fact gap is hashable; a value is a
+    non-empty string, or for holders and edges a non-empty tuple of non-empty strings. It
+    accepts a mapping (a list value becomes a tuple) and serializes as a JSON object with
+    sorted keys, so a dump reloads to the same fact gap. Fact gaps sort by sort_key: the code,
+    then the slots.
+    """
+
+    code: FactGapCode
+    slots: tuple[tuple[str, SlotValue], ...]
+
+    @field_validator("slots", mode="before")
+    @classmethod
+    def _slot_pairs(cls, value: Any) -> Any:
+        """A mapping or pairs, as pairs sorted by name with list values as tuples."""
+        pairs = list(value.items()) if isinstance(value, Mapping) else list(value)
+        names = [name for name, _ in pairs]
+        if len(names) != len(set(names)):
+            raise ValueError(f"a slot is given twice: {', '.join(sorted(names))}")
+        return tuple(
+            sorted(
+                ((name, tuple(v) if isinstance(v, list) else v) for name, v in pairs),
+                key=lambda pair: pair[0],
+            )
+        )
+
+    @model_validator(mode="after")
+    def _slots_of_code(self) -> FactGap:
+        """Exactly the code's slots, each a non-empty value of its type."""
+        printed, unprinted = FACT_GAP_SLOTS[self.code]
+        expected = set(printed) | set(unprinted)
+        names = {name for name, _ in self.slots}
+        problems: list[str] = []
+        if missing := sorted(expected - names):
+            problems.append(f"missing slot(s) {', '.join(missing)}")
+        if unknown := sorted(names - expected):
+            problems.append(f"unknown slot(s) {', '.join(unknown)}")
+        for name, value in self.slots:
+            if name in LIST_SLOTS:
+                if not (
+                    isinstance(value, tuple)
+                    and value
+                    and all(isinstance(v, str) and v for v in value)
+                ):
+                    problems.append(f"slot {name} must be a non-empty tuple of non-empty strings")
+            elif not (isinstance(value, str) and value):
+                problems.append(f"slot {name} must be a non-empty string")
+        if problems:
+            raise ValueError(f"fact gap {self.code}: {'; '.join(problems)}")
+        return self
+
+    @field_serializer("slots")
+    def _slots_as_object(self, slots: tuple[tuple[str, SlotValue], ...]) -> dict[str, SlotValue]:
+        """The slots as a mapping, keys sorted."""
+        return dict(slots)
+
+    def sort_key(self) -> tuple[str, tuple[tuple[str, tuple[str, ...]], ...]]:
+        """The code, then each slot as (name, values), a string value as a 1-tuple."""
+        return (
+            self.code,
+            tuple((name, (v,) if isinstance(v, str) else v) for name, v in self.slots),
+        )
+
+    def __lt__(self, other: object) -> bool:
+        """Order by sort_key."""
+        if not isinstance(other, FactGap):
+            return NotImplemented
+        return self.sort_key() < other.sort_key()
+
+
 # ---- Results ------------------------------------------------------------------------------
 
 
@@ -909,7 +1039,8 @@ class Derivation(_Frozen):
 
     TRUE: path (ordered edge ids), match_id, match_basis (the basis of the match or asset
     match ending the path) and path_length (edges). FALSE: evidence_ids
-    (attestations and screening used). UNKNOWN: reasons in plain words, and legal_gaps (sorted
+    (attestations and screening used). UNKNOWN: fact_gaps (FactGap codes with their slots,
+    sorted by FactGap.sort_key) where the recorded facts are short, and legal_gaps (sorted
     codes, D126) where the source leaves the question open. Always flag_ids.
     """
 
@@ -921,7 +1052,7 @@ class Derivation(_Frozen):
     match_basis: MatchBasisName | AssetBasis | None = None
     path_length: int | None = None
     evidence_ids: tuple[str, ...] = ()
-    reasons: tuple[str, ...] = ()
+    fact_gaps: tuple[FactGap, ...] = ()
     legal_gaps: tuple[LegalGap, ...] = ()
     flag_ids: tuple[str, ...] = ()
 
@@ -1163,32 +1294,32 @@ Need = tuple[str, str] | tuple[str, str, str]
 
 def _completeness(
     ctx: _Context, needs: Iterable[Need]
-) -> tuple[list[EvidenceGrade], set[str], set[str]]:
+) -> tuple[list[EvidenceGrade], set[str], set[FactGap]]:
     """Check each need and the screening, including every basis it must have checked
-    (D116): grades used, ids used, reasons."""
+    (D116): grades used, ids used, fact gaps."""
     grades: list[EvidenceGrade] = []
     ids: set[str] = set()
-    reasons: set[str] = set()
+    gaps: set[FactGap] = set()
     for need in needs:
         node, scope = need[0], need[1]
         upstream = len(need) == 3
         att = (ctx.upstream_coverage if upstream else ctx.coverage)[scope].get(node)
         if att is None:
-            kind = f"upstream {scope}" if upstream else scope
-            article = "an" if kind[0] in "aeiou" else "a"
-            reasons.add(f"{node} is not covered by {article} {kind} attestation")
+            code = "not_attested_upstream" if upstream else "not_attested"
+            gaps.add(FactGap(code=code, slots={"node": node, "scope": scope}))  # type: ignore[arg-type]
         else:
             grades.append(att.evidence.grade)
             ids.add(att.id)
     if ctx.screening is None:
-        reasons.add(f"no screening for record {ctx.record_id}")
+        gaps.add(FactGap(code="no_screening", slots={"record_id": ctx.record_id}))  # type: ignore[arg-type]
     else:
         grades.append(ctx.screening.evidence.grade)
         ids.add(ctx.screening.id)
         checked = set(ctx.screening.bases_checked) or {_PRINTED_NAME}
         for basis in sorted(ctx.required_bases - checked):
-            reasons.add(f"screening {ctx.screening.id} did not check basis {basis}")
-    return grades, ids, reasons
+            slots = {"screening_id": ctx.screening.id, "basis": basis}
+            gaps.add(FactGap(code="screening_basis_not_checked", slots=slots))  # type: ignore[arg-type]
+    return grades, ids, gaps
 
 
 def _match_flag_ids(match: Match | AssetMatch) -> tuple[str, ...]:
@@ -1207,10 +1338,10 @@ def _derive(
     needs: Iterable[Need],
     *,
     legal_gaps: Iterable[str] = (),
-    gap_reasons: Iterable[str] = (),
+    fact_gaps: Iterable[FactGap] = (),
 ) -> tuple[Derivation, _Candidate | None]:
-    """TRUE from the best candidate; else UNKNOWN on any legal gap, fact gap (gap_reasons) or
-    unmet need; else FALSE (D126). Situational flags come only with their legal-gap code, or,
+    """TRUE from the best candidate; else UNKNOWN on any legal gap, fact gap (fact_gaps, or an
+    unmet need); else FALSE (D126). Situational flags come only with their legal-gap code, or,
     on TRUE, with the basis of the reported path's match."""
     flag_ids = tuple(flag.id for flag in spec.flags)
     best = _best(candidates)
@@ -1226,15 +1357,15 @@ def _derive(
             flag_ids=flag_ids + _match_flag_ids(best.match),
         )
         return derivation, best
-    grades, ids, reasons = _completeness(ctx, needs)
-    reasons |= set(gap_reasons)
+    grades, ids, found = _completeness(ctx, needs)
+    found |= set(fact_gaps)
     gaps = tuple(sorted(set(legal_gaps)))
-    if reasons or gaps:
+    if found or gaps:
         derivation = Derivation(
             fact=spec.fact,
             value=TriValue.UNKNOWN,
             grade=None,
-            reasons=tuple(sorted(reasons)),
+            fact_gaps=tuple(sorted(found, key=FactGap.sort_key)),
             legal_gaps=gaps,  # type: ignore[arg-type]
             flag_ids=flag_ids + tuple(_GAP_FLAGS[gap].id for gap in gaps),
         )
@@ -1639,19 +1770,20 @@ def _direct_stakes(developer: str, ctx: _Context) -> list[OwnsEdge]:
 
 def _stake_gaps(
     pattern: DeveloperLimb, developers: Iterable[str], ctx: _Context
-) -> tuple[set[str], set[str]]:
-    """Legal-gap codes and fact-gap reasons of a stake limb over the developers (D126).
+) -> tuple[set[str], set[FactGap]]:
+    """Legal-gap codes and fact gaps of a stake limb over the developers (D126).
 
     An unknown basis is a missing fact, not a basis of its own: for each developer for which
     no legal-gap code fires, unknown-basis stakes below the threshold that could bring a
-    known basis the limb counts up to the threshold make the fact UNKNOWN (a reason, no code).
+    known basis the limb counts up to the threshold make the fact UNKNOWN (a fact gap, no
+    legal-gap code).
     """
     assert pattern.threshold is not None
     threshold = pattern.threshold
     equity_only = pattern.limb == "stake_equity"
     bases = ("equity",) if equity_only else ("equity", "voting")
     codes: set[str] = set()
-    reasons: set[str] = set()
+    found: set[FactGap] = set()
 
     def chain_link(edge: Edge) -> bool:
         return not equity_only or (isinstance(edge, OwnsEdge) and edge.basis != "voting")
@@ -1670,22 +1802,29 @@ def _stake_gaps(
         if equity_only:
             for edge in direct:
                 if edge.basis == "unknown" and edge.percent >= threshold:
-                    reasons.add(
-                        f"owns edge {edge.id}: {edge.from_} holds {edge.percent} percent of"
-                        f" {developer} on an unknown basis"
-                    )
+                    slots = {
+                        "holder": edge.from_,
+                        "percent": str(edge.percent),
+                        "developer": developer,
+                        "edge": edge.id,
+                    }
+                    found.add(FactGap(code="ownership_basis_unknown", slots=slots))  # type: ignore[arg-type]
         unknown = [edge for edge in below if edge.basis == "unknown"]
         if developer_codes or not unknown:
             continue
         for basis in bases:
             counted = [edge for edge in below if edge.basis == basis] + unknown
             if sum(edge.percent for edge in counted) >= threshold:
-                ids = ", ".join(sorted(edge.id for edge in counted))
-                reasons.add(
-                    f"{developer}: owns edges {ids} reach {threshold} percent only if the"
-                    f" stakes on an unknown basis are {basis} stakes"
-                )
-    return codes, reasons
+                slots = {
+                    "holders": tuple(sorted({edge.from_ for edge in counted})),
+                    "developer": developer,
+                    "threshold": str(threshold),
+                    "basis": basis,
+                    "edges": tuple(sorted(edge.id for edge in counted)),
+                }
+                code = "ownership_interests_reach_threshold_only_if"
+                found.add(FactGap(code=code, slots=slots))  # type: ignore[arg-type]
+    return codes, found
 
 
 def _developer_limb(spec: FactSpec, pattern: DeveloperLimb, ctx: _Context) -> tuple:
@@ -1705,10 +1844,10 @@ def _developer_limb(spec: FactSpec, pattern: DeveloperLimb, ctx: _Context) -> tu
     if scope is not None:
         needs += [(d, scope, "upstream") if upstream else (d, scope) for d in sorted(developers)]
     codes: set[str] = set()
-    gap_reasons: set[str] = set()
+    fact_gaps: set[FactGap] = set()
     if pattern.limb in _STAKE_LIMBS:
-        codes, gap_reasons = _stake_gaps(pattern, developers, ctx)
-    return _derive(spec, ctx, unique, needs, legal_gaps=codes, gap_reasons=gap_reasons)
+        codes, fact_gaps = _stake_gaps(pattern, developers, ctx)
+    return _derive(spec, ctx, unique, needs, legal_gaps=codes, fact_gaps=fact_gaps)
 
 
 # ---- SUPPLIED ----------------------------------------------------------------------------------
@@ -1723,7 +1862,9 @@ def _supplied(spec: FactSpec, setting: LoadedSetting) -> Derivation:
             fact=spec.fact,
             value=TriValue.UNKNOWN,
             grade=None,
-            reasons=(f"not in setting {setting.setting_id}",),
+            fact_gaps=(
+                FactGap(code="not_in_setting", slots={"setting_id": setting.setting_id}),  # type: ignore[arg-type]
+            ),
             flag_ids=flag_ids,
         )
     return Derivation(

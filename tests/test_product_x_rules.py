@@ -7,6 +7,7 @@ from the base. Every graph here is synthetic.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -38,7 +39,7 @@ from downstream.excluded_sources import (
     load_excluded_sources,
     load_matches,
 )
-from downstream.facts import FACT_SPECS, SUPPLIED_FACTS, Supplied, derive_facts
+from downstream.facts import FACT_SPECS, SUPPLIED_FACTS, FactGap, Supplied, derive_facts
 from downstream.roles import RoleFactSet, derive_role_facts
 from downstream.settings import LoadedSetting, load_setting_file
 
@@ -667,6 +668,7 @@ CASES: dict[str, Callable[[], Inputs]] = {
 # The renames since HEAD. mapped() is the only place they are expressed.
 PREFIX_MOVED = True  # step 1: DHS derived facts gain "dhs."
 IDS_RENAMED = True  # step 2: REMOVE's reading_a / reading_b become narrow / broad
+FACT_GAPS = True  # DS6c2: Derivation.reasons strings become fact_gaps
 DHS_DERIVED = frozenset(spec.fact for spec in FACT_SPECS if not isinstance(spec.pattern, Supplied))
 REMOVE_IDS = {"reading_a": "narrow", "reading_b": "broad"}
 
@@ -737,7 +739,56 @@ def write_baseline() -> None:
     BASELINE.write_bytes(text.encode("utf-8"))
 
 
-def mapped(case: dict[str, Any]) -> dict[str, Any]:
+# HEAD's seven reason forms (DS6c2). Each pattern is anchored; any other string raises.
+_OLD_REASONS: tuple[tuple[str, str], ...] = (
+    ("not_attested", r"(?P<node>\S+) is not covered by an? (?P<scope>\S+) attestation"),
+    (
+        "not_attested_upstream",
+        r"(?P<node>\S+) is not covered by an upstream (?P<scope>\S+) attestation",
+    ),
+    ("no_screening", r"no screening for record (?P<record_id>\S+)"),
+    (
+        "screening_basis_not_checked",
+        r"screening (?P<screening_id>\S+) did not check basis (?P<basis>\S+)",
+    ),
+    (
+        "ownership_basis_unknown",
+        r"owns edge (?P<edge>\S+): (?P<holder>\S+) holds (?P<percent>\S+) percent of"
+        r" (?P<developer>\S+) on an unknown basis",
+    ),
+    (
+        "ownership_interests_reach_threshold_only_if",
+        r"(?P<developer>\S+): owns edges (?P<edges>.+) reach (?P<threshold>\S+) percent only"
+        r" if the stakes on an unknown basis are (?P<basis>equity|voting) stakes",
+    ),
+    ("not_in_setting", r"not in setting (?P<setting_id>\S+)"),
+)
+
+
+def old_fact_gap(text: str, graph: Graph) -> FactGap:
+    """HEAD's reason string as a FactGap. The old U6 form has no holders: each edge id's
+    holder is looked up in the case's graph. Raises on any other string or a missing edge."""
+    found = [
+        (code, match)
+        for code, pattern in _OLD_REASONS
+        if (match := re.fullmatch(pattern, text)) is not None
+    ]
+    if len(found) != 1:
+        raise ValueError(f"not one of HEAD's reason forms: {text!r}")
+    code, match = found[0]
+    slots: dict[str, Any] = match.groupdict()
+    if code == "ownership_interests_reach_threshold_only_if":
+        holder_of = {edge.id: edge.from_ for edge in graph.edges}
+        edges = tuple(slots["edges"].split(", "))
+        missing = [edge for edge in edges if edge not in holder_of]
+        if missing:
+            raise ValueError(f"edges not in the graph: {missing}")
+        slots["edges"] = edges
+        slots["holders"] = tuple(sorted({holder_of[edge] for edge in edges}))
+    return FactGap(code=code, slots=slots)  # type: ignore[arg-type]
+
+
+def mapped(case: dict[str, Any], graph: Graph) -> dict[str, Any]:
     """A HEAD record with the renames made since HEAD applied."""
 
     def name(fact: str) -> str:
@@ -771,10 +822,17 @@ def mapped(case: dict[str, Any]) -> dict[str, Any]:
             ),
         }
 
+    def derivation(item: dict[str, Any]) -> dict[str, Any]:
+        if not FACT_GAPS:
+            return item
+        rest = {k: v for k, v in item.items() if k != "reasons"}
+        gaps = sorted(old_fact_gap(text, graph) for text in item["reasons"])
+        return {**rest, "fact_gaps": [g.model_dump(mode="json") for g in gaps]}
+
     return {
         **case,
         "facts": {name(f): v for f, v in case["facts"].items()},
-        "derivations": {name(f): v for f, v in case["derivations"].items()},
+        "derivations": {name(f): derivation(v) for f, v in case["derivations"].items()},
         "rules": {rid: rule_data(rid, item) for rid, item in case["rules"].items()},
     }
 
@@ -783,7 +841,8 @@ def mapped(case: dict[str, Any]) -> dict[str, Any]:
 def test_baseline_matches_head(name: str) -> None:
     """The current record equals HEAD's record through mapped() (the renames only)."""
     fixture = json.loads(BASELINE.read_text(encoding="utf-8"))
-    assert record(CASES[name]()) == mapped(fixture["cases"][name])
+    inputs = CASES[name]()
+    assert record(inputs) == mapped(fixture["cases"][name], inputs.graph)
 
 
 def test_baseline_covers_every_case() -> None:
@@ -791,6 +850,56 @@ def test_baseline_covers_every_case() -> None:
     fixture = json.loads(BASELINE.read_text(encoding="utf-8"))
     assert list(fixture["cases"]) == sorted(CASES) == sorted(fixture["cases"])
     assert len(CASES) == 15
+
+
+def test_old_fact_gap_parses_each_form() -> None:
+    """mapped()'s parser reads each of HEAD's seven reason forms, finds U6's holders in
+    the graph, and raises on any other string or an edge not in the graph (DS6c2)."""
+    graph = case_base().graph
+    u6 = (
+        "vendor-co: owns edges e-own-1, e-own-2 reach 20 percent only if the stakes on an"
+        " unknown basis are equity stakes"
+    )
+    cases = {
+        "m1 is not covered by a lineage attestation": (
+            "not_attested",
+            {"node": "m1", "scope": "lineage"},
+        ),
+        "lab is not covered by an owners attestation": (
+            "not_attested",
+            {"node": "lab", "scope": "owners"},
+        ),
+        "lab is not covered by an upstream owners attestation": (
+            "not_attested_upstream",
+            {"node": "lab", "scope": "owners"},
+        ),
+        "no screening for record r-1": ("no_screening", {"record_id": "r-1"}),
+        "screening scr did not check basis successor": (
+            "screening_basis_not_checked",
+            {"screening_id": "scr", "basis": "successor"},
+        ),
+        "owns edge e-own: src holds 25 percent of lab on an unknown basis": (
+            "ownership_basis_unknown",
+            {"edge": "e-own", "holder": "src", "percent": "25", "developer": "lab"},
+        ),
+        u6: (
+            "ownership_interests_reach_threshold_only_if",
+            {
+                "developer": "vendor-co",
+                "edges": ("e-own-1", "e-own-2"),
+                "threshold": "20",
+                "basis": "equity",
+                "holders": ("owner-1", "owner-2"),
+            },
+        ),
+        "not in setting agency-it": ("not_in_setting", {"setting_id": "agency-it"}),
+    }
+    for text, (code, slots) in cases.items():
+        assert old_fact_gap(text, graph) == FactGap(code=code, slots=slots), text  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="not one of"):
+        old_fact_gap("some other reason", graph)
+    with pytest.raises(ValueError, match="not in the graph"):
+        old_fact_gap(u6.replace("e-own-2", "e-own-9"), graph)
 
 
 @pytest.mark.parametrize("name", list(CASES))

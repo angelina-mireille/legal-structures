@@ -16,7 +16,7 @@ from fixed_dates import RECORDS_TODAY
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
 from downstream.excluded_sources import ExcludedSource, load_excluded_sources, load_matches
-from downstream.facts import SUPPLIED_FACTS, FactSet, derive_facts
+from downstream.facts import SUPPLIED_FACTS, FactGap, FactSet, derive_facts
 from downstream.settings import load_setting_file
 
 TODAY = date(2026, 11, 29)
@@ -194,8 +194,8 @@ def test_variant_direct_lineage_attestations(base: FactSet) -> None:
     result = derive(direct_lineage_data(four[:3]))
     for fact in READING_B_FALSE_FACTS:
         assert result.facts[fact] == Fact(value=UNKNOWN, grade=None), fact
-        assert result.derivations[fact].reasons == (
-            "teacher-t is not covered by a lineage attestation",
+        assert result.derivations[fact].fact_gaps == (
+            FactGap(code="not_attested", slots={"node": "teacher-t", "scope": "lineage"}),
         )
     for fact in READING_A_FACTS:
         assert result.facts[fact] == base.facts[fact], fact
