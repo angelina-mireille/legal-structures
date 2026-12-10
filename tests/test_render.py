@@ -18,7 +18,10 @@ from typing import Any
 
 import pytest
 import yaml
+from test_no_source_names import search_terms
+from test_present import build_memo_presented, build_result_presented
 from test_product_x_eu import build_product_x_eu_memo, build_product_x_eu_result
+from test_product_x_rules import TODAY as PRODUCT_X_TODAY
 from test_product_x_rules import build_product_x_dhs_memo, build_product_x_dhs_result
 
 from core import templates
@@ -26,6 +29,7 @@ from core.diff import SubjectDiff, diff_subjects
 from core.divergence import DivergenceTable, divergence_table
 from core.evaluator import Fact, TriValue
 from core.outcomes import Direction, Outcome, Reason, UnsettledBasis, unsettled_basis
+from core.presentation import Presentation
 from core.render import RenderError, outcome_text, render_json, render_memo, render_result_json
 from core.results import SubjectResult, assess_subject
 from core.rules import RulePack, load_rule_pack
@@ -484,6 +488,8 @@ OUTPUTS: dict[str, Callable[[Path], str]] = {
     "product_x_eu_memo.md": build_product_x_eu_memo,
     "product_x_eu_result.json": build_product_x_eu_result,
     "memo_interpretations.md": build_memo_interpretations,
+    "memo_presented.md": build_memo_presented,
+    "result_presented.json": build_result_presented,
 }
 
 
@@ -678,6 +684,40 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "FACT_NOT_SUPPLIED": "{name} (not supplied)",
     "ID_REF": "[{id}]",
     "LIST_SEPARATOR": ", ",
+    # DS6c1: used only with a presentation.
+    "PRESENTED_FACT_STATED": "{label} (`{fact}`) ({value}, {grade})",
+    "PRESENTED_FACT_UNKNOWN": "{label} (`{fact}`) (UNKNOWN)",
+    "PRESENTED_FACT_NOT_SUPPLIED": "{label} (`{fact}`) (not supplied)",
+    "DECISIVE_ITEM": "- [{id}] Decisive fact (removing it would change the result): {fact}.",
+    "INTERPRETATION_DECISIVE_ITEM": (
+        "- [{id}] Decisive fact under the {name} interpretation (removing it would change its"
+        " result): {fact}."
+    ),
+    "FACT_TO_CONFIRM_ITEM": "- [{id}] Fact to confirm: {fact}.",
+    "INTERPRETATION_FACT_TO_CONFIRM_ITEM": (
+        "- [{id}] Fact to confirm under the {name} interpretation: {fact}."
+    ),
+    "NOTES_FOR": "- [{id}] Notes for {fact}:",
+    "NOTE_RESTS_ON": "- [{id}] Rests on: {role_label} (excluded-source record `{record_id}`).",
+    "NOTE_PATH_ONE": "- [{id}] Path (1 link): {route}.",
+    "NOTE_PATH_MANY": "- [{id}] Path ({n} links): {route}.",
+    "NOTE_MATCH_BASIS": "- [{id}] Match basis for {fact}: {basis}.",
+    "NOTE_LEGAL_GAP": "- [{id}] Open question of law (not a gap in the facts). {label}",
+    "NOTE_FACT_GAP": "- [{id}] Gap in the facts (not an open question of law). {label}",
+    "NOTE_FLAG_FACT": "- [{id}] Fact named in a counsel flag below: {fact}.",
+    "NOTE_COUNSEL_FLAG": "- [{id}] Counsel flag {flag_id}, for {facts}: {text}",
+    "ROUTE": "- [{id}] Route to {target} that no fact found true explains: {route}.",
+    "ROUTES_NONE": "- [{id}] Routes to {target} that no fact found true explains: none.",
+    "ROUTES_TRUNCATED": (
+        "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max}"
+        " routes; others may exist."
+    ),
+    "ROUTE_TARGET": "{role_label} (excluded-source record `{record_id}`)",
+    "LINK_RECORDED": "{a} -[{label}]-> {b}",
+    "LINK_AGAINST": "{a} <-[{label}]- {b}",
+    "LINK_MEANS": '{kind}: "{means}"',
+    "LINK_THROUGH": "{label}; through {ids}",
+    "FACT_ID": "`{fact}`",
 }
 
 
@@ -705,6 +745,7 @@ def test_every_template_appears_in_a_snapshot() -> None:
             "memo_capped.md",
             "memo_guidance.md",
             "memo_interpretations.md",
+            "memo_presented.md",
         )
     )
     missing = []
@@ -1228,9 +1269,11 @@ def test_result_json_envelope(tmp_path: Path) -> None:
         "disclaimer",
         "facts",
         "rules_in_pack",
+        "presentation",
         "result",
     ]
-    assert data["format_version"] == "0.1"
+    assert data["format_version"] == "0.2"
+    assert data["presentation"] is None
     assert data["kind"] == "subject_result"
     assert data["disclaimer"] == DISCLAIMER
     assert data["facts"] == [{"fact": "test.s1", "value": "true", "grade": "verified"}]
@@ -1243,6 +1286,7 @@ def test_result_json_envelope(tmp_path: Path) -> None:
             "verification_status": "verified",
             "last_verified": "2026-11-01",
             "source_id": "test-source-1",
+            "counsel_flags": [],
         },
         {
             "id": "TEST-SMALL-001",
@@ -1252,6 +1296,7 @@ def test_result_json_envelope(tmp_path: Path) -> None:
             "verification_status": "verified",
             "last_verified": "2026-11-01",
             "source_id": "test-source-1",
+            "counsel_flags": [],
         },
     ]
     assert SubjectResult.model_validate_json(json.dumps(data["result"])) == result
@@ -1270,7 +1315,7 @@ def test_render_json_diff_envelope(tmp_path: Path) -> None:
     diff = small_diff(tmp_path)
     data = json.loads(render_json(diff))
     assert list(data) == ["format_version", "kind", "disclaimer", "data"]
-    assert data["format_version"] == "0.1"
+    assert data["format_version"] == "0.2"
     assert data["kind"] == "subject_diff"
     assert data["disclaimer"] == DISCLAIMER
     assert SubjectDiff.model_validate_json(json.dumps(data["data"])) == diff
@@ -1305,3 +1350,635 @@ def test_determinism(name: str, tmp_path: Path) -> None:
     assert first == second
     assert first.endswith("\n") and not first.endswith("\n\n")
     assert "\r" not in first
+
+
+# ---- 9. Presentations (DS6c1) ------------------------------------------------------------------
+# A synthetic pack rendered with a hand-built presentation. Every expected line is written out.
+
+PRES_RULES: list[dict[str, Any]] = [
+    {
+        **rule_dict(
+            "TEST-PRES-001",
+            all_(f_("test.pa"), f_("test.pb")),
+            title="Synthetic presented rule with notes",
+            binding="TEST-PRES-BIND",
+        ),
+        "counsel_flags": [{"id": "rule_flag", "text": "Synthetic rule-level flag."}],
+    },
+    rule_dict("TEST-PRES-BIND", f_("test.pbind")),
+    rule_dict(
+        "TEST-PRES-002",
+        any_(f_("test.pc"), f_("test.pd")),
+        title="Synthetic presented rule with a read fact",
+    ),
+    rule_dict("TEST-PRES-003", f_("test.pe"), title="Synthetic presented rule, unknown fact"),
+    rule_dict("TEST-PRES-004", f_("test.pf"), title="Synthetic presented rule, absent fact"),
+    rule_dict(
+        "TEST-PRES-005",
+        title="Synthetic presented rule with interpretations",
+        interpretations=readings(f_("test.pg"), f_("test.ph")),
+    ),
+    rule_dict("TEST-PRES-006", f_("test.pi"), title="Synthetic presented conditional rule"),
+    rule_dict(
+        "TEST-PRES-007",
+        any_(f_("test.pj"), f_("test.pl"), f_("test.pk")),
+        title="Synthetic presented rule with flag-only facts",
+    ),
+]
+
+# Not supplied: test.pf.
+PRES_FACTS: dict[str, Fact] = {
+    "test.pa": fact_of(T),
+    "test.pb": fact_of(T),
+    "test.pbind": fact_of(T),
+    "test.pc": fact_of(T, "documented"),
+    "test.pd": fact_of(F),
+    "test.pe": fact_of(U),
+    "test.pg": fact_of(T),
+    "test.ph": fact_of(T, "suspected"),
+    "test.pi": fact_of(T, "suspected"),
+    "test.pj": fact_of(T),
+    "test.pk": fact_of(F),
+    "test.pl": fact_of(F),
+}
+
+STATIC_FLAG = {
+    "kind": "counsel_flag",
+    "flag_id": "static_one",
+    "text": "Synthetic static flag text.",
+}
+
+PRES_FACT_PRESENTATIONS: dict[str, dict[str, Any]] = {
+    "test.pa": {
+        "label": "Label A",
+        "group": "g1",
+        "notes": [
+            {
+                "kind": "path",
+                "links": [
+                    {
+                        "edge_id": "e-sup",
+                        "kind": "supports",
+                        "from": "syn-app",
+                        "to": "syn-dev",
+                        "direction": "recorded",
+                        "means": "board seat, loan",
+                        "through": ["syn-mid"],
+                    },
+                    {
+                        "edge_id": "e-ctl",
+                        "kind": "controls",
+                        "from": "syn-parent",
+                        "to": "syn-dev",
+                        "direction": "against",
+                        "means": "voting agreement",
+                    },
+                ],
+            },
+            {"kind": "match_basis", "code": "printed_name", "label": "printed name"},
+            STATIC_FLAG,
+        ],
+    },
+    "test.pb": {
+        "label": "Label B",
+        "group": "g1",
+        "notes": [
+            {
+                "kind": "legal_gap",
+                "code": "syn_gap",
+                "label": "Not resolved: a synthetic open question.",
+            },
+            STATIC_FLAG,
+        ],
+    },
+    "test.pbind": {"label": "Binding label", "group": None},
+    "test.pc": {
+        "label": "Label C",
+        "group": "g2",
+        "notes": [
+            {
+                "kind": "path",
+                "links": [
+                    {
+                        "edge_id": "e-dev",
+                        "kind": "developed_by",
+                        "from": "syn-app",
+                        "to": "syn-dev",
+                        "direction": "recorded",
+                    }
+                ],
+            }
+        ],
+    },
+    "test.pd": {
+        "label": "Label D",
+        "group": "g2",
+        "notes": [
+            {"kind": "rests_on", "role_label": "Group two", "record_id": "rec-2"},
+            {
+                "kind": "fact_gap",
+                "code": "syn_fact_gap",
+                "slots": {"node": "syn-dev"},
+                "label": "Synthetic fact gap label.",
+            },
+            {
+                "kind": "counsel_flag",
+                "flag_id": "situational_one",
+                "text": "Synthetic situational flag text.",
+            },
+            {"kind": "evidence", "ids": ["att-syn-1"]},
+        ],
+    },
+    "test.pe": {"label": "Label E", "group": "g3"},
+    "test.pf": {"label": "Label F", "group": None},
+    "test.pg": {"label": "Label G", "group": None},
+    "test.ph": {"label": "Label H", "group": None},
+    "test.pi": {"label": "Label I", "group": None},
+    "test.pj": {"label": "Label J", "group": None, "notes": [STATIC_FLAG]},
+    "test.pk": {"label": "Label K", "group": None, "notes": [STATIC_FLAG]},
+    "test.pl": {"label": "Label L", "group": None, "notes": [STATIC_FLAG]},
+}
+
+PRES_ROUTE_REPORTS: dict[str, dict[str, Any]] = {
+    "g1": {
+        "role_label": "Group one",
+        "record_id": "rec-1",
+        "routes": [
+            [
+                {
+                    "edge_id": "e-f1",
+                    "kind": "funds",
+                    "from": "syn-app",
+                    "to": "syn-src",
+                    "direction": "recorded",
+                    "through": ["syn-x", "syn-y"],
+                }
+            ],
+            [
+                {
+                    "edge_id": "e-o1",
+                    "kind": "owns",
+                    "from": "syn-src",
+                    "to": "syn-app",
+                    "direction": "against",
+                }
+            ],
+        ],
+        "truncated": False,
+        "max_routes": 20,
+    },
+    "g2": {
+        "role_label": "Group two",
+        "record_id": "rec-2",
+        "routes": [
+            [
+                {
+                    "edge_id": "e-code",
+                    "kind": "uses_code_from",
+                    "from": "syn-app",
+                    "to": "syn-lib",
+                    "direction": "recorded",
+                }
+            ]
+        ],
+        "truncated": True,
+        "max_routes": 20,
+    },
+    "g3": {
+        "role_label": "Group three",
+        "record_id": "rec-3",
+        "routes": [],
+        "truncated": False,
+        "max_routes": 20,
+    },
+}
+
+
+def pres_presentation(
+    facts: dict[str, Fact] | None = None,
+    drop: tuple[str, ...] = (),
+    group_of: dict[str, str] | None = None,
+) -> Presentation:
+    """The hand-built presentation; drop removes fact presentations, group_of regroups."""
+    presentations = {
+        name: {**data, "group": (group_of or {}).get(name, data["group"])}
+        for name, data in PRES_FACT_PRESENTATIONS.items()
+        if name not in drop
+    }
+    return Presentation.model_validate(
+        {
+            "facts": PRES_FACTS if facts is None else facts,
+            "fact_presentations": presentations,
+            "route_reports": PRES_ROUTE_REPORTS,
+            "group_order": ["g1", "g2", "g3"],
+            "fingerprint": {"graph": "a" * 64, "match_file": "b" * 64},
+        }
+    )
+
+
+def pres_case(tmp_path: Path) -> tuple[SubjectResult, RulePack, dict[str, Fact]]:
+    """The presented result, pack and facts."""
+    pack = write_pack(tmp_path, PRES_RULES)
+    result = assess_subject(SUBJECT, KIND, pack, PRES_FACTS, as_of=AS_OF)
+    return result, pack, PRES_FACTS
+
+
+def pres_sections(tmp_path: Path) -> dict[str, list[str]]:
+    """The presented memo's rule sections."""
+    return sections(render_memo(*pres_case(tmp_path), presentation=pres_presentation()))
+
+
+SOURCE_LINE = (
+    "Source: Test Source s. 1, https://example.org/test-source-1 (source record test-source-1)."
+    " Verification: verified, last checked 2026-11-01."
+)
+EFFECTIVE_LINE = "In effect from 2026-01-01. Basis for the dates: synthetic test fixture."
+G1 = "Group one (excluded-source record `rec-1`)"
+G2 = "Group two (excluded-source record `rec-2`)"
+G3 = "Group three (excluded-source record `rec-3`)"
+
+
+def prefixed(rule_id: str, lines: list[str]) -> list[str]:
+    """Each line with its "- [rule id] " prefix."""
+    return [f"- [{rule_id}] {line}" for line in lines]
+
+
+def test_presented_section_with_notes_flags_and_routes(tmp_path: Path) -> None:
+    """Decisive facts one per line; the notes block (path with recorded and against links,
+    quoted means with a comma, through ids; match basis; legal gap); a static flag on two
+    facts printed once naming both; the route report; then the rule-level flag."""
+    assert pres_sections(tmp_path)["TEST-PRES-001"] == prefixed(
+        "TEST-PRES-001",
+        [
+            "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
+            "Decisive fact (removing it would change the result): Label A (`test.pa`)"
+            " (TRUE, verified).",
+            "Decisive fact (removing it would change the result): Label B (`test.pb`)"
+            " (TRUE, verified).",
+            "Decisive fact (removing it would change the result): Binding label"
+            " (`test.pbind`) (TRUE, verified).",
+            "Notes for Label A (`test.pa`) (TRUE, verified):",
+            'Path (2 links): syn-app -[supports: "board seat, loan"; through syn-mid]-> syn-dev'
+            ' <-[controls: "voting agreement"]- syn-parent.',
+            "Match basis for `test.pa`: printed name.",
+            "Notes for Label B (`test.pb`) (TRUE, verified):",
+            "Open question of law (not a gap in the facts). Not resolved: a synthetic open"
+            " question.",
+            "Counsel flag static_one, for `test.pa`, `test.pb`: Synthetic static flag text.",
+            f"Route to {G1} that no fact found true explains: syn-app -[funds; through syn-x,"
+            " syn-y]-> syn-src.",
+            f"Route to {G1} that no fact found true explains: syn-app <-[owns]- syn-src.",
+            "Counsel flag rule_flag: Synthetic rule-level flag.",
+            SOURCE_LINE,
+            EFFECTIVE_LINE,
+        ],
+    )
+
+
+def test_presented_read_fact_gets_notes(tmp_path: Path) -> None:
+    """test.pd is read (FALSE) but not printed: it still gets its notes (rests on, fact gap,
+    flag; evidence is JSON only); the truncated route report follows."""
+    assert pres_sections(tmp_path)["TEST-PRES-002"] == prefixed(
+        "TEST-PRES-002",
+        [
+            "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
+            "Decisive fact (removing it would change the result): Label C (`test.pc`)"
+            " (TRUE, documented).",
+            "Notes for Label C (`test.pc`) (TRUE, documented):",
+            "Path (1 link): syn-app -[developed_by]-> syn-dev.",
+            "Notes for Label D (`test.pd`) (FALSE, verified):",
+            "Rests on: Group two (excluded-source record `rec-2`).",
+            "Gap in the facts (not an open question of law). Synthetic fact gap label.",
+            "Counsel flag situational_one, for `test.pd`: Synthetic situational flag text.",
+            f"Route to {G2} that no fact found true explains: syn-app -[uses_code_from]-> syn-lib.",
+            f"Routes to {G2} that no fact found true explains: v0 stopped after 20 routes;"
+            " others may exist.",
+            SOURCE_LINE,
+            EFFECTIVE_LINE,
+        ],
+    )
+
+
+def test_presented_unknown_fact_no_notes_block_routes_none(tmp_path: Path) -> None:
+    """An UNKNOWN fact prints its label; with no note and no flag there is no notes block;
+    its group with no routes prints "none"."""
+    assert pres_sections(tmp_path)["TEST-PRES-003"] == prefixed(
+        "TEST-PRES-003",
+        [
+            "Result: INSUFFICIENT_FACTS. The facts supplied are insufficient to assess this"
+            " rule. The open points are listed below.",
+            "Missing fact: Label E (`test.pe`) (UNKNOWN).",
+            f"Routes to {G3} that no fact found true explains: none.",
+            SOURCE_LINE,
+            EFFECTIVE_LINE,
+        ],
+    )
+
+
+def test_presented_not_supplied_fact_has_a_label(tmp_path: Path) -> None:
+    """A fact not supplied prints its label; group None: no route report."""
+    assert pres_sections(tmp_path)["TEST-PRES-004"] == prefixed(
+        "TEST-PRES-004",
+        [
+            "Result: INSUFFICIENT_FACTS. The facts supplied are insufficient to assess this"
+            " rule. The open points are listed below.",
+            "Missing fact: Label F (`test.pf`) (not supplied).",
+            SOURCE_LINE,
+            EFFECTIVE_LINE,
+        ],
+    )
+
+
+def test_presented_interpretation_and_confirm_items(tmp_path: Path) -> None:
+    """The interpretation decisive and facts-to-confirm lists, and the rule-level
+    facts-to-confirm list, print one fact per line."""
+    found = pres_sections(tmp_path)
+    assert (
+        "- [TEST-PRES-005] Decisive fact under the narrow interpretation (removing it would"
+        " change its result): Label G (`test.pg`) (TRUE, verified)."
+    ) in found["TEST-PRES-005"]
+    assert (
+        "- [TEST-PRES-005] Fact to confirm under the broad interpretation: Label H (`test.ph`)"
+        " (TRUE, suspected)."
+    ) in found["TEST-PRES-005"]
+    assert ("- [TEST-PRES-006] Fact to confirm: Label I (`test.pi`) (TRUE, suspected).") in found[
+        "TEST-PRES-006"
+    ]
+
+
+def test_presented_flag_only_facts_get_a_line(tmp_path: Path) -> None:
+    """test.pl and test.pk are read (FALSE), printed nowhere else and carry only a flag: each
+    gets one line before the flag, in covered-fact order (formula order, not sorted).
+    test.pj carries the same flag and is already printed as decisive: no line."""
+    assert pres_sections(tmp_path)["TEST-PRES-007"] == prefixed(
+        "TEST-PRES-007",
+        [
+            "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
+            "Decisive fact (removing it would change the result): Label J (`test.pj`)"
+            " (TRUE, verified).",
+            "Fact named in a counsel flag below: Label L (`test.pl`) (FALSE, verified).",
+            "Fact named in a counsel flag below: Label K (`test.pk`) (FALSE, verified).",
+            "Counsel flag static_one, for `test.pj`, `test.pl`, `test.pk`: Synthetic static"
+            " flag text.",
+            SOURCE_LINE,
+            EFFECTIVE_LINE,
+        ],
+    )
+
+
+def test_presented_evidence_is_never_printed(tmp_path: Path) -> None:
+    """Evidence notes are JSON only."""
+    memo = render_memo(*pres_case(tmp_path), presentation=pres_presentation())
+    assert "att-syn-1" not in memo
+
+
+def test_presented_memo_has_no_bare_fact_ids_in_lists(tmp_path: Path) -> None:
+    """With a presentation, no fact prints in the old "name (VALUE, grade)" form."""
+    memo = render_memo(*pres_case(tmp_path), presentation=pres_presentation())
+    assert re.search(r"(?<!`)test\.p[a-l]+ \(", memo) is None
+
+
+def test_presentation_with_different_facts_raises(tmp_path: Path) -> None:
+    """One changed value in presentation.facts: RenderError (C4), memo and JSON."""
+    changed = {**PRES_FACTS, "test.pd": fact_of(T)}
+    with pytest.raises(RenderError, match="facts"):
+        render_memo(*pres_case(tmp_path), presentation=pres_presentation(facts=changed))
+    with pytest.raises(RenderError, match="facts"):
+        render_result_json(*pres_case(tmp_path), presentation=pres_presentation(facts=changed))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "test.pe",  # printed (a question)
+        "test.pf",  # printed, not supplied
+        "test.pa",  # printed (decisive)
+        "test.pd",  # covered: read with a known value, not printed
+    ],
+)
+def test_presentation_missing_a_fact_raises(name: str, tmp_path: Path) -> None:
+    """A printed or covered fact with no FactPresentation: RenderError naming it."""
+    with pytest.raises(RenderError, match=re.escape(name)):
+        render_memo(*pres_case(tmp_path), presentation=pres_presentation(drop=(name,)))
+
+
+def test_presentation_group_without_route_report_raises(tmp_path: Path) -> None:
+    """A covered fact whose group has no route report: RenderError."""
+    presentation = pres_presentation(group_of={"test.pe": "g9"})
+    with pytest.raises(RenderError, match="g9"):
+        render_memo(*pres_case(tmp_path), presentation=presentation)
+
+
+def test_presented_result_json(tmp_path: Path) -> None:
+    """The presentation block: fingerprint, group order, fact presentations sorted by fact
+    (with evidence and each flag's text), route reports in group order; counsel_flags in
+    rules_in_pack."""
+    text = render_result_json(*pres_case(tmp_path), presentation=pres_presentation())
+    data = json.loads(text)
+    block = data["presentation"]
+    assert list(block) == ["fingerprint", "group_order", "facts", "route_reports"]
+    assert block["fingerprint"] == {"graph": "a" * 64, "match_file": "b" * 64}
+    assert block["group_order"] == ["g1", "g2", "g3"]
+    assert [item["fact"] for item in block["facts"]] == sorted(PRES_FACT_PRESENTATIONS)
+    (pd,) = [item for item in block["facts"] if item["fact"] == "test.pd"]
+    assert pd == {
+        "fact": "test.pd",
+        "label": "Label D",
+        "group": "g2",
+        "notes": [
+            {"kind": "rests_on", "role_label": "Group two", "record_id": "rec-2"},
+            {
+                "kind": "fact_gap",
+                "code": "syn_fact_gap",
+                "slots": {"node": "syn-dev"},
+                "label": "Synthetic fact gap label.",
+            },
+            {
+                "kind": "counsel_flag",
+                "flag_id": "situational_one",
+                "text": "Synthetic situational flag text.",
+            },
+            {"kind": "evidence", "ids": ["att-syn-1"], "evidence": None},
+        ],
+    }
+    (pf,) = [item for item in block["facts"] if item["fact"] == "test.pf"]
+    assert pf == {"fact": "test.pf", "label": "Label F", "group": None, "notes": []}
+    assert [r["group"] for r in block["route_reports"]] == ["g1", "g2", "g3"]
+    assert block["route_reports"][0]["routes"][1] == [
+        {
+            "edge_id": "e-o1",
+            "kind": "owns",
+            "from": "syn-src",
+            "to": "syn-app",
+            "direction": "against",
+            "means": None,
+            "through": [],
+        }
+    ]
+    flags = {item["id"]: item["counsel_flags"] for item in data["rules_in_pack"]}
+    assert flags["TEST-PRES-001"] == [{"id": "rule_flag", "text": "Synthetic rule-level flag."}]
+    assert flags["TEST-PRES-002"] == []
+    assert list(data) == [
+        "format_version",
+        "kind",
+        "disclaimer",
+        "facts",
+        "rules_in_pack",
+        "presentation",
+        "result",
+    ]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["memo_full.md", "memo_small.md", "memo_capped.md", "memo_interpretations.md"],
+)
+def test_memo_without_presentation_unchanged(name: str, tmp_path: Path) -> None:
+    """Without a presentation, every memo snapshot listed as unchanged is byte for byte the
+    same (DS6c1)."""
+    assert OUTPUTS[name](tmp_path).encode("utf-8") == (SNAPSHOTS / name).read_bytes()
+
+
+def test_memo_guidance_without_presentation_unchanged(tmp_path: Path) -> None:
+    """memo_guidance.md, likewise (it is not in OUTPUTS)."""
+    expected = (SNAPSHOTS / "memo_guidance.md").read_bytes()
+    assert build_memo_guidance(tmp_path).encode("utf-8") == expected
+
+
+# ---- 10. Presented snapshots (DS6c1) ----------------------------------------------------------
+
+# The templates DS6c1 adds.
+PRESENTED_TEMPLATES = (
+    "PRESENTED_FACT_STATED",
+    "PRESENTED_FACT_UNKNOWN",
+    "PRESENTED_FACT_NOT_SUPPLIED",
+    "DECISIVE_ITEM",
+    "INTERPRETATION_DECISIVE_ITEM",
+    "FACT_TO_CONFIRM_ITEM",
+    "INTERPRETATION_FACT_TO_CONFIRM_ITEM",
+    "NOTES_FOR",
+    "NOTE_RESTS_ON",
+    "NOTE_PATH_ONE",
+    "NOTE_PATH_MANY",
+    "NOTE_MATCH_BASIS",
+    "NOTE_LEGAL_GAP",
+    "NOTE_FACT_GAP",
+    "NOTE_FLAG_FACT",
+    "NOTE_COUNSEL_FLAG",
+    "ROUTE",
+    "ROUTES_NONE",
+    "ROUTES_TRUNCATED",
+    "ROUTE_TARGET",
+    "LINK_RECORDED",
+    "LINK_AGAINST",
+    "LINK_MEANS",
+    "LINK_THROUGH",
+    "FACT_ID",
+)
+PRESENTED_MEMOS = ("memo_presented.md", "product_x_dhs_memo.md", "product_x_eu_memo.md")
+PRESENTED_SNAPSHOTS = (
+    *PRESENTED_MEMOS,
+    "result_presented.json",
+    "product_x_dhs_result.json",
+    "product_x_eu_result.json",
+)
+# (memo, subject id, subject kind, as_of)
+PRESENTED_TITLES = (
+    ("memo_presented.md", "syn-app", "software", PRODUCT_X_TODAY),
+    ("product_x_dhs_memo.md", "product-x", "software", PRODUCT_X_TODAY),
+    ("product_x_eu_memo.md", "component-m", "model", PRODUCT_X_TODAY),
+)
+
+
+def without_title(memo: str, subject_id: str, subject_kind: str, as_of: date) -> str:
+    """memo less its first line, only if that line is TITLE formatted for this subject."""
+    first, _, rest = memo.partition("\n")
+    title = templates.TITLE.format(
+        subject_id=subject_id, subject_kind=subject_kind, as_of=as_of.isoformat()
+    )
+    return rest if first == title else memo
+
+
+def test_presented_templates_are_templates() -> None:
+    """Every name in PRESENTED_TEMPLATES is a template constant."""
+    assert set(PRESENTED_TEMPLATES) <= set(template_constants())
+
+
+def test_every_presented_template_appears_in_a_presented_memo() -> None:
+    """Each DS6c1 template, with its placeholders filled, appears in memo_presented.md or a
+    Product X memo snapshot."""
+    text = "".join((SNAPSHOTS / name).read_text(encoding="utf-8") for name in PRESENTED_MEMOS)
+    missing = []
+    for name in PRESENTED_TEMPLATES:
+        parts = re.split(r"\{[A-Za-z_]+\}", template_constants()[name])
+        if not re.search(".+?".join(re.escape(part) for part in parts), text):
+            missing.append(name)
+    assert missing == []
+
+
+@pytest.mark.parametrize(("name", "subject_id", "subject_kind", "as_of"), PRESENTED_TITLES)
+def test_every_statement_carries_rule_id_presented(
+    name: str, subject_id: str, subject_kind: str, as_of: date
+) -> None:
+    """memo_presented.md and the Product X memos: every statement line starts with the id of
+    its rule (check_rule_ids, after the title line is removed)."""
+    memo = (SNAPSHOTS / name).read_text(encoding="utf-8")
+    check_rule_ids(without_title(memo, subject_id, subject_kind, as_of), [], [])
+
+
+def test_without_title_keeps_another_first_line() -> None:
+    """without_title removes the first line only if it is the formatted TITLE."""
+    title = "# Assessment of syn-app (software) as of 2026-11-30"
+    assert without_title(f"{title}\nrest", "syn-app", "software", PRODUCT_X_TODAY) == "rest"
+    other = f"{title}\nrest"
+    assert without_title(other, "syn-other", "software", PRODUCT_X_TODAY) == other
+
+
+@pytest.mark.parametrize("name", PRESENTED_SNAPSHOTS)
+def test_presented_snapshots_name_no_source(name: str) -> None:
+    """No presented snapshot contains a search term of a real record, case-insensitively."""
+    terms = search_terms()
+    assert terms
+    text = (SNAPSHOTS / name).read_text(encoding="utf-8").lower()
+    assert sorted(term for term in terms if term in text) == []
+
+
+@pytest.mark.parametrize("name", ("memo_presented.md", "product_x_dhs_memo.md"))
+def test_presented_not_supplied_lines_print_labels(name: str) -> None:
+    """Every "(not supplied)" line of the snapshot prints a label before the id in backticks."""
+    memo = (SNAPSHOTS / name).read_text(encoding="utf-8")
+    lines = [line for line in memo.split("\n") if "(not supplied)" in line]
+    assert lines
+    for line in lines:
+        assert re.fullmatch(
+            r"- \[[A-Z0-9-]+\] [^`]+: [^`]+ \(`[a-z0-9_.]+`\) \(not supplied\)\.", line
+        ), line
+
+
+# (memo, fact ids named in its fact-level counsel-flag lines); the EU run has no such flag.
+FLAG_FACT_MENTIONS = (
+    ("memo_presented.md", 38),
+    ("product_x_dhs_memo.md", 18),
+    ("product_x_eu_memo.md", 0),
+)
+
+
+@pytest.mark.parametrize(("name", "mentions"), FLAG_FACT_MENTIONS)
+def test_every_fact_named_in_a_counsel_flag_is_presented(name: str, mentions: int) -> None:
+    """Every fact id a counsel-flag line names appears in presented form, "(`<id>`)", on some
+    line of the same rule section."""
+    memo = (SNAPSHOTS / name).read_text(encoding="utf-8")
+    named = [
+        (rule_id, fact, lines)
+        for rule_id, lines in sections(memo).items()
+        for line in lines
+        if (flag := re.match(r"- \[[A-Z0-9-]+\] Counsel flag \w+, for (`[^:]+`): ", line))
+        for fact in re.findall(r"`([^`]+)`", flag.group(1))
+    ]
+    assert len(named) == mentions
+    unlabelled = [
+        (rule_id, fact)
+        for rule_id, fact, lines in named
+        if not any(f"(`{fact}`)" in line for line in lines)
+    ]
+    assert unlabelled == []

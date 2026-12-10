@@ -232,3 +232,56 @@ FACT_UNKNOWN: Final[str] = "{name} (UNKNOWN)"
 FACT_NOT_SUPPLIED: Final[str] = "{name} (not supplied)"
 ID_REF: Final[str] = "[{id}]"
 LIST_SEPARATOR: Final[str] = ", "
+
+# ---- Presented facts, notes and route reports (DS6c1): used only with a presentation ---------
+# {label} is the fact's label from the presentation; {fact} is the fact id (in backticks in
+# the fact forms and in NOTE_MATCH_BASIS) or a presented fact in the other templates.
+
+PRESENTED_FACT_STATED: Final[str] = "{label} (`{fact}`) ({value}, {grade})"
+PRESENTED_FACT_UNKNOWN: Final[str] = "{label} (`{fact}`) (UNKNOWN)"
+PRESENTED_FACT_NOT_SUPPLIED: Final[str] = "{label} (`{fact}`) (not supplied)"
+
+# One fact per line, in place of DECISIVE, INTERPRETATION_DECISIVE, FACTS_TO_CONFIRM and
+# INTERPRETATION_FACTS_TO_CONFIRM.
+DECISIVE_ITEM: Final[str] = "- [{id}] Decisive fact (removing it would change the result): {fact}."
+INTERPRETATION_DECISIVE_ITEM: Final[str] = (
+    "- [{id}] Decisive fact under the {name} interpretation (removing it would change its"
+    " result): {fact}."
+)
+FACT_TO_CONFIRM_ITEM: Final[str] = "- [{id}] Fact to confirm: {fact}."
+INTERPRETATION_FACT_TO_CONFIRM_ITEM: Final[str] = (
+    "- [{id}] Fact to confirm under the {name} interpretation: {fact}."
+)
+
+# The notes block.
+NOTES_FOR: Final[str] = "- [{id}] Notes for {fact}:"
+NOTE_RESTS_ON: Final[str] = (
+    "- [{id}] Rests on: {role_label} (excluded-source record `{record_id}`)."
+)
+NOTE_PATH_ONE: Final[str] = "- [{id}] Path (1 link): {route}."
+NOTE_PATH_MANY: Final[str] = "- [{id}] Path ({n} links): {route}."
+NOTE_MATCH_BASIS: Final[str] = "- [{id}] Match basis for {fact}: {basis}."
+NOTE_LEGAL_GAP: Final[str] = "- [{id}] Open question of law (not a gap in the facts). {label}"
+NOTE_FACT_GAP: Final[str] = "- [{id}] Gap in the facts (not an open question of law). {label}"
+NOTE_FLAG_FACT: Final[str] = "- [{id}] Fact named in a counsel flag below: {fact}."
+NOTE_COUNSEL_FLAG: Final[str] = "- [{id}] Counsel flag {flag_id}, for {facts}: {text}"
+
+# The route report; {target} is ROUTE_TARGET filled.
+ROUTE: Final[str] = "- [{id}] Route to {target} that no fact found true explains: {route}."
+ROUTES_NONE: Final[str] = "- [{id}] Routes to {target} that no fact found true explains: none."
+ROUTES_TRUNCATED: Final[str] = (
+    "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max}"
+    " routes; others may exist."
+)
+ROUTE_TARGET: Final[str] = "{role_label} (excluded-source record `{record_id}`)"
+
+# Links in a path or route: {a} the route so far, {b} the node reached. A supports or
+# controls link adds its recorded means; a funds or supports link adds its through ids.
+LINK_RECORDED: Final[str] = "{a} -[{label}]-> {b}"
+LINK_AGAINST: Final[str] = "{a} <-[{label}]- {b}"
+LINK_MEANS: Final[str] = '{kind}: "{means}"'
+LINK_THROUGH: Final[str] = "{label}; through {ids}"
+
+# A fact id as printed in NOTE_MATCH_BASIS and, joined with LIST_SEPARATOR, in
+# NOTE_COUNSEL_FLAG's {facts}.
+FACT_ID: Final[str] = "`{fact}`"

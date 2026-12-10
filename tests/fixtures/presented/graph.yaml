@@ -1,0 +1,892 @@
+# Synthetic fixture for memo_presented.md (DS6c1). Every node, edge and attestation is invented.
+schema_version: 1
+graph_id: syn-presented
+nodes:
+- id: syn-app
+  kind: software
+  form: application
+  evidence:
+    grade: declared
+    source_ref: 'synthetic: product sheet'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-vendor
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-model
+  kind: model
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: model card'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-lab
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-src
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-src-b
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-src-d
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-hold
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-mid
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-bank
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-user
+  kind: software
+  form: application
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: product sheet'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-user-dev
+  kind: entity
+  entity_type: organisation
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: registry extract'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-01
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-02
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-03
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-04
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-05
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-06
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-07
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-08
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-09
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-10
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-11
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-12
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-13
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-14
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-15
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-16
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-17
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-18
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-19
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-20
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: syn-fork-21
+  kind: software
+  form: source_code
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: repository record'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+edges:
+- id: e-dev-app
+  kind: developed_by
+  from: syn-app
+  to: syn-vendor
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-dev-app'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-provided
+  kind: provided_by
+  from: syn-app
+  to: syn-src
+  evidence:
+    grade: suspected
+    source_ref: 'synthetic: record for e-provided'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-incorporates
+  kind: incorporates
+  from: syn-app
+  to: syn-model
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-incorporates'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-dev-model
+  kind: developed_by
+  from: syn-model
+  to: syn-lab
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-dev-model'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-ctl
+  kind: controls
+  from: syn-src-d
+  to: syn-lab
+  means: board appointment right, by shareholder agreement
+  evidence:
+    grade: suspected
+    source_ref: 'synthetic: record for e-ctl'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-own-a
+  kind: owns
+  from: syn-src-b
+  to: syn-hold
+  percent: 60
+  basis: equity
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-own-a'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-own-b
+  kind: owns
+  from: syn-hold
+  to: syn-lab
+  percent: 60
+  basis: equity
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-own-b'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-sup-1
+  kind: supports
+  from: syn-src-b
+  to: syn-mid
+  means: compute credits
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-sup-1'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-sup-2
+  kind: supports
+  from: syn-mid
+  to: syn-lab
+  means: engineering staff
+  through:
+  - syn-bank
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-sup-2'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-user-code
+  kind: uses_code_from
+  from: syn-user
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-user-code'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-dev-user
+  kind: developed_by
+  from: syn-user
+  to: syn-user-dev
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-dev-user'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-funds
+  kind: funds
+  from: syn-src-b
+  to: syn-user-dev
+  through:
+  - syn-bank
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-funds'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-01
+  kind: uses_code_from
+  from: syn-fork-01
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-01'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-01
+  kind: developed_by
+  from: syn-fork-01
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-01'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-02
+  kind: uses_code_from
+  from: syn-fork-02
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-02'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-02
+  kind: developed_by
+  from: syn-fork-02
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-02'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-03
+  kind: uses_code_from
+  from: syn-fork-03
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-03'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-03
+  kind: developed_by
+  from: syn-fork-03
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-03'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-04
+  kind: uses_code_from
+  from: syn-fork-04
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-04'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-04
+  kind: developed_by
+  from: syn-fork-04
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-04'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-05
+  kind: uses_code_from
+  from: syn-fork-05
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-05'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-05
+  kind: developed_by
+  from: syn-fork-05
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-05'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-06
+  kind: uses_code_from
+  from: syn-fork-06
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-06'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-06
+  kind: developed_by
+  from: syn-fork-06
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-06'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-07
+  kind: uses_code_from
+  from: syn-fork-07
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-07'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-07
+  kind: developed_by
+  from: syn-fork-07
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-07'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-08
+  kind: uses_code_from
+  from: syn-fork-08
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-08'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-08
+  kind: developed_by
+  from: syn-fork-08
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-08'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-09
+  kind: uses_code_from
+  from: syn-fork-09
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-09'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-09
+  kind: developed_by
+  from: syn-fork-09
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-09'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-10
+  kind: uses_code_from
+  from: syn-fork-10
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-10'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-10
+  kind: developed_by
+  from: syn-fork-10
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-10'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-11
+  kind: uses_code_from
+  from: syn-fork-11
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-11'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-11
+  kind: developed_by
+  from: syn-fork-11
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-11'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-12
+  kind: uses_code_from
+  from: syn-fork-12
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-12'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-12
+  kind: developed_by
+  from: syn-fork-12
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-12'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-13
+  kind: uses_code_from
+  from: syn-fork-13
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-13'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-13
+  kind: developed_by
+  from: syn-fork-13
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-13'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-14
+  kind: uses_code_from
+  from: syn-fork-14
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-14'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-14
+  kind: developed_by
+  from: syn-fork-14
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-14'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-15
+  kind: uses_code_from
+  from: syn-fork-15
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-15'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-15
+  kind: developed_by
+  from: syn-fork-15
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-15'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-16
+  kind: uses_code_from
+  from: syn-fork-16
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-16'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-16
+  kind: developed_by
+  from: syn-fork-16
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-16'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-17
+  kind: uses_code_from
+  from: syn-fork-17
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-17'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-17
+  kind: developed_by
+  from: syn-fork-17
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-17'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-18
+  kind: uses_code_from
+  from: syn-fork-18
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-18'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-18
+  kind: developed_by
+  from: syn-fork-18
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-18'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-19
+  kind: uses_code_from
+  from: syn-fork-19
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-19'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-19
+  kind: developed_by
+  from: syn-fork-19
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-19'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-20
+  kind: uses_code_from
+  from: syn-fork-20
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-20'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-20
+  kind: developed_by
+  from: syn-fork-20
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-20'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-code-21
+  kind: uses_code_from
+  from: syn-fork-21
+  to: syn-app
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-code-21'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: e-fork-dev-21
+  kind: developed_by
+  from: syn-fork-21
+  to: syn-src
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: record for e-fork-dev-21'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+attestations:
+- id: att-lineage
+  scope: lineage
+  subject: syn-app
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: lineage attestation for syn-app'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-developers
+  scope: developers
+  subject: syn-app
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: developers attestation for syn-app'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-providers
+  scope: providers
+  subject: syn-app
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: providers attestation for syn-app'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-controllers-syn-vendor
+  scope: controllers
+  subject: syn-vendor
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: controllers attestation for syn-vendor'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-controllers-syn-lab
+  scope: controllers
+  subject: syn-lab
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: controllers attestation for syn-lab'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-controllers-syn-src
+  scope: controllers
+  subject: syn-src
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: controllers attestation for syn-src'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-controllers-syn-src-b
+  scope: controllers
+  subject: syn-src-b
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: controllers attestation for syn-src-b'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-controllers-syn-src-d
+  scope: controllers
+  subject: syn-src-d
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: controllers attestation for syn-src-d'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-owners-syn-vendor
+  scope: owners
+  subject: syn-vendor
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: owners attestation for syn-vendor'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-funders-syn-vendor
+  scope: funders
+  subject: syn-vendor
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: funders attestation for syn-vendor'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-supporters-syn-vendor
+  scope: supporters
+  subject: syn-vendor
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: supporters attestation for syn-vendor'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-owners-syn-lab
+  scope: owners
+  subject: syn-lab
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: owners attestation for syn-lab'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-funders-syn-lab
+  scope: funders
+  subject: syn-lab
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: funders attestation for syn-lab'
+    recorded_by: user
+    recorded_on: '2026-11-28'
+- id: att-supporters-syn-lab
+  scope: supporters
+  subject: syn-lab
+  coverage: upstream
+  evidence:
+    grade: documented
+    source_ref: 'synthetic: supporters attestation for syn-lab'
+    recorded_by: user
+    recorded_on: '2026-11-28'

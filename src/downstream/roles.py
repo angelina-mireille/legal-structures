@@ -86,6 +86,9 @@ ROLE_TERMS: Final[dict[str, str]] = {
 
 # Role -> its label (data only).
 ROLE_LABELS: Final[dict[str, str]] = {
+    "dhs": "Named source",
+    "c2a": "Clause (A) named source",
+    "c2b": "Clause (B) named source",
     "dow_named": "Named source",
     "dow_listed": "Listed entity",
     "dow_assets": "Listed model or application",

@@ -1068,3 +1068,96 @@ Open items:
   - New tests: in tests/test_facts.py, FactGap refuses a missing slot, an unknown slot, a string for a list slot, a tuple for a string slot, an empty string, an empty tuple and an empty string in a tuple; stores slots sorted with list values as tuples; is hashable; sorts by code, then slots; and survives a JSON round trip. In tests/test_labels.py: one label and one slot entry per US and EU code, and no other keys; the three dicts equal the pinned approved texts; each label's placeholders are its printed slots; the match-basis and legal-gap keys; no label contains "reading", "counts" or "covered"; every fact gap the fifteen Product X cases and the s. 1532 test cases produce has exactly its code's slots and gets a text; fact_gap_text joins one, two and three values, prints the match-basis label, does not print unprinted slots, raises on a missing and an unknown slot, and gives each EU label from an empty mapping; no "Derived from" cell in the register's software. table contains "Reading:". In tests/test_product_x_rules.py, the parser behind mapped() reads each of HEAD's seven reason forms and refuses any other string and an edge not in the graph.
   - Existing assertions changed: every assertion on .reasons in tests/test_facts.py, tests/test_s1532_facts.py, tests/test_dow_facts.py, tests/test_product_x_facts.py and tests/test_product_x_regimes.py became the same assertion on .fact_gaps (an == stays ==, an in stays in, () stays ()), through a helper gap(code, **slots) in tests/test_facts.py that tests/test_dow_facts.py and tests/test_s1532_facts.py import. In tests/test_s1532_facts.py, unknown_basis_reason(basis) became unknown_basis_gap(basis, holders), and the one- and two-holder test now also pins the holders. In tests/test_dow_facts.py, snapshot() reads fact_gaps and the two S1532_BASE context rows hold the not_in_setting fact gap. In tests/test_product_x_rules.py, mapped(case, graph) gains one step (FACT_GAPS): old_fact_gap parses HEAD's seven reason forms and raises on any other string; for the old ownership_interests_reach_threshold_only_if form, which names no holders, it looks up each edge id's holder in the case's Product X graph and raises if an edge is not found; the fact gaps are sorted and dumped as JSON. The baseline holds 41 reasons in 240 derivations: 28 not_attested, 12 no_screening and 1 not_in_setting, and none of the other four forms. tests/snapshots/product_x_dhs_baseline.json is unchanged and test_baseline_matches_head passes for all fifteen cases.
   - Steps, each with its tests shown failing first: 1 FactGap and the derivation sites; 2 labels.py; 3 DHS labels and register; 4 docs. Count 1804 before, 1831 after. pytest, ruff check and ruff format --check are clean. No memo, JSON snapshot or schema changes; src/core, eu_facts.py, rules, examples, data, sources, notes, schemas and the test fixtures and snapshots are unchanged.
+
+## 2026-12-10 (DS6c1): presentation interface
+- D254 Amendment of D237 (AM, 8 December 2026). D237 put every change to src/core/templates.py in DS6b, with one rewrite of the memo snapshots. As amended: DS6b restyled the existing templates; later milestones add templates for new outputs and rewrite only the snapshots where those outputs appear. This covers DS6d too. DS6c1 changes no existing template.
+- D255 The interface (src/core/presentation.py, new). Core defines the models and owns the layout; downstream supplies only approved words and recorded data. The models are frozen, refuse unknown fields and hold structured data, not finished lines.
+  - PathLink: edge_id, kind, from, to, direction ("recorded" or "against": how the walk crossed the edge), means (a supports or controls edge's recorded text) and through (a funds or supports edge's entity ids).
+  - Notes, told apart by kind: rests_on (role_label, record_id); path (links); match_basis (code, label); legal_gap (code, label); fact_gap (code, slots, label); counsel_flag (flag_id, text); evidence (JSON only, never printed), which holds exactly one of ids, for a FALSE US fact, or evidence, for a supplied EU fact's evidence block.
+  - FactPresentation: label, group (the role, or None) and notes. RouteReport: role_label, record_id, routes, truncated and max_routes. Presentation: facts, fact_presentations (keyed by fact), route_reports (keyed by group), group_order and fingerprint.
+  - Refused at construction: an empty path or route; a link that does not start where the previous one ended; an evidence note with both or neither of its fields; a group_order that does not list each route report's group exactly once; a fingerprint value that is not 64 lower-case hex characters.
+  - render_memo and render_result_json take an optional presentation. Without one, the memo is byte for byte as before. render.py and presentation.py import nothing from downstream.
+- D256 Templates (src/core/templates.py), used only with a presentation. All are pinned word for word in EXPECTED_TEMPLATES.
+  - Texts fixed in the DS6c1 prompt:
+    - PRESENTED_FACT_STATED: "{label} (`{fact}`) ({value}, {grade})"
+    - PRESENTED_FACT_UNKNOWN: "{label} (`{fact}`) (UNKNOWN)"
+    - PRESENTED_FACT_NOT_SUPPLIED: "{label} (`{fact}`) (not supplied)"
+    - DECISIVE_ITEM: "- [{id}] Decisive fact (removing it would change the result): {fact}."
+    - INTERPRETATION_DECISIVE_ITEM: "- [{id}] Decisive fact under the {name} interpretation (removing it would change its result): {fact}."
+    - FACT_TO_CONFIRM_ITEM: "- [{id}] Fact to confirm: {fact}."
+    - INTERPRETATION_FACT_TO_CONFIRM_ITEM: "- [{id}] Fact to confirm under the {name} interpretation: {fact}."
+    - NOTES_FOR: "- [{id}] Notes for {fact}:"
+    - NOTE_RESTS_ON: "- [{id}] Rests on: {role_label} (excluded-source record `{record_id}`)."
+    - NOTE_PATH_ONE: "- [{id}] Path (1 link): {route}."
+    - NOTE_PATH_MANY: "- [{id}] Path ({n} links): {route}."
+    - NOTE_MATCH_BASIS: "- [{id}] Match basis for {fact}: {basis}."
+    - NOTE_LEGAL_GAP: "- [{id}] Open question of law (not a gap in the facts). {label}"
+    - NOTE_FACT_GAP: "- [{id}] Gap in the facts (not an open question of law). {label}"
+    - NOTE_COUNSEL_FLAG: "- [{id}] Counsel flag {flag_id}, for {facts}: {text}"
+    - ROUTE: "- [{id}] Route to {target} that no fact found true explains: {route}."
+    - ROUTES_NONE: "- [{id}] Routes to {target} that no fact found true explains: none."
+    - ROUTES_TRUNCATED: "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max} routes; others may exist."
+  - Added at the step 4 review (AM approved the wording on 9 December 2026; D260):
+    - NOTE_FLAG_FACT: "- [{id}] Fact named in a counsel flag below: {fact}."
+  - Formats that fill a slot, kept as constants so that every printed string comes from templates.py:
+    - ROUTE_TARGET: "{role_label} (excluded-source record `{record_id}`)"
+    - LINK_RECORDED: "{a} -[{label}]-> {b}"
+    - LINK_AGAINST: "{a} <-[{label}]- {b}"
+    - LINK_MEANS: "{kind}: "{means}""
+    - LINK_THROUGH: "{label}; through {ids}"
+    - FACT_ID: "`{fact}`"
+- D257 Filling it (src/downstream/present.py, new).
+  - present_role_facts(graph, subject_id, matches, records, setting, *, pack) calls derive_role_facts once and returns its RoleFactSet with the presentation built from it. present_eu_facts(graph, subject_id, model_facts, *, pack) does the same from derive_eu_model_facts. The tests and builders that render real facts with a presentation use only these two functions.
+  - US: each fact's label is its memo_label and each flag's text is the approved text, both resolved for the fact's role by resolve_text. The notes, in order, where they apply: rests on (roles dow_named, dow_listed and dow_assets only, whatever the value); path and match basis (a TRUE fact); legal gaps; fact gaps; counsel flags; evidence ids (a FALSE fact). Supplied context facts have no role. There is one route report per role run, in the order of RECORD_ROLES, with max_routes = MAX_UNASSESSED_PATHS.
+  - EU: labels from EU_FACT_SPECS; path (D262); fact gap (unknown_reason); a supplied fact's evidence block. No group and no route report.
+  - Facts the fact set lacks (AM, 9 December 2026). A memo prints "(not supplied)" for facts of roles that were not run, and those facts need a label too. pack is therefore required and keyword-only. For each fact that a rule for the subject node's kind (applies_to) reads and the fact set lacks, the presentation holds a label only: the label resolved for the fact's role, no group, no notes and no route report. A fact that names no fact spec, or whose prefix is not a known role, raises ValueError naming it; none is skipped. Reason: only present.py works out the names, so callers cannot get them wrong. In product_x_dhs_result.json, 31 of the 47 presented facts are label-only; in product_x_eu_result.json, none of the 8 is.
+  - ROLE_LABELS (src/downstream/roles.py) gains three entries (AM, 9 December 2026): dhs "Named source", c2a "Clause (A) named source" and c2b "Clause (B) named source". These three print only in route reports; the rests-on note stays for the DoW roles.
+- D258 Consistency checks and fingerprints.
+  - Render raises RenderError, and returns nothing, if presentation.facts differs from the facts given; if a fact the memo prints, or a fact a notes block covers (D260), has no FactPresentation; or if a covered fact's group has no route report. There is no fallback to the bare fact id.
+  - Fingerprint (AM, 9 December 2026): the SHA-256, in hex, of json.dumps(model.model_dump(mode="json"), sort_keys=True, separators=(",", ":")), encoded as UTF-8. US: "graph" hashes the Graph and "match_file" the MatchFile. EU: "graph" hashes the Graph and "model_facts" the LoadedModelFacts. The models hashed are the ones passed to the function. The records, the setting and the pack are not hashed.
+- D259 Fact lines and lists. With a presentation, every fact prints its label, its id in backticks and its value and grade, "(UNKNOWN)" or "(not supplied)". Square brackets stay reserved for rule ids. DECISIVE, INTERPRETATION_DECISIVE, FACTS_TO_CONFIRM and INTERPRETATION_FACTS_TO_CONFIRM give way to one line per fact, from their _ITEM templates, in the same order as before. The question lines and the exemption open-point lines already name one fact each: they keep their templates and print the presented fact.
+- D260 The notes block comes after the rule's lists, exemptions, clock and in-force-but-unpublished lines, and before the route report, which comes before the rule-level counsel flags (revises D242).
+  - Facts covered, each once: every fact the section prints, in printing order; then every fact the rule's evaluation reads whose supplied value is TRUE or FALSE, in formula order (the trigger's leaves, then the binding chain's, across every interpretation in rule-file order). The supplied value counts, not the value after a rule's minimum grade. A fact that only an exemption rule reads is covered only if the section prints it.
+  - For each covered fact with a printed note: NOTES_FOR, then its rests-on, path, match-basis, legal-gap and fact-gap lines.
+  - Then NOTE_FLAG_FACT, once for each fact that a fact-level counsel flag names and that no other line of the section prints in presented form (a list item, a question line, an exemption line or NOTES_FOR), in covered-fact order. A counsel-flag line names its facts by id only, so without this line the label of such a fact would print nowhere in the section. It was added after the step 4 review, which found 6 of the 18 fact mentions in the flag lines of product_x_dhs_memo.md and 19 of the 38 in memo_presented.md without a label. The template and its place were approved by AM on 9 December 2026.
+  - Then each fact-level counsel flag: one line for each distinct pair of flag id and resolved text, naming every covered fact that carries it and ordered by the first fact it names. otherwise_provided therefore prints twice in memo_presented.md's US-DOW-FASCSA-PROCUREMENT section, once for the named source and once for a listed entity.
+  - If no covered fact has a printed note or a flag, there is no block.
+- D261 The route report and the route format.
+  - Once per rule section, for each group of the covered facts, in group_order: one ROUTE line per route, then ROUTES_TRUNCATED if the run was cut off at the maximum (20); or ROUTES_NONE if there is no route. A fact with no group brings no route report.
+  - A path or route prints node ids joined by links: LINK_RECORDED for an edge crossed in its recorded direction and LINK_AGAINST for one crossed against it. A supports or controls link prints its recorded means in double quotation marks, as recorded, commas included; a funds or supports link prints its through ids. Edge ids are in the JSON only.
+- D262 When a path note appears. US: only on a TRUE fact, where it shows the route that makes the fact true. EU: it shows the link the fact is about, whatever the value: the derived_from link for a comparison fact that has one, and the control chain, walked from the subject's developer, for a developer fact that is FALSE through a control link.
+- D263 JSON and the version rule.
+  - The subject_result envelope gains "presentation", after "rules_in_pack": null without a presentation; otherwise fingerprint, group_order, facts (each with its fact, label, group and notes, sorted by fact, evidence included) and route_reports (in group_order). It does not repeat the facts mapping, which the envelope's "facts" holds. Each rules_in_pack entry gains "counsel_flags", a list of id and text in rule-file order, [] if there are none.
+  - FORMAT_VERSION becomes "0.2". Rule: bump the minor version when the JSON gains, loses or renames a key at the envelope level or in rules_in_pack; a field added inside a result model, or a change to a text, does not bump it. The version is one number shared by every envelope, so the diff and divergence envelopes move to 0.2 with no key change.
+- D264 Snapshots, written by the builders only (write_snapshots).
+  - Rendered with a presentation: product_x_dhs_memo.md and product_x_dhs_result.json (present_role_facts); product_x_eu_memo.md and product_x_eu_result.json (present_eu_facts). With presentation and counsel_flags taken out and the version set equal, both JSON files equal their earlier versions, so no fact or result changed.
+  - Changed by D263 only: result_small.json; diff_small.json and divergence_small.json (format_version only).
+  - New: memo_presented.md and result_presented.json. The DS6c1 prompt named the second presented_result.json; it is named result_presented.json to match result_small.json (AM, 9 December 2026).
+  - The new pair comes from tests/fixtures/presented/ (graph.yaml and setting.yaml, synthetic, node ids starting "syn-"), the real rule pack and five of the six real records; us-dow-fascsa-listed-models-apps is left out, so its facts print "(not supplied)". The builder writes the match file from the loaded records, citing each record's first printed-name id, so no fixture retypes a printed name. Between them they show: links in both directions; controls and supports links with means, one means containing a comma; funds and supports links with through; a legal gap (indirect_stake_method_not_stated); a fact gap (no_screening); a static flag on several facts printed once (lineage_depth); a situational flag (indirect_stake); rests-on lines; a report cut off at 20 routes (dhs); and reports of no routes (c2a, dow_named and dow_listed).
+  - Unchanged: memo_full.md, memo_small.md, memo_capped.md, memo_guidance.md, memo_interpretations.md and product_x_dhs_baseline.json.
+- D265 Tests and steps.
+  - New tests: tests/test_presentation.py (the import rule and the models); tests/test_present.py (labels, notes, label-only facts, route reports, role slots, fingerprints and the presented run); in tests/test_render.py, the synthetic presented rules (lists, notes block, flag-only facts, route format, RenderError cases and JSON), the unchanged memos, each new template in a presented memo, check_rule_ids on the three presented memos after their title line is removed, no source name in the six presented snapshots (search_terms() from tests/test_no_source_names.py), a label on every "(not supplied)" line of the two US memos and a label in the same section for every fact a counsel-flag line names.
+  - Existing assertions changed:
+    - tests/test_render.py: EXPECTED_TEMPLATES gains the 25 constants in D256; in test_every_template_appears_in_a_snapshot, the file tuple gains "memo_presented.md"; in test_result_json_envelope, the key list gains "presentation" between "rules_in_pack" and "result", data["format_version"] == "0.1" becomes data["format_version"] == "0.2", each rules_in_pack entry gains "counsel_flags": [] and a new line checks that data["presentation"] is None; in test_render_json_diff_envelope, the same format_version line changes in the same way.
+    - tests/test_dow_facts.py, test_role_labels only. The DS6c1 prompt did not list this assertion or this file; AM approved the change on 9 December 2026. Before:
+      ```python
+      assert roles.ROLE_LABELS == {
+          "dow_named": "Named source",
+          "dow_listed": "Listed entity",
+          "dow_assets": "Listed model or application",
+      }
+      ```
+      After:
+      ```python
+      assert roles.ROLE_LABELS == {
+          "dhs": "Named source",
+          "c2a": "Clause (A) named source",
+          "c2b": "Clause (B) named source",
+          "dow_named": "Named source",
+          "dow_listed": "Listed entity",
+          "dow_assets": "Listed model or application",
+      }
+      ```
+    - No assertion in tests/test_product_x_rules.py or tests/test_product_x_eu.py changed; only their two case functions and their return types did. The EU10 memo test renders without a presentation, so its lines are unchanged.
+  - Steps, with new code's tests shown failing first: 1 core; 2 present.py, role labels and fingerprints; 3 fixture and builders; 4 snapshots, then NOTE_FLAG_FACT and the two memos it changes; 5 docs. Count 1831 before, 1913 after; all 82 added cases are new, four of them from existing parametrized tests that now also run on the two new snapshots. pytest, ruff check and ruff format --check are clean. No fact value, derivation or rule result changed.
+- This closes the DS6b interim item on defined_term_affiliates, which says v0 "reports whether each fact rests on the named source or on a listed entity": each derived DoW fact a section covers now prints its rests-on line. It keeps the promise in owns_not_control and ownership_not_control, "v0 reports routes to [the named source] through ownership that no fact found true explains.": wherever either flag prints, the route report for its role follows in the same section.

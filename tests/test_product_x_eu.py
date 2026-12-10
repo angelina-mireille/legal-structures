@@ -23,12 +23,14 @@ from core.divergence import divergence_table
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
 from core.outcomes import Outcome, Reason, UnsettledBasis, unsettled_basis
+from core.presentation import Presentation
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack
 from downstream.eu_facts import EuFactSet, derive_eu_model_facts
 from downstream.facts import MODEL_SUPPLIED_FACTS
 from downstream.model_facts import ModelFactsError, load_model_facts_file, single_derived_from_edge
+from downstream.present import present_eu_facts
 
 SUBJECT = "component-m"
 RULE_ID = "EU-AIA-GPAI-PARA60"
@@ -475,10 +477,17 @@ def test_v1_to_v4_eu_result_unchanged(scenario: str) -> None:
 # ---- Snapshots -------------------------------------------------------------------------------
 
 
-def product_x_eu_case() -> tuple[SubjectResult, RulePack, dict[str, Fact]]:
+def product_x_eu_case() -> tuple[SubjectResult, RulePack, dict[str, Fact], Presentation]:
     """The fixed EU run: Product X's graph and model-facts-component-m.yaml, the full pack
-    (RULES_TODAY), component-m (model), as_of TODAY."""
-    return eu_run(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)
+    (RULES_TODAY), present_eu_facts, component-m (model), as_of TODAY (DS6c1)."""
+    graph = load_graph(EXAMPLE / "graph.yaml")
+    loaded = load_model_facts_file(
+        MODEL_FACTS, graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
+    )
+    pack = rule_pack()
+    facts, presentation = present_eu_facts(graph, SUBJECT, loaded, pack=pack)
+    result = assess_subject(SUBJECT, "model", pack, facts.facts, as_of=TODAY)
+    return result, pack, facts.facts, presentation
 
 
 def build_product_x_eu_memo(tmp_path: Path) -> str:

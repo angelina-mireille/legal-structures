@@ -1,5 +1,5 @@
 {
-  "format_version": "0.1",
+  "format_version": "0.2",
   "kind": "subject_result",
   "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied. Where the interpretations of a rule differ, v0 prefers none of them.",
   "facts": [
@@ -92,7 +92,49 @@
       "law_status": "guidance",
       "verification_status": "verified",
       "last_verified": "2026-12-07",
-      "source_id": "ec-gpai-guidelines-en"
+      "source_id": "ec-gpai-guidelines-en",
+      "counsel_flags": [
+        {
+          "id": "guidance_not_binding",
+          "text": "Paragraph 9 of the guidelines (C(2025) 7719 final) states that the guidelines \"are not binding for providers of general-purpose AI models\" and that \"an authoritative interpretation of the AI Act may only be given by the Court of Justice of the European Union\". Paragraph 7 states that, under Article 96(1) of the AI Act, the Commission must develop guidelines on the practical implementation of the AI Act. v0 reports whether the indicative criterion in paragraphs 60 and 61 is met, and expresses no view on the legal effect of the guidelines."
+        },
+        {
+          "id": "criterion_not_test",
+          "text": "Paragraph 59 of the guidelines states that the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model \"only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk\". Paragraph 60 sets out \"an indicative criterion\" for when a downstream modifier is considered to be the provider. v0 reports only whether that criterion is met, and does not assess whether a modification leads to a significant change. v0 expresses no view on whether a modifier that meets the criterion becomes the provider of the modified model, or on which obligations then apply."
+        },
+        {
+          "id": "fallback_comparison",
+          "text": "Under paragraph 60 of the guidelines, the criterion is that the training compute used for the modification is \"greater than a third of the training compute of the original model\". Paragraph 61 states that, in the cases it describes, \"the threshold should be replaced\" with a third of 10^25 FLOP or a third of 10^23 FLOP (the replacement threshold), and does not restate the comparison. v0 treats the modification as meeting the criterion under paragraph 61 only if the training compute used for the modification is greater than the replacement threshold. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "knowability_proxies",
+          "text": "Paragraph 61 of the guidelines provides that the threshold should be replaced if the downstream modifier \"cannot be expected to know this value (for example because it has not been communicated by the provider of the original model) and cannot estimate it\", and refers to Sections A.1 and A.2 of the Annex to the guidelines for how to estimate training compute. v0 applies the paragraph 60 threshold if it is recorded that the training compute of the original model has been communicated to the modifier by the provider of the original model, or has been published, or that the modifier holds an estimate of the original model's training compute made as Sections A.1 and A.2 of the Annex to the guidelines describe. v0 applies the replacement threshold only if it is recorded that none of these is the case. This is a modelling convention, not a conclusion. If the modifier holds an estimate, v0 compares the training compute recorded for the original model, which may differ from the modifier's own estimate. v0 expresses no view on what either limb of the paragraph 61 condition requires."
+        },
+        {
+          "id": "systemic_risk_proxy",
+          "text": "Paragraph 61 of the guidelines selects the replacement threshold by whether the original model \"is a general-purpose AI model with systemic risk\". Article 51(1) of the AI Act classifies a general-purpose AI model as a general-purpose AI model with systemic risk if it meets either of two conditions. Point (a) concerns a model that has \"high impact capabilities\". Point (b) concerns a model that, \"based on a decision of the Commission\", has \"capabilities or an impact equivalent to those set out in point (a)\". v0 does not assess classification under Article 51, and uses a proxy based on Article 52 instead. Under Article 52(1), third sentence, and Article 52(4), the Commission may designate a general-purpose AI model. Under Article 52(3), a model \"shall be considered to be a general-purpose AI model with systemic risk\" if the Commission rejects its provider's arguments under Article 52(2). v0 treats the original model as a general-purpose AI model with systemic risk if it is recorded that the Commission designated it or rejected its provider's arguments. Under Article 52(5), on a reasoned request of the provider, the Commission may decide to reassess whether a model designated under Article 52(4) \"can still be considered to present systemic risks\". v0 disregards the designation if it is recorded that the Commission, on reassessment, decided that the model can no longer be considered to present systemic risks. v0 treats the original model as a general-purpose AI model without systemic risk only if it is recorded, with evidence, that neither decision was made. For this purpose, v0 leaves out a disregarded designation. This is a modelling convention, not a conclusion. The proxy may not capture every general-purpose AI model with systemic risk. For a model that the proxy does not capture, v0 may apply the lower replacement threshold (a third of 10^23 FLOP), which makes v0 more likely to report the criterion as met."
+        },
+        {
+          "id": "compute_measure",
+          "text": "Paragraph 60 of the guidelines refers to paragraph 115 for how training compute should be understood. Paragraph 115 gives two meanings: \"the total amount of compute directly contributing to parameter updates in the model if the model is not a general-purpose AI model with systemic risk\" and \"the cumulative amount of compute used to train the model if, and for the purpose of assessing whether, the model is a general-purpose AI model with systemic risk\". Paragraph 115 does not refer to compute used for a modification. v0 compares the two figures in paragraph 60 only if both are recorded with the same meaning. For paragraph 61, v0 uses the modification's figure with the meaning recorded. v0 expresses no view on which meaning applies to either figure. Paragraph 120 permits providers to estimate training compute by any method if the estimate is, in their best judgement, \"accurate within an overall error margin of 30% of the reported estimate\". v0 compares each recorded figure as given and does not report how close a figure is to a threshold."
+        },
+        {
+          "id": "modification_convention",
+          "text": "Footnote 12 of the guidelines states that the Commission considers fine-tuning to be \"one way of ‘modifying’ a general-purpose AI model\", and names no other way. v0 treats a model as a modification of another model if it is recorded as derived from that model by fine-tuning, continued pretraining, quantisation, pruning or merging. v0 treats the model from which it was directly derived as the original model. If a model is recorded as derived from more than one model, v0 treats each compute comparison as unknown. v0 does not treat distillation or training on a model's outputs as a modification of that model. This is a modelling convention, not a conclusion."
+        },
+        {
+          "id": "gpai_model_convention",
+          "text": "Paragraph 60 of the guidelines concerns a downstream modifier of a general-purpose AI model. Article 3(63) of the AI Act defines a \"general-purpose AI model\", and paragraph 17 of the guidelines sets out \"an indicative criterion for a model to be considered a general-purpose AI model\". v0 treats the original model, and a model derived from it, as general-purpose AI models, and does not assess whether either meets that definition or that criterion. This is a modelling convention, not a conclusion."
+        },
+        {
+          "id": "downstream_modifier",
+          "text": "Paragraph 57 of the guidelines refers to downstream actors \"distinct from the original provider and not acting on its behalf\" that may modify a general-purpose AI model. Footnote 13 states: \"Whether it is the original provider or a downstream actor who modifies the general-purpose AI model must be assessed on a case-by-case basis.\" It adds: \"An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API.\" v0 does not make that case-by-case assessment, and does not assess who controls a model's weights. Instead, as a modelling convention, v0 treats the developer of the modified model as the downstream modifier, and the developer of the original model as the original provider. If either model is recorded as provided by an entity other than its developer, v0 does not assess which of them is the provider, and treats whether the downstream modifier is within paragraph 57 as unknown. Otherwise, under both interpretations, v0 treats the downstream modifier as within paragraph 57 only if the developers of both models are fully recorded, each model has a single developer, and the two developers are different entities. Under the narrow interpretation, v0 also treats the downstream modifier as outside paragraph 57 if the two developers are linked by recorded control: that is, if recorded control relationships show that either controls the other or that a third entity controls both. Ownership without recorded control does not link them. Under the narrow interpretation, v0 treats the downstream modifier as within paragraph 57 only if the controllers of both developers are also fully recorded. Under the broad interpretation, a recorded control relationship does not take the downstream modifier outside paragraph 57. v0 does not otherwise assess whether the downstream modifier acts on the original provider's behalf. v0 expresses no view on whether a recorded control relationship takes a downstream modifier outside paragraph 57."
+        },
+        {
+          "id": "timing_111_3",
+          "text": "Article 111(3) of the AI Act requires providers of general-purpose AI models \"placed on the market before 2 August 2025\" to take the necessary steps to comply with the obligations laid down in the AI Act \"by 2 August 2027\". v0 does not assess whether or when the original model or the modified model was placed on the market, and expresses no view on whether Article 111(3) applies."
+        }
+      ]
     },
     {
       "id": "US-DHS-2026-01-APPLIES",
@@ -101,7 +143,13 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-05",
-      "source_id": "fr-2026-21447"
+      "source_id": "fr-2026-21447",
+      "counsel_flags": [
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DHS-2026-01-EXCLUDE",
@@ -110,7 +158,33 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-05",
-      "source_id": "fr-2026-21447"
+      "source_id": "fr-2026-21447",
+      "counsel_flags": [
+        {
+          "id": "secure_vs_sensitive",
+          "text": "The order's Applies To line covers Federal Civilian Executive Branch Agencies \"except for their national security systems and secure compartmented information systems\". Footnote 8, which describes the exclusion and removal authority of the Secretary of Defense and the Director of National Intelligence, refers instead to \"sensitive compartmented information systems\". v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems."
+        },
+        {
+          "id": "bundled_interpretations",
+          "text": "Required Action 1 directs the exclusion of [the named source], its affiliated entities \"and their products\" from civilian agency procurements, and footnote 13 adds \"To include third party implementations\" of [the named source] \"used to provide products and services to civilian agencies\". The order does not state whether \"their products\" covers products that [the named source] or an affiliate developed but did not provide, or what footnote 13 adds to the exclusion. Under the narrow interpretation, v0 treats \"their products\" as products that [the named source] or an affiliate provides, and gives footnote 13 no separate effect. Under the broad interpretation, v0 also treats products that [the named source] or an affiliate developed, and third-party implementations so used, as within the exclusion. Each interpretation takes the same position on both questions. v0 expresses no view on what \"their products\" covers or on whether footnote 13 extends the exclusion."
+        },
+        {
+          "id": "entity_limb",
+          "text": "Required Action 1 directs the exclusion of [the named source] and its affiliated entities themselves, as well as their products, from civilian agency procurements. v0 assesses software only, does not assess the exclusion of entities, and expresses no view on whether the exclusion applies to a given entity."
+        },
+        {
+          "id": "anchor_name",
+          "text": "The Federal Register notice, the order's body and footnotes 9 and 12 print the name of [the named source] in three different forms. Footnotes 9 and 12 define an affiliate by reference to the form they print. v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers."
+        },
+        {
+          "id": "exceptions",
+          "text": "The order's Exceptions section permits an executive agency to request an exception from the DHS issuing official, \"such as asking that the order not apply to the agency, certain actions, or for a delay in compliance\", in writing within 60 days of the order's issuance. v0's results take no account of any exception, including a delay in compliance. v0 does not assess, and expresses no view on, whether an exception has been or could be granted."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DHS-2026-01-REMOVE",
@@ -119,7 +193,37 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-05",
-      "source_id": "fr-2026-21447"
+      "source_id": "fr-2026-21447",
+      "counsel_flags": [
+        {
+          "id": "secure_vs_sensitive",
+          "text": "The order's Applies To line covers Federal Civilian Executive Branch Agencies \"except for their national security systems and secure compartmented information systems\". Footnote 8, which describes the exclusion and removal authority of the Secretary of Defense and the Director of National Intelligence, refers instead to \"sensitive compartmented information systems\". v0 relies on the recorded statement of whether the system is a national security system or a compartmented information system, and expresses no view on whether the two phrases describe the same systems."
+        },
+        {
+          "id": "ict_definition",
+          "text": "Footnotes 11 and 14, which the order attaches to the removal limb of its Scope paragraph and to Required Action 2, state that orders issued by the Secretary of Homeland Security would apply to civilian \"information and communications technology\" as defined by 41 U.S.C. § 1321(5). v0 does not assess, and expresses no view on, whether the software falls within that definition."
+        },
+        {
+          "id": "scope_limb_wording",
+          "text": "The removal limb of the order's Scope paragraph omits the word \"affiliated\" that the exclusion limb and Required Action 2 use to describe the entities whose products are covered. Footnotes 9 and 12, which the order attaches to the exclusion limb and to Required Action 1, define \"affiliated entity\" and \"affiliate\". v0 treats the removal rule as covering products provided by an affiliate, as Required Action 2's wording does, and applies the definition in footnotes 9 and 12 to it. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "developed_using",
+          "text": "Required Action 2 directs the removal of third-party products and services \"developed using\" implementations of [the named source], and the order defines neither \"developed using\" nor \"implementations\". Under the narrow interpretation, v0 treats a product as so developed only if it incorporates a model that [the named source] developed, or a model derived from one. Under the broad interpretation, v0 also treats a product as so developed if its recorded lineage leads to a model, dataset or software that [the named source] developed, through distillation, training on outputs, training on a dataset, use of code or use of a development tool. v0 expresses no view on what \"developed using\" implementations of [the named source] covers."
+        },
+        {
+          "id": "anchor_name",
+          "text": "The Federal Register notice, the order's body and footnotes 9 and 12 print the name of [the named source] in three different forms. Footnotes 9 and 12 define an affiliate by reference to the form they print. v0 treats an entity matched on any of these forms as the named source, and expresses no view on which form identifies the entity to which the affiliate definition refers."
+        },
+        {
+          "id": "exceptions",
+          "text": "The order's Exceptions section permits an executive agency to request an exception from the DHS issuing official, \"such as asking that the order not apply to the agency, certain actions, or for a delay in compliance\", in writing within 60 days of the order's issuance. v0's results take no account of any exception, including a delay in compliance. v0 does not assess, and expresses no view on, whether an exception has been or could be granted."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DOW-FASCSA-APPLIES-CONTRACTS",
@@ -128,7 +232,17 @@
       "law_status": "in_force",
       "verification_status": "secondary",
       "last_verified": "2026-12-04",
-      "source_id": "sam-dow-exclusion-2026-11-27"
+      "source_id": "sam-dow-exclusion-2026-11-27",
+      "counsel_flags": [
+        {
+          "id": "record_not_order",
+          "text": "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DOW-FASCSA-APPLIES-SYSTEMS",
@@ -137,7 +251,17 @@
       "law_status": "in_force",
       "verification_status": "secondary",
       "last_verified": "2026-12-04",
-      "source_id": "sam-dow-exclusion-2026-11-27"
+      "source_id": "sam-dow-exclusion-2026-11-27",
+      "counsel_flags": [
+        {
+          "id": "record_not_order",
+          "text": "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DOW-FASCSA-CONTRACTOR",
@@ -146,7 +270,37 @@
       "law_status": "in_force",
       "verification_status": "secondary",
       "last_verified": "2026-12-04",
-      "source_id": "sam-dow-exclusion-2026-11-27"
+      "source_id": "sam-dow-exclusion-2026-11-27",
+      "counsel_flags": [
+        {
+          "id": "implement",
+          "text": "The record covers applications or services that \"implement\" one or more artificial intelligence models developed or provided by [the named source], and does not define \"implement\". v0 treats software as implementing a model if the software incorporates that model, directly or through other incorporated software at any level. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "distillation_not_variant",
+          "text": "The record lists covered models \"and variants\" but does not define \"variants\". v0 does not treat a model that another party developed through distillation, training on outputs, or use of the named source's code, tools or datasets as a variant of a listed model. v0 treats a model that the named source itself developed by distillation as developed by the named source. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "defined_term_affiliates",
+          "text": "The record defines the named source to include its \"subordinate, subsidiary, or affiliated offices or entities\", including those it lists. v0 treats a listed entity as within that definition and reports whether each fact rests on the named source or on a listed entity."
+        },
+        {
+          "id": "unlisted_affiliates",
+          "text": "The record's list of affiliated entities is non-exhaustive and states no test for a \"subordinate, subsidiary, or affiliated\" entity. Under both interpretations, v0 treats an unlisted entity as within the definition if it is recorded, with evidence, as a subordinate, subsidiary or affiliated entity. Under the broad interpretation, v0 also treats an entity linked to the named source by a chain of control as within it. v0 expresses no view on whether a link by control alone brings an entity within the definition."
+        },
+        {
+          "id": "contractor_scope",
+          "text": "The record states that the order \"applies to executive agency procurements for\" two classes of systems, and separately that it \"prohibits prime contractors and subcontractors at any tier from providing or using in the performance of a federal contract any covered articles\". The record does not state whether the contractor prohibition is limited to contracts for those procurements. Under the narrow interpretation, v0 treats only contracts for those procurements as within the prohibition; under the broad interpretation, it treats the performance of any federal contract as within it. v0 expresses no view on the scope of the contractor prohibition."
+        },
+        {
+          "id": "record_not_order",
+          "text": "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-DOW-FASCSA-PROCUREMENT",
@@ -155,7 +309,37 @@
       "law_status": "in_force",
       "verification_status": "secondary",
       "last_verified": "2026-12-04",
-      "source_id": "sam-dow-exclusion-2026-11-27"
+      "source_id": "sam-dow-exclusion-2026-11-27",
+      "counsel_flags": [
+        {
+          "id": "implement",
+          "text": "The record covers applications or services that \"implement\" one or more artificial intelligence models developed or provided by [the named source], and does not define \"implement\". v0 treats software as implementing a model if the software incorporates that model, directly or through other incorporated software at any level. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "distillation_not_variant",
+          "text": "The record lists covered models \"and variants\" but does not define \"variants\". v0 does not treat a model that another party developed through distillation, training on outputs, or use of the named source's code, tools or datasets as a variant of a listed model. v0 treats a model that the named source itself developed by distillation as developed by the named source. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "defined_term_affiliates",
+          "text": "The record defines the named source to include its \"subordinate, subsidiary, or affiliated offices or entities\", including those it lists. v0 treats a listed entity as within that definition and reports whether each fact rests on the named source or on a listed entity."
+        },
+        {
+          "id": "unlisted_affiliates",
+          "text": "The record's list of affiliated entities is non-exhaustive and states no test for a \"subordinate, subsidiary, or affiliated\" entity. Under both interpretations, v0 treats an unlisted entity as within the definition if it is recorded, with evidence, as a subordinate, subsidiary or affiliated entity. Under the broad interpretation, v0 also treats an entity linked to the named source by a chain of control as within it. v0 expresses no view on whether a link by control alone brings an entity within the definition."
+        },
+        {
+          "id": "may_involve_use",
+          "text": "The record states that the order prohibits procurement of covered articles \"or the issuance of contracts whose performance may involve the use of covered articles\", and does not define \"may involve\". v0 relies on the recorded statement that the procurement is for a system of a class to which the order applies, and does not test separately whether a contract's performance may involve the use of the software. v0 expresses no view on whether a given contract falls within that limb."
+        },
+        {
+          "id": "record_not_order",
+          "text": "The text applied is the Additional Comments field of the SAM.gov exclusion record, not the signed order; the record gives no title, date or number for the order. The record names the issuing official as the \"Under Secretary of War for Acquisition and Sustainment\", lists the excluding agency as \"DEPT OF DEFENSE\", and cites the authority as \"41 U.S.C. section 1323(c)(S)(A)(ii)\". v0 applies the record's text as printed and expresses no view on whether it reproduces the signed order."
+        },
+        {
+          "id": "termination_1328",
+          "text": "41 U.S.C. § 1328 provides that the subchapter containing § 1323 \"shall terminate on December 31, 2033\", and does not state the effect of that termination on orders issued under § 1323. v0 sets no end date and expresses no view on that effect."
+        }
+      ]
     },
     {
       "id": "US-NDAA-1532-APPLIES-CONTRACTS",
@@ -164,7 +348,8 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-04",
-      "source_id": "pl-119-60"
+      "source_id": "pl-119-60",
+      "counsel_flags": []
     },
     {
       "id": "US-NDAA-1532-APPLIES-SYSTEMS",
@@ -173,7 +358,8 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-04",
-      "source_id": "pl-119-60"
+      "source_id": "pl-119-60",
+      "counsel_flags": []
     },
     {
       "id": "US-NDAA-1532-CONTRACTOR",
@@ -182,7 +368,37 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-04",
-      "source_id": "pl-119-60"
+      "source_id": "pl-119-60",
+      "counsel_flags": [
+        {
+          "id": "clause_a_entity",
+          "text": "Section 1532(c)(2)(A) covers artificial intelligence \"developed by\" [the named source] and prints no legal name for [the named source]. Clause (A) refers to no entity other than [the named source]; clause (B) extends to an entity \"owned by, funded by, or supported by\" the source it names. v0 treats artificial intelligence as within clause (A) only if its recorded developer is an entity matched to the record of [the named source]. v0 expresses no view on which entity clause (A) denotes, or on whether it reaches an entity that [the named source] owns, controls, funds or supports."
+        },
+        {
+          "id": "ai_definition_convention",
+          "text": "Section 1532(c)(1) defines \"artificial intelligence\" by reference to 15 U.S.C. 9401 and section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019. v0 treats a model as artificial intelligence, and software as artificial intelligence if it incorporates a model. v0 does not assess whether a given model or product meets the definition. This is a modelling convention, not a conclusion."
+        },
+        {
+          "id": "successor_ai",
+          "text": "Section 1532(c)(2) does not define \"successor artificial intelligence\". v0 treats \"developed by\" as qualifying both \"any artificial intelligence\" and \"successor artificial intelligence\". On that basis, successor artificial intelligence is covered only if a source that section 1532(c)(2) names, or an entity described in clause (B), developed it, and the term has no separate effect. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "developed_by_not_using",
+          "text": "Section 1532(c)(2) encompasses artificial intelligence \"developed by\" a source that it names, or by an entity described in clause (B), and does not refer to artificial intelligence developed using the models, outputs, code, tools or datasets of that source or entity. v0 therefore does not treat a model so developed by another party as developed by that source or entity. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "discretionary_limb",
+          "text": "Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a \"covered artificial intelligence company\" that the Secretary determines poses a risk to national security. Section 1532(a)(3)(B) bars contractor use of that artificial intelligence only if the Secretary issues that guidance. A search of public sources on 1 December 2026 found no guidance under section 1532(a)(2). v0 does not assess this limb and expresses no view on whether it applies."
+        },
+        {
+          "id": "s1532_waiver",
+          "text": "Section 1532(b) permits the Secretary of Defense to waive a prohibition under subsection (a) on a case-by-case basis if the Secretary determines that the waiver is necessary for one of four stated purposes, and requires the Secretary to take steps to mitigate the resulting risks. v0 does not assess, and expresses no view on, whether the Secretary has granted or could grant a waiver."
+        },
+        {
+          "id": "contract_performance_use",
+          "text": "Section 1532(a)(3)(A) bars a contractor, during its period of performance under a contract with the Department of Defense, from using covered artificial intelligence \"with respect to the performance of a contract with the Department\", and does not define \"with respect to\". v0 relies on the recorded statement that the product is so used and expresses no view on whether a given use falls within the provision."
+        }
+      ]
     },
     {
       "id": "US-NDAA-1532-REMOVE",
@@ -191,9 +407,579 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-12-04",
-      "source_id": "pl-119-60"
+      "source_id": "pl-119-60",
+      "counsel_flags": [
+        {
+          "id": "clause_a_entity",
+          "text": "Section 1532(c)(2)(A) covers artificial intelligence \"developed by\" [the named source] and prints no legal name for [the named source]. Clause (A) refers to no entity other than [the named source]; clause (B) extends to an entity \"owned by, funded by, or supported by\" the source it names. v0 treats artificial intelligence as within clause (A) only if its recorded developer is an entity matched to the record of [the named source]. v0 expresses no view on which entity clause (A) denotes, or on whether it reaches an entity that [the named source] owns, controls, funds or supports."
+        },
+        {
+          "id": "ai_definition_convention",
+          "text": "Section 1532(c)(1) defines \"artificial intelligence\" by reference to 15 U.S.C. 9401 and section 238(g) of the John S. McCain National Defense Authorization Act for Fiscal Year 2019. v0 treats a model as artificial intelligence, and software as artificial intelligence if it incorporates a model. v0 does not assess whether a given model or product meets the definition. This is a modelling convention, not a conclusion."
+        },
+        {
+          "id": "successor_ai",
+          "text": "Section 1532(c)(2) does not define \"successor artificial intelligence\". v0 treats \"developed by\" as qualifying both \"any artificial intelligence\" and \"successor artificial intelligence\". On that basis, successor artificial intelligence is covered only if a source that section 1532(c)(2) names, or an entity described in clause (B), developed it, and the term has no separate effect. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "developed_by_not_using",
+          "text": "Section 1532(c)(2) encompasses artificial intelligence \"developed by\" a source that it names, or by an entity described in clause (B), and does not refer to artificial intelligence developed using the models, outputs, code, tools or datasets of that source or entity. v0 therefore does not treat a model so developed by another party as developed by that source or entity. This is an interpretation, not a conclusion."
+        },
+        {
+          "id": "discretionary_limb",
+          "text": "Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a \"covered artificial intelligence company\" that the Secretary determines poses a risk to national security. Section 1532(a)(3)(B) bars contractor use of that artificial intelligence only if the Secretary issues that guidance. A search of public sources on 1 December 2026 found no guidance under section 1532(a)(2). v0 does not assess this limb and expresses no view on whether it applies."
+        },
+        {
+          "id": "s1532_waiver",
+          "text": "Section 1532(b) permits the Secretary of Defense to waive a prohibition under subsection (a) on a case-by-case basis if the Secretary determines that the waiver is necessary for one of four stated purposes, and requires the Secretary to take steps to mitigate the resulting risks. v0 does not assess, and expresses no view on, whether the Secretary has granted or could grant a waiver."
+        },
+        {
+          "id": "removal_direction",
+          "text": "Section 1532(a)(1) directs the Secretary of Defense to \"require the exclusion and removal of covered artificial intelligence from the systems and devices of the Department of Defense\". v0 treats covered artificial intelligence in a system or device of the Department as within that requirement and expresses no view on how the requirement is implemented."
+        }
+      ]
     }
   ],
+  "presentation": {
+    "fingerprint": {
+      "graph": "65e282c03ac5c4cdb0319841a3ac422e4921642684b21a5253143c6708d4788f",
+      "match_file": "ac838750a26fcca93c093db8824ca59183dbbfa019b1eb9149e9c662e687c29b"
+    },
+    "group_order": [
+      "dhs"
+    ],
+    "facts": [
+      {
+        "fact": "c2a.software.incorporates_model_derived_from_model_developed_by_named_source",
+        "label": "Incorporates a model derived from a model developed by the named source",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2a.software.is_or_incorporates_ai_developed_by_named_source",
+        "label": "Is or incorporates artificial intelligence developed by the named source",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_by_named_source",
+        "label": "Incorporates a model derived from a model developed by an entity funded by the named source, directly or through a named intermediary",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_funded_through_chain",
+        "label": "Incorporates a model derived from a model developed by an entity linked to the named source by a chain of separately recorded funding relationships",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_owned_by_named_source",
+        "label": "Incorporates a model derived from a model developed by an entity in which the named source directly holds an ownership interest of any size",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_by_named_source",
+        "label": "Incorporates a model derived from a model developed by an entity supported by the named source, directly or through a named intermediary",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_supported_through_chain",
+        "label": "Incorporates a model derived from a model developed by an entity linked to the named source by a chain of separately recorded support relationships",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_entity_with_named_source_stake_any_basis",
+        "label": "Incorporates a model derived from a model developed by an entity in which the named source holds a stake of at least 20 percent on any recorded basis (equity, voting or unknown)",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.incorporates_model_derived_from_model_developed_by_named_source",
+        "label": "Incorporates a model derived from a model developed by the named source",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_by_named_source",
+        "label": "Is or incorporates artificial intelligence developed by an entity funded by the named source, directly or through a named intermediary",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_funded_through_chain",
+        "label": "Is or incorporates artificial intelligence developed by an entity linked to the named source by a chain of separately recorded funding relationships",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_owned_by_named_source",
+        "label": "Is or incorporates artificial intelligence developed by an entity in which the named source directly holds an ownership interest of any size",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_by_named_source",
+        "label": "Is or incorporates artificial intelligence developed by an entity supported by the named source, directly or through a named intermediary",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_supported_through_chain",
+        "label": "Is or incorporates artificial intelligence developed by an entity linked to the named source by a chain of separately recorded support relationships",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_any_basis",
+        "label": "Is or incorporates artificial intelligence developed by an entity in which the named source holds a stake of at least 20 percent on any recorded basis (equity, voting or unknown)",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_entity_with_named_source_stake_equity",
+        "label": "Is or incorporates artificial intelligence developed by an entity in which the named source holds an equity stake of at least 20 percent",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "c2b.software.is_or_incorporates_ai_developed_by_named_source",
+        "label": "Is or incorporates artificial intelligence developed by the named source",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.civilian_agency_it_or_procurement",
+        "label": "In, or offered for, the information technology systems or procurements of a federal civilian executive branch agency",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.civilian_nss",
+        "label": "For a national security system of a federal civilian executive branch agency",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.dod_contract_performance_use",
+        "label": "Used by a contractor, during its period of performance, with respect to the performance of a Department of Defense contract",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.dod_system_or_device",
+        "label": "In a system or device of the Department of Defense",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.dow_system",
+        "label": "For a DoW system (the record's term)",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.federal_contract_performance",
+        "label": "Provided or used in the performance of a federal contract, as prime contractor or subcontractor at any tier",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.nss_or_sci_system",
+        "label": "National security system, or compartmented information system ('secure' in the order's Applies To; 'sensitive' in footnote 8 and the statute)",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.sci_system",
+        "label": "A sensitive compartmented information (SCI) system",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "context.used_to_provide_to_civilian_agencies",
+        "label": "Used to provide products and services to civilian agencies (footnote 13)",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dhs.software.developed_by_affiliate_of_named_source",
+        "label": "Developed by an entity linked to the named source by recorded control",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "indirect_control",
+            "text": "Footnotes 9 and 12 treat an individual or business as an affiliate of [the named source] if, \"directly or indirectly, either one controls or can control the other; or a third party controls or can control both\", and refer to 48 C.F.R. § 2.101. The footnotes themselves state no test of control or of the capacity to control. v0 treats an entity as an affiliate if a recorded control relationship, or a chain of them, links it to [the named source], or if recorded control links a third entity to both. v0 relies on each recorded relationship, whether it is recorded as control or as the capacity to control. v0 expresses no view on what \"controls or can control\" requires."
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "owns_not_control",
+            "text": "Footnotes 9 and 12 define an affiliate by control (\"controls or can control\") and do not refer to ownership. v0 links an entity to [the named source] only through recorded control, does not treat ownership of any size as control, and expresses no view on whether ownership alone can amount to control or to the capacity to control. v0 relies on the recorded statement that the controllers of each entity concerned are fully recorded, including control that arises through ownership. v0 reports routes to [the named source] through ownership that no fact found true explains. The report is not exhaustive."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-controllers-source-co",
+              "att-controllers-vendor-co",
+              "att-developers",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.developed_by_named_source",
+        "label": "Developed by the named source",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.incorporates_model_derived_from_named_source_model",
+        "label": "Incorporates a model derived from a model the named source developed",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.incorporates_named_source_model",
+        "label": "Incorporates a model the named source developed",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.incorporates_named_source_software",
+        "label": "Incorporates software the named source provided or developed",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "component_as_provided",
+            "text": "Required Action 2 directs the removal of \"products provided by\" [the named source] and does not state whether a product that incorporates other software from [the named source] is itself so provided. v0 treats software that incorporates, at any level, other software that [the named source] provided or only developed as a product provided by [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.is_third_party_implementation_of_named_source_model",
+        "label": "Incorporates a model the named source developed, or a model derived from one (treated as a third-party implementation)",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "implementation_pattern",
+            "text": "Footnotes 10 and 13 refer to \"third party implementations\" of [the named source] and do not define \"implementations\". v0 treats software as a third-party implementation of [the named source] if it incorporates a model that [the named source] developed, or a model derived from one. v0 does not treat distillation, training on outputs, or use of code, tools or datasets as implementation. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.lineage_to_named_source_includes_code_use",
+        "label": "Recorded lineage to a model, dataset or software the named source developed includes use of code",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "code_first",
+            "text": "Required Action 2 directs the removal of third-party products \"developed using\" implementations of [the named source] and does not define \"implementations\". v0 treats a product whose development used code that [the named source] developed as within that phrase under the broad interpretation only. v0 expresses no view on whether \"implementations\" refers to code."
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.lineage_to_named_source_includes_dataset_training",
+        "label": "Recorded lineage to a model, dataset or software the named source developed includes training on a dataset",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.lineage_to_named_source_includes_distillation",
+        "label": "Recorded lineage to a model, dataset or software the named source developed includes distillation",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.lineage_to_named_source_includes_tool_use",
+        "label": "Recorded lineage to a model, dataset or software the named source developed includes use of a development tool",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-developers",
+              "att-lineage",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.lineage_to_named_source_includes_training_on_outputs",
+        "label": "Recorded lineage to a model, dataset or software the named source developed includes training on outputs",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "path",
+            "links": [
+              {
+                "edge_id": "e-incorporates",
+                "kind": "incorporates",
+                "from": "product-x",
+                "to": "component-m",
+                "direction": "recorded",
+                "means": null,
+                "through": []
+              },
+              {
+                "edge_id": "e-trained-on-output",
+                "kind": "trained_on_output_of",
+                "from": "component-m",
+                "to": "teacher-t",
+                "direction": "recorded",
+                "means": null,
+                "through": []
+              },
+              {
+                "edge_id": "e-dev-teacher",
+                "kind": "developed_by",
+                "from": "teacher-t",
+                "to": "source-co",
+                "direction": "recorded",
+                "means": null,
+                "through": []
+              }
+            ]
+          },
+          {
+            "kind": "match_basis",
+            "code": "printed_name",
+            "label": "printed name"
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "lineage_depth",
+            "text": "The order states no limit on how many steps of incorporation, derivation or development may separate a product from [the named source]. v0 treats a recorded path of any length as linking the product to [the named source]. This is an interpretation, not a conclusion."
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.provided_by_affiliate_of_named_source",
+        "label": "Provided by an entity linked to the named source by recorded control",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "counsel_flag",
+            "flag_id": "indirect_control",
+            "text": "Footnotes 9 and 12 treat an individual or business as an affiliate of [the named source] if, \"directly or indirectly, either one controls or can control the other; or a third party controls or can control both\", and refer to 48 C.F.R. § 2.101. The footnotes themselves state no test of control or of the capacity to control. v0 treats an entity as an affiliate if a recorded control relationship, or a chain of them, links it to [the named source], or if recorded control links a third entity to both. v0 relies on each recorded relationship, whether it is recorded as control or as the capacity to control. v0 expresses no view on what \"controls or can control\" requires."
+          },
+          {
+            "kind": "counsel_flag",
+            "flag_id": "owns_not_control",
+            "text": "Footnotes 9 and 12 define an affiliate by control (\"controls or can control\") and do not refer to ownership. v0 links an entity to [the named source] only through recorded control, does not treat ownership of any size as control, and expresses no view on whether ownership alone can amount to control or to the capacity to control. v0 relies on the recorded statement that the controllers of each entity concerned are fully recorded, including control that arises through ownership. v0 reports routes to [the named source] through ownership that no fact found true explains. The report is not exhaustive."
+          },
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-controllers-source-co",
+              "att-controllers-vendor-co",
+              "att-provider",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dhs.software.provided_by_named_source",
+        "label": "Provided by the named source",
+        "group": "dhs",
+        "notes": [
+          {
+            "kind": "evidence",
+            "ids": [
+              "att-provider",
+              "scr-dhs"
+            ],
+            "evidence": null
+          }
+        ]
+      },
+      {
+        "fact": "dow_assets.software.incorporates_model_derived_from_listed_model",
+        "label": "Incorporates a model derived from a listed model",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_assets.software.is_or_incorporates_listed_model_or_application",
+        "label": "Is or incorporates a listed model or application",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_listed.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+        "label": "Incorporates a model derived from a model developed or provided by a listed entity",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_listed.software.incorporates_model_developed_or_provided_by_named_source",
+        "label": "Incorporates a model developed or provided by a listed entity",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_control_affiliate_of_named_source",
+        "label": "Incorporates a model derived from a model developed or provided by an entity linked to the named source by a chain of control",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_named.software.incorporates_model_derived_from_model_developed_or_provided_by_named_source",
+        "label": "Incorporates a model derived from a model developed or provided by the named source",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_named.software.incorporates_model_developed_or_provided_by_control_affiliate_of_named_source",
+        "label": "Incorporates a model developed or provided by an entity linked to the named source by a chain of control",
+        "group": null,
+        "notes": []
+      },
+      {
+        "fact": "dow_named.software.incorporates_model_developed_or_provided_by_named_source",
+        "label": "Incorporates a model developed or provided by the named source",
+        "group": null,
+        "notes": []
+      }
+    ],
+    "route_reports": [
+      {
+        "group": "dhs",
+        "role_label": "Named source",
+        "record_id": "us-dhs-2026-01-named-source",
+        "routes": [],
+        "truncated": false,
+        "max_routes": 20
+      }
+    ]
+  },
   "result": {
     "subject_id": "product-x",
     "subject_kind": "software",

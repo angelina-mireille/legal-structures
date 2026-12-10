@@ -30,6 +30,7 @@ from core.outcomes import (
     UnsettledBasis,
     unsettled_basis,
 )
+from core.presentation import Presentation
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack, load_rule_pack
@@ -40,6 +41,7 @@ from downstream.excluded_sources import (
     load_matches,
 )
 from downstream.facts import FACT_SPECS, SUPPLIED_FACTS, FactGap, Supplied, derive_facts
+from downstream.present import present_role_facts
 from downstream.roles import RoleFactSet, derive_role_facts
 from downstream.settings import LoadedSetting, load_setting_file
 
@@ -933,13 +935,16 @@ def test_derive_runs_the_dhs_role_only() -> None:
 # ---- Product X DHS snapshots (DS4c-2a step 4) -------------------------------------------------
 
 
-def product_x_dhs_case() -> tuple[SubjectResult, RulePack, dict]:
+def product_x_dhs_case() -> tuple[SubjectResult, RulePack, dict, Presentation]:
     """The fixed run: the full pack (RULES_TODAY), the DHS record only, Product X's graph,
-    matches and setting-agency-it.yaml, derive_role_facts, as_of TODAY."""
-    facts = derive(case_base())
+    matches and setting-agency-it.yaml, present_role_facts, as_of TODAY (DS6c1)."""
+    inputs = case_base()
     pack = rule_pack()
+    facts, presentation = present_role_facts(
+        inputs.graph, "product-x", inputs.matches, [inputs.record], inputs.setting, pack=pack
+    )
     result = assess_subject("product-x", "software", pack, facts.facts, as_of=TODAY)
-    return result, pack, facts.facts
+    return result, pack, facts.facts, presentation
 
 
 def build_product_x_dhs_memo(tmp_path: Path) -> str:

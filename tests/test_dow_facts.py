@@ -869,6 +869,9 @@ def test_record_roles() -> None:
 def test_role_labels() -> None:
     """ROLE_LABELS, exactly."""
     assert roles.ROLE_LABELS == {
+        "dhs": "Named source",
+        "c2a": "Clause (A) named source",
+        "c2b": "Clause (B) named source",
         "dow_named": "Named source",
         "dow_listed": "Listed entity",
         "dow_assets": "Listed model or application",

@@ -1,5 +1,5 @@
 {
-  "format_version": "0.1",
+  "format_version": "0.2",
   "kind": "subject_result",
   "disclaimer": "Prototype analysis, not legal advice. Each line follows from the rules and facts supplied. Where the interpretations of a rule differ, v0 prefers none of them.",
   "facts": [
@@ -17,7 +17,8 @@
       "law_status": "proposed",
       "verification_status": "verified",
       "last_verified": "2026-11-01",
-      "source_id": "test-source-1"
+      "source_id": "test-source-1",
+      "counsel_flags": []
     },
     {
       "id": "TEST-SMALL-001",
@@ -26,9 +27,11 @@
       "law_status": "in_force",
       "verification_status": "verified",
       "last_verified": "2026-11-01",
-      "source_id": "test-source-1"
+      "source_id": "test-source-1",
+      "counsel_flags": []
     }
   ],
+  "presentation": null,
   "result": {
     "subject_id": "TEST-SUBJ-001",
     "subject_kind": "model",

@@ -1,0 +1,68 @@
+# Synthetic fixture for memo_presented.md (DS6c1).
+setting_id: syn-setting
+graph_id: syn-presented
+subject: syn-app
+facts:
+  context.civilian_agency_it_or_procurement:
+    value: true
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.nss_or_sci_system:
+    value: false
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.used_to_provide_to_civilian_agencies:
+    value: true
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.dow_system:
+    value: true
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.civilian_nss:
+    value: false
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.sci_system:
+    value: false
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.federal_contract_performance:
+    value: false
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.dod_contract_performance_use:
+    value: true
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
+  context.dod_system_or_device:
+    value: false
+    evidence:
+      grade: declared
+      source_ref: 'synthetic: deployment questionnaire'
+      recorded_by: user
+      recorded_on: '2026-11-28'
