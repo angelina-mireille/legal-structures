@@ -73,6 +73,10 @@ from downstream.roles import (
 )
 from downstream.settings import LoadedSetting
 
+# The rule-level counsel flags that concern the route report (DS6d1): they print last in a
+# regime's block of shared flags, in this order, beside the regime route list.
+ROUTE_FLAGS: Final[tuple[str, ...]] = ("developed_by_not_using", "distillation_not_variant")
+
 # The roles whose facts carry a rests-on note (DoW roles only).
 _RESTS_ON_ROLES: Final[frozenset[str]] = frozenset({"dow_named", "dow_listed", "dow_assets"})
 
@@ -303,7 +307,7 @@ def present_role_facts(
     Every derived fact gets its label (resolved for its role) and notes; each role run gets
     a route report; each fact a rule for the subject's kind reads that the run did not
     derive gets a label-only presentation. The fingerprint hashes the graph and the match
-    file. Raises ValueError for a fact that names no fact spec.
+    file; route_flags is ROUTE_FLAGS. Raises ValueError for a fact that names no fact spec.
     """
     facts = derive_role_facts(graph, subject_id, matches, records, setting)
     presented: dict[str, FactPresentation] = {}
@@ -332,6 +336,7 @@ def present_role_facts(
         route_reports=reports,
         group_order=order,
         fingerprint={"graph": _sha256(graph), "match_file": _sha256(matches)},
+        route_flags=ROUTE_FLAGS,
     )
     return facts, presentation
 

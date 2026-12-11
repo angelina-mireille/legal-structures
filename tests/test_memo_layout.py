@@ -18,6 +18,7 @@ from test_present import presented_case
 from test_product_x_eu import RULE_ID as EU_RULE
 from test_product_x_eu import SUBJECT as EU_SUBJECT
 from test_product_x_eu import add_edge, graph_of, product_x_eu_case, with_service
+from test_product_x_regimes import product_x_three_regime_case
 from test_product_x_rules import TODAY as PRODUCT_X_TODAY
 from test_product_x_rules import base_data, product_x_dhs_case, rule_pack
 from test_render import (
@@ -51,7 +52,12 @@ from downstream.model_facts import load_model_facts_file
 from downstream.present import present_eu_facts
 
 BUILDERS: dict[str, Callable[[Path], str]] = {**OUTPUTS, "memo_guidance.md": build_memo_guidance}
-PRESENTED = ("memo_presented.md", "product_x_dhs_memo.md", "product_x_eu_memo.md")
+PRESENTED = (
+    "memo_presented.md",
+    "product_x_dhs_memo.md",
+    "product_x_eu_memo.md",
+    "product_x_three_regime_memo.md",
+)
 UNPRESENTED = ("memo_interpretations.md", "memo_guidance.md", "memo_full.md")
 
 # The approved layout: each group's heading and the templates of its lines.
@@ -114,7 +120,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "ROUTES_LISTED",
         "ROUTES_LISTED_TRUNCATED",
     ),
-    "#### Counsel flags": ("NOTE_COUNSEL_FLAG", "COUNSEL_FLAG"),
+    "#### Counsel flags": ("NOTE_COUNSEL_FLAG", "COUNSEL_FLAG", "FLAGS_LISTED"),
     "#### Source and dates": ("SOURCE", "EFFECTIVE", "EFFECTIVE_UNTIL", "EFFECTIVE_NONE"),
 }
 
@@ -248,6 +254,7 @@ def presented(name: str, tmp_path: Path) -> tuple[str, Presentation]:
         "memo_presented.md": lambda: presented_case(tmp_path),
         "product_x_dhs_memo.md": product_x_dhs_case,
         "product_x_eu_memo.md": product_x_eu_case,
+        "product_x_three_regime_memo.md": product_x_three_regime_case,
         "synthetic": lambda: (*pres_case(tmp_path), pres_presentation()),
     }
     case = cases[name]()
@@ -394,6 +401,13 @@ ROUTES = (
     ),
     ("product_x_dhs_memo.md", {}),
     ("product_x_eu_memo.md", {}),
+    (
+        "product_x_three_regime_memo.md",
+        {
+            "US-DOW": {"us-dow-fascsa-named-source": (1, False)},
+            "US-NDAA-1532": {"us-pl-119-60-s1532-c2a": (1, False)},
+        },
+    ),
     ("synthetic", {"TEST": {"rec-1": (2, False), "rec-2": (1, True)}}),
 )
 
@@ -421,8 +435,8 @@ def test_routes_print_once_per_regime(
 @pytest.mark.parametrize("name", NUMBERED)
 def test_rule_sections_point_to_the_regime_list(name: str, tmp_path: Path) -> None:
     """A rule section prints no route: one line per role says none, how many are listed, or
-    that the search stopped at the maximum, as the regime's list does. The list comes
-    directly after the regime's last rule section."""
+    that the search stopped at the maximum, as the regime's list does. The list comes after
+    the regime's last rule section and its counsel-flag block, if any."""
     memo, _ = presented(name, tmp_path)
     for part in re.split(r"^## Regime ", memo, flags=re.M)[1:]:
         regime = part.split("\n", 1)[0]

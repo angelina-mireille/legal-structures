@@ -166,6 +166,14 @@ def test_presentation_group_order_matches_route_reports() -> None:
         Presentation(**presentation(group_order=("g1", "g2")))
 
 
+def test_presentation_route_flags_refuse_repeats() -> None:
+    """route_flags defaults to (); an id listed twice is refused (DS6d1)."""
+    assert Presentation(**presentation()).route_flags == ()
+    assert Presentation(**presentation(route_flags=("b", "a"))).route_flags == ("b", "a")
+    with pytest.raises(ValidationError, match="route_flags"):
+        Presentation(**presentation(route_flags=("a", "b", "a")))
+
+
 @pytest.mark.parametrize("value", ["0" * 63, "A" * 64, "g" * 64])
 def test_presentation_fingerprint_is_sha256_hex(value: str) -> None:
     """Each fingerprint value is 64 lower-case hex characters."""

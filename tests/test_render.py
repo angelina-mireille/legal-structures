@@ -21,6 +21,10 @@ import yaml
 from test_no_source_names import search_terms
 from test_present import build_memo_presented, build_result_presented
 from test_product_x_eu import build_product_x_eu_memo, build_product_x_eu_result
+from test_product_x_regimes import (
+    build_product_x_three_regime_memo,
+    build_product_x_three_regime_result,
+)
 from test_product_x_rules import TODAY as PRODUCT_X_TODAY
 from test_product_x_rules import build_product_x_dhs_memo, build_product_x_dhs_result
 
@@ -493,6 +497,8 @@ OUTPUTS: dict[str, Callable[[Path], str]] = {
     "memo_interpretations.md": build_memo_interpretations,
     "memo_presented.md": build_memo_presented,
     "result_presented.json": build_result_presented,
+    "product_x_three_regime_memo.md": build_product_x_three_regime_memo,
+    "product_x_three_regime_result.json": build_product_x_three_regime_result,
 }
 
 
@@ -750,6 +756,11 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "FACTS_LIST_STATED": "- F{n} {label} ({value}, {grade}): `{fact}`.",
     "FACTS_LIST_UNKNOWN": "- F{n} {label} (UNKNOWN): `{fact}`.",
     "FACTS_LIST_NOT_SUPPLIED": "- F{n} {label} (not supplied): `{fact}`.",
+    # DS6d1: counsel flags shared within a regime.
+    "REGIME_FLAGS_HEADING": "### Regime {regime}: counsel flags on more than one rule",
+    "REGIME_COUNSEL_FLAG": "- Counsel flag {flag_id}, on {rules}: {text}",
+    "FLAGS_LISTED": "- [{id}] Counsel flags listed at the end of regime {regime}: {flags}.",
+    "AND_SEPARATOR": " and ",
 }
 
 
@@ -831,6 +842,14 @@ REGIME_ROUTES_LINE = re.compile(
     r"|Routes to \S.* \(excluded-source record `[^`]+`\) that no fact found true explains:"
     r" v0 stopped after [0-9]+ routes; others may exist)\.$"
 )
+# The regime block of shared counsel flags (DS6d1): its heading and one line per flag.
+REGIME_FLAGS_HEADING = re.compile(
+    r"^### Regime ([A-Z][A-Z0-9-]+): counsel flags on more than one rule$"
+)
+REGIME_FLAGS_LINE = re.compile(
+    r"^- Counsel flag [a-z][a-z0-9_]*, on \[[A-Z][A-Z0-9-]+\](?:(?:, | and )\[[A-Z][A-Z0-9-]+\])*:"
+    r" \S.*$"
+)
 FACTS_LIST_HEADING = "## Facts referred to in this memo"
 FACTS_LIST_INTRO = (
     "Fact numbers are used only in this memo. The JSON output identifies each fact by the"
@@ -844,22 +863,28 @@ FACTS_LIST_LINE = re.compile(
 
 def check_rule_ids(memo: str, not_in_effect: list[str], excluded: list[str]) -> None:
     """Every non-blank line is boilerplate, a rule heading, a sub-heading inside a rule
-    section, a line of a regime route list or of the facts list, or starts with its rule's
-    id (D21, amended in DS6c3)."""
+    section, a line of a regime block of shared counsel flags, of a regime route list or of
+    the facts list, or starts with its rule's id (D21, amended in DS6c3 and DS6d1)."""
     regime: str | None = None
     in_routes = False  # inside a regime route list
+    in_flags = False  # inside a regime block of shared counsel flags
     current: str | None = None
     listed: list[str] | None = None
     facts_line = 0  # the line of the facts list expected next; 0 outside it
     for line in memo.split("\n"):
         if not line or any(p.match(line) for p in BOILERPLATE):
             if line.startswith("## Regime "):
-                current, listed, in_routes = None, None, False
+                current, listed, in_routes, in_flags = None, None, False, False
                 regime = line.removeprefix("## Regime ")
             continue
+        if line.startswith("#"):
+            in_flags = False
         heading = re.match(r"^### \[([A-Z][A-Z0-9-]+)\] \S", line)
         if heading:
             current, listed, in_routes = heading.group(1), None, False
+        elif flags := REGIME_FLAGS_HEADING.match(line):
+            assert flags.group(1) == regime, line
+            current, listed, in_routes, in_flags = None, None, False, True
         elif routes := REGIME_ROUTES_HEADING.match(line):
             assert routes.group(1) == regime, line
             current, listed, in_routes = None, None, True
@@ -871,6 +896,8 @@ def check_rule_ids(memo: str, not_in_effect: list[str], excluded: list[str]) -> 
             current, listed, in_routes = None, excluded, False
         elif line == FACTS_LIST_HEADING:
             current, listed, in_routes, facts_line = None, None, False, 1
+        elif in_flags:
+            assert REGIME_FLAGS_LINE.match(line), line
         elif in_routes:
             assert REGIME_ROUTES_LINE.match(line), line
         elif facts_line == 1:
@@ -1972,18 +1999,25 @@ PRESENTED_TEMPLATES = (
     "FACTS_LIST_UNKNOWN",
     "FACTS_LIST_NOT_SUPPLIED",
 )
-PRESENTED_MEMOS = ("memo_presented.md", "product_x_dhs_memo.md", "product_x_eu_memo.md")
+PRESENTED_MEMOS = (
+    "memo_presented.md",
+    "product_x_dhs_memo.md",
+    "product_x_eu_memo.md",
+    "product_x_three_regime_memo.md",
+)
 PRESENTED_SNAPSHOTS = (
     *PRESENTED_MEMOS,
     "result_presented.json",
     "product_x_dhs_result.json",
     "product_x_eu_result.json",
+    "product_x_three_regime_result.json",
 )
 # (memo, subject id, subject kind, as_of)
 PRESENTED_TITLES = (
     ("memo_presented.md", "syn-app", "software", PRODUCT_X_TODAY),
     ("product_x_dhs_memo.md", "product-x", "software", PRODUCT_X_TODAY),
     ("product_x_eu_memo.md", "component-m", "model", PRODUCT_X_TODAY),
+    ("product_x_three_regime_memo.md", "product-x", "software", PRODUCT_X_TODAY),
 )
 
 
@@ -2060,6 +2094,7 @@ FLAG_FACT_MENTIONS = (
     ("memo_presented.md", 40),
     ("product_x_dhs_memo.md", 18),
     ("product_x_eu_memo.md", 0),
+    ("product_x_three_regime_memo.md", 20),
 )
 
 

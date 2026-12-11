@@ -182,17 +182,23 @@ class RouteReport(_Frozen):
 
 class Presentation(_Frozen):
     """Everything a renderer may print beyond the result: the facts it was built from,
-    each fact's presentation, route reports by group, and the inputs' fingerprints."""
+    each fact's presentation, route reports by group, and the inputs' fingerprints.
+
+    route_flags is a layout hint (DS6d1): the ids of the counsel flags that concern the route
+    report, which print last in a regime's block of shared flags, in this order. It is not
+    written to the JSON."""
 
     facts: dict[str, Fact]
     fact_presentations: dict[str, FactPresentation]
     route_reports: dict[str, RouteReport]
     group_order: tuple[str, ...]
     fingerprint: dict[str, str]
+    route_flags: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def _check(self) -> Presentation:
-        """group_order lists each route-report group once; fingerprints are SHA-256 hex."""
+        """group_order lists each route-report group once; fingerprints are SHA-256 hex;
+        route_flags has no repeats."""
         if len(set(self.group_order)) != len(self.group_order) or set(self.group_order) != set(
             self.route_reports
         ):
@@ -202,4 +208,6 @@ class Presentation(_Frozen):
         )
         if bad:
             raise ValueError(f"fingerprint values must be SHA-256 hex: {', '.join(bad)}")
+        if len(set(self.route_flags)) != len(self.route_flags):
+            raise ValueError("route_flags must not list an id twice")
         return self

@@ -298,6 +298,17 @@ REGIME_ROUTES_TRUNCATED: Final[str] = (
     " may exist."
 )
 
+# The regime block of counsel flags that two or more printed rules of the regime carry with the
+# same id and text (DS6d1): after the regime's last rule section, before its route list. No
+# rule-id prefix. {rules} is the rule ids (ID_REF) in section order, joined by LIST_SEPARATOR
+# with AND_SEPARATOR before the last.
+REGIME_FLAGS_HEADING: Final[str] = "### Regime {regime}: counsel flags on more than one rule"
+REGIME_COUNSEL_FLAG: Final[str] = "- Counsel flag {flag_id}, on {rules}: {text}"
+# The last line of a rule section's Counsel flags group when the section has a flag in the
+# regime block; {flags} is the section's flag ids in block order, joined by LIST_SEPARATOR.
+FLAGS_LISTED: Final[str] = "- [{id}] Counsel flags listed at the end of regime {regime}: {flags}."
+AND_SEPARATOR: Final[str] = " and "
+
 # Links in a path or route: {a} the route so far, {b} the node reached. A supports or
 # controls link adds its recorded means; a funds or supports link adds its through ids.
 LINK_RECORDED: Final[str] = "{a} -[{label}]-> {b}"

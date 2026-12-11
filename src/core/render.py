@@ -2,7 +2,9 @@
 
 - render_memo: the memo for one SubjectResult, built only from core.templates plus rule
   and fact data (D21, D22). Every statement line starts with "- [<rule id>] "; each rule
-  section prints its lines in up to nine groups, each under a heading (DS6c3).
+  section prints its lines in up to nine groups, each under a heading (DS6c3). Counsel flags
+  that two or more printed rules of a regime carry print once, after the regime's rule
+  sections (DS6d1).
 - render_result_json: the SubjectResult with the facts and the pack's rules (D25).
 - render_json: a SubjectDiff or DivergenceTable in the same envelope (D25).
 
@@ -164,6 +166,13 @@ def _with_full_stop(line: str) -> str:
 def _ids(ids: Iterable[str]) -> str:
     """Rule ids in square brackets, sorted, comma-separated."""
     return tpl.LIST_SEPARATOR.join(tpl.ID_REF.format(id=i) for i in sorted(ids))
+
+
+def _and_list(items: list[str]) -> str:
+    """Items joined by LIST_SEPARATOR, with AND_SEPARATOR before the last (no serial comma)."""
+    if len(items) < 2:
+        return "".join(items)
+    return tpl.LIST_SEPARATOR.join(items[:-1]) + tpl.AND_SEPARATOR + items[-1]
 
 
 def _presented(name: str, presentation: Presentation) -> FactPresentation:
@@ -779,6 +788,59 @@ def _source_lines(rule: Rule) -> list[str]:
     ]
 
 
+# A shared counsel flag: (flag id, text, the ids of the printed rules that carry it, in
+# section order).
+SharedFlag = tuple[str, str, list[str]]
+
+
+def _shared_flags(rules: list[Rule], route_flags: tuple[str, ...]) -> list[SharedFlag]:
+    """The rule-level counsel flags that two or more of a regime's printed rules carry with the
+    same id and text (DS6d1), in order of first appearance (rule order, then rule-file order),
+    except that those whose id is in route_flags come last, in route_flags order."""
+    carriers: dict[tuple[str, str], list[str]] = {}
+    for rule in rules:
+        for flag in rule.counsel_flags:
+            carriers.setdefault((flag.id, flag.text), []).append(rule.id)
+    shared = [(fid, text, ids) for (fid, text), ids in carriers.items() if len(ids) > 1]
+    rank = {fid: i for i, fid in enumerate(route_flags)}
+    return [s for s in shared if s[0] not in rank] + sorted(
+        (s for s in shared if s[0] in rank), key=lambda s: rank[s[0]]
+    )
+
+
+def _regime_flag_blocks(regime: str, shared: list[SharedFlag]) -> list[list[str]]:
+    """A regime's block of shared counsel flags: its heading, then one line per flag naming the
+    rules that carry it; nothing if no flag is shared."""
+    if not shared:
+        return []
+    lines = [
+        tpl.REGIME_COUNSEL_FLAG.format(
+            flag_id=fid, rules=_and_list([tpl.ID_REF.format(id=i) for i in ids]), text=text
+        )
+        for fid, text, ids in shared
+    ]
+    return [[tpl.REGIME_FLAGS_HEADING.format(regime=regime)], lines]
+
+
+def _rule_flag_lines(rule: Rule, shared: list[SharedFlag]) -> list[str]:
+    """The rule's own counsel flags not in its regime's block, in rule-file order; then, if it
+    carries a flag of the block, the pointer naming those flags in block order (DS6d1)."""
+    in_block = {(fid, text) for fid, text, _ in shared}
+    lines = [
+        tpl.COUNSEL_FLAG.format(id=rule.id, flag_id=flag.id, text=flag.text)
+        for flag in rule.counsel_flags
+        if (flag.id, flag.text) not in in_block
+    ]
+    mine = [fid for fid, _, ids in shared if rule.id in ids]
+    if mine:
+        lines.append(
+            tpl.FLAGS_LISTED.format(
+                id=rule.id, regime=rule.regime, flags=tpl.LIST_SEPARATOR.join(mine)
+            )
+        )
+    return lines
+
+
 def _rule_blocks(
     item: RuleResult,
     rule: Rule,
@@ -786,13 +848,14 @@ def _rule_blocks(
     facts: Mapping[str, Fact],
     as_of: str,
     numbers: _FactNumbers | None,
+    shared: list[SharedFlag],
 ) -> tuple[list[list[str]], list[str]]:
     """(blocks, groups whose routes the section says are listed at the end of the regime).
     One rule section: its nine groups in order (DS6c3, amending D242 and D260), each as a
     heading block and a block of lines; a group with no lines is left out. The groups are
     built in printing order, so facts are numbered in that order. The notes, the route
     report and the fact-level counsel flags need a presentation (DS6c1), whose fact numbers
-    are numbers."""
+    are numbers. shared is the regime's block of shared counsel flags (DS6d1)."""
     rid = item.rule_id
     printer = _Printer(facts, numbers)
     groups = [
@@ -816,10 +879,7 @@ def _rule_blocks(
         groups.append((tpl.HEADING_NOTES, notes))
         routes, listed = _route_lines(rule, covered, numbers.presentation)
         groups.append((tpl.HEADING_ROUTES, routes))
-    flags += [
-        tpl.COUNSEL_FLAG.format(id=rid, flag_id=flag.id, text=flag.text)
-        for flag in rule.counsel_flags
-    ]
+    flags += _rule_flag_lines(rule, shared)
     groups.append((tpl.HEADING_COUNSEL_FLAGS, flags))
     groups.append((tpl.HEADING_SOURCE, _source_lines(rule)))
     blocks = [block for heading, lines in groups if lines for block in ([heading], lines)]
@@ -858,6 +918,10 @@ def render_memo(
     line per role, each regime ends with its route list, and the memo ends with the facts
     list, which gives each number its fact id. Every fact printed
     or covered by a notes block must have a fact presentation.
+
+    In every memo, the counsel flags that two or more printed rules of a regime carry print
+    once, after the regime's last rule section and before its route list, and each section
+    that carries one names them (DS6d1); presentation.route_flags print last.
     """
     _check_inputs(result, pack, facts)
     _check_presentation(presentation, facts)
@@ -873,15 +937,18 @@ def render_memo(
         [tpl.DISCLAIMER],
         [tpl.NO_AGGREGATION],
     ]
+    route_flags = () if presentation is None else presentation.route_flags
     for regime in result.regimes:
         blocks.append([tpl.REGIME_HEADING.format(regime=regime.regime)])
         listed: set[str] = set()
+        shared = _shared_flags([by_id[item.rule_id] for item in regime.rules], route_flags)
         for item in regime.rules:
             rule = by_id[item.rule_id]
             blocks.append([tpl.RULE_HEADING.format(id=rule.id, title=rule.title)])
-            section, groups = _rule_blocks(item, rule, pack, facts, as_of, numbers)
+            section, groups = _rule_blocks(item, rule, pack, facts, as_of, numbers, shared)
             blocks += section
             listed.update(groups)
+        blocks += _regime_flag_blocks(regime.regime, shared)
         if presentation is not None:
             blocks += _regime_route_blocks(regime.regime, listed, presentation)
     if result.not_in_effect:

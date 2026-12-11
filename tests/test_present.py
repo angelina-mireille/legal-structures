@@ -27,7 +27,7 @@ from core.presentation import (
     PathNote,
     Presentation,
 )
-from core.render import render_memo, render_result_json
+from core.render import _presentation_json, render_memo, render_result_json
 from core.results import SubjectResult, assess_subject
 from core.rules import FactExpr, RulePack
 from downstream.eu_facts import FLAG_PROVIDER_SERVICE_MODIFICATION, derive_eu_model_facts
@@ -39,7 +39,7 @@ from downstream.excluded_sources import (
 )
 from downstream.facts import FACT_TABLES, MODEL_SUPPLIED_FACTS, SUPPLIED_FACTS
 from downstream.model_facts import LoadedModelFacts, load_model_facts_file
-from downstream.present import present_eu_facts, present_role_facts
+from downstream.present import ROUTE_FLAGS, present_eu_facts, present_role_facts
 from downstream.roles import (
     RECORD_ROLES,
     ROLE_LABELS,
@@ -598,3 +598,32 @@ def test_presented_route_reports(tmp_path: Path) -> None:
     assert (dhs.truncated, len(dhs.routes), dhs.max_routes) == (True, 20, 20)
     c2a = presentation.route_reports["c2a"]
     assert (c2a.truncated, c2a.routes) == (False, ())
+
+
+# ---- route_flags (DS6d1) ----------------------------------------------------------------------
+
+
+def test_route_flags_constant() -> None:
+    """The two flags that concern the route report, in the order they print."""
+    assert ROUTE_FLAGS == ("developed_by_not_using", "distillation_not_variant")
+
+
+def test_present_role_facts_fills_route_flags_and_present_eu_facts_does_not() -> None:
+    """present_role_facts sets route_flags to the constant, with one record or all six;
+    present_eu_facts leaves it empty (the EU rule carries neither flag)."""
+    assert us_run()[1].route_flags == ROUTE_FLAGS
+    assert us_run(all_records=True)[1].route_flags == ROUTE_FLAGS
+    assert eu_run()[1].route_flags == ()
+
+
+def test_route_flags_are_rule_level_flags_of_the_real_pack() -> None:
+    """Every id in ROUTE_FLAGS is a rule-level counsel flag of at least one real rule."""
+    ids = {flag.id for rule in rule_pack().rules for flag in rule.counsel_flags}
+    assert [flag for flag in ROUTE_FLAGS if flag not in ids] == []
+
+
+def test_route_flags_are_not_written_to_json() -> None:
+    """route_flags is a layout hint: the JSON presentation keeps its four keys (B6)."""
+    block = _presentation_json(us_run()[1])
+    assert block is not None
+    assert list(block) == ["fingerprint", "group_order", "facts", "route_reports"]

@@ -9,6 +9,7 @@ table per setting. Every graph, match and setting here is synthetic.
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -35,10 +36,13 @@ from test_product_x_rules import (
 )
 
 from core.divergence import DivergenceRow, divergence_table
-from core.evaluator import TriValue
+from core.evaluator import Fact, TriValue
 from core.graph import Graph
 from core.outcomes import Outcome, UnsettledBasis, unsettled_basis
+from core.presentation import Presentation
+from core.render import render_memo, render_result_json
 from core.results import SubjectResult, assess_subject
+from core.rules import RulePack
 from downstream.excluded_sources import (
     ExcludedSource,
     MatchFile,
@@ -46,6 +50,7 @@ from downstream.excluded_sources import (
     load_matches,
 )
 from downstream.facts import SUPPLIED_FACTS
+from downstream.present import present_role_facts
 from downstream.roles import RoleFactSet, derive_role_facts
 from downstream.settings import LoadedSetting, load_setting_file
 
@@ -471,3 +476,60 @@ def test_headline_three_lineages_two_settings() -> None:
         "base": (unsettled, NOT_MET, NOT_MET, NOT_MET),
         "derived": (APPLIES, unsettled, unsettled, unsettled),
     }
+
+
+# ---- The three-regime snapshot (DS6d1) ---------------------------------------------------------
+
+
+def product_x_three_regime_case() -> tuple[SubjectResult, RulePack, dict[str, Fact], Presentation]:
+    """The three-regime run: Product X's base graph, the six records, the match file,
+    setting-dod-system.yaml, the real pack (RULES_TODAY), present_role_facts, as_of TODAY."""
+    graph = base_graph()
+    records = all_records()
+    matches = load_matches(EXAMPLE / "matches.yaml", graph, records)
+    setting = load_setting("dod-system", graph)
+    pack = rule_pack()
+    facts, presentation = present_role_facts(
+        graph, "product-x", matches, records, setting, pack=pack
+    )
+    result = assess_subject("product-x", "software", pack, facts.facts, as_of=TODAY)
+    return result, pack, facts.facts, presentation
+
+
+def build_product_x_three_regime_memo(tmp_path: Path) -> str:
+    """product_x_three_regime_memo.md (tmp_path unused; the OUTPUTS signature)."""
+    return render_memo(*product_x_three_regime_case())
+
+
+def build_product_x_three_regime_result(tmp_path: Path) -> str:
+    """product_x_three_regime_result.json (tmp_path unused; the OUTPUTS signature)."""
+    return render_result_json(*product_x_three_regime_case())
+
+
+TRAINING_ON_OUTPUTS = (
+    "product-x -[incorporates]-> component-m -[trained_on_output_of]-> teacher-t"
+    " -[developed_by]-> source-co"
+)
+# Role -> its route-list target, as ROUTE_TARGET prints it.
+THREE_REGIME_TARGETS = {
+    "c2a": "Clause (A) named source (excluded-source record `us-pl-119-60-s1532-c2a`)",
+    "dow_named": "Named source (excluded-source record `us-dow-fascsa-named-source`)",
+}
+
+
+def test_three_regime_training_on_outputs_routes(tmp_path: Path) -> None:
+    """Base under dod-system (D81, closing DS6 item C): every route the regime route lists
+    print for the c2a and dow_named targets, in order, is the training-on-outputs path; the
+    walk reports exactly that one path for each role, as edge ids."""
+    memo = build_product_x_three_regime_memo(tmp_path)
+    for role, target in THREE_REGIME_TARGETS.items():
+        prefix = f"- Route to {target} that no fact found true explains: "
+        assert [line for line in memo.split("\n") if line.startswith(prefix)] == [
+            prefix + TRAINING_ON_OUTPUTS + "."
+        ], role
+        assert f"- Routes to {target} that no fact found true explains: v0 stopped" not in memo
+    facts = scenario_facts("base", "dod-system")
+    assert facts.facts == product_x_three_regime_case()[2]
+    for role in THREE_REGIME_TARGETS:
+        assert paths(facts, role) == [["e-incorporates", "e-trained-on-output", "e-dev-teacher"]]
+        assert facts.unassessed_truncated[role] is False
