@@ -24,6 +24,18 @@ RULE_HEADING: Final[str] = "### [{id}] {title}"
 NOT_IN_EFFECT_HEADING: Final[str] = "## Not in effect on {as_of}"
 PROPOSED_HEADING: Final[str] = "## Proposed law not assessed"
 
+# ---- Headings of a rule section's groups (DS6c3), in the order they print ---------------------
+
+HEADING_WARNINGS: Final[str] = "#### Warnings"
+HEADING_RESULT: Final[str] = "#### Result"
+HEADING_DECISIVE: Final[str] = "#### Decisive facts"
+HEADING_OPEN_POINTS: Final[str] = "#### Open points"
+HEADING_EXEMPTIONS: Final[str] = "#### Exemptions"
+HEADING_NOTES: Final[str] = "#### Notes on the facts"
+HEADING_ROUTES: Final[str] = "#### Routes that no fact found true explains"
+HEADING_COUNSEL_FLAGS: Final[str] = "#### Counsel flags"
+HEADING_SOURCE: Final[str] = "#### Source and dates"
+
 # ---- Result line and the eight outcome labels and sentences -----------------------------
 
 RESULT: Final[str] = "- [{id}] Result: {label}. {sentence}"
@@ -67,28 +79,28 @@ SENTENCE_INSUFFICIENT_FACTS: Final[str] = (
 LABEL_UNSETTLED: Final[str] = "UNSETTLED"
 # One UNSETTLED sentence per unsettled_basis class (D238); core.render picks it.
 SENTENCE_UNSETTLED_DECIDED_DIFFER: Final[str] = (
-    "On the facts supplied, the interpretations of this rule do not all give the same"
-    " result. Each interpretation is listed below with its result, its summary and any"
-    " open points. v0 expresses no view on the questions of interpretation on which the"
-    " summaries differ."
+    "On the facts supplied, the interpretations of this rule do not all give the same result. The"
+    " result and summary of each interpretation are listed below, followed by any decisive facts"
+    " and open points for each. v0 expresses no view on the questions of interpretation on which"
+    " the summaries differ."
 )
 SENTENCE_UNSETTLED_PARTLY_OPEN: Final[str] = (
     "The facts supplied show, under at least one interpretation of this rule, whether its"
-    " conditions are met. Under at least one other, they are insufficient to assess the"
-    " rule, or the result under that interpretation rests on facts graded only as"
-    " suspected. Each interpretation is listed below with its result, its summary and its"
-    " open points. If the open points are resolved, the interpretations could give the"
-    " same result or different results. If they give different results, v0 expresses no"
-    " view on the questions of interpretation on which the summaries differ."
+    " conditions are met. Under at least one other, they are insufficient to assess the rule, or"
+    " the result under that interpretation rests on facts graded only as suspected. The result and"
+    " summary of each interpretation are listed below, followed by any decisive facts and open"
+    " points for each. If the open points are resolved, the interpretations could give the same"
+    " result or different results. If they give different results, v0 expresses no view on the"
+    " questions of interpretation on which the summaries differ."
 )
 SENTENCE_UNSETTLED_ALL_OPEN: Final[str] = (
-    "The facts supplied do not show, under any interpretation of this rule, whether its"
-    " conditions are met: under each, they are insufficient to assess the rule, or the"
-    " result rests on facts graded only as suspected. The interpretations' results are"
-    " not all the same. Each interpretation is listed below with its result, its summary"
-    " and its open points. If the open points are resolved, the interpretations could"
-    " give the same result or different results. If they give different results, v0"
-    " expresses no view on the questions of interpretation on which the summaries differ."
+    "The facts supplied do not show, under any interpretation of this rule, whether its conditions"
+    " are met: under each, they are insufficient to assess the rule, or the result rests on facts"
+    " graded only as suspected. The interpretations' results are not all the same. The result and"
+    " summary of each interpretation are listed below, followed by any decisive facts and open"
+    " points for each. If the open points are resolved, the interpretations could give the same"
+    " result or different results. If they give different results, v0 expresses no view on the"
+    " questions of interpretation on which the summaries differ."
 )
 
 # ---- Detail lines --------------------------------------------------------------------------
@@ -201,8 +213,8 @@ GUIDANCE_NOT_BINDING: Final[str] = (
     " v0 expresses no view on the legal effect of that guidance."
 )
 SOURCE: Final[str] = (
-    "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
-    " Verification: {status}, last checked {last_verified}."
+    "- [{id}] Source: {primary}, {source_url} (source record `{source_id}`). Verification:"
+    " {status}, last checked {last_verified}."
 )
 # The renderer adds a final full stop unless the basis already ends with one (W8).
 EFFECTIVE: Final[str] = "- [{id}] In effect from {from}. Basis for the dates: {basis}"
@@ -234,12 +246,12 @@ ID_REF: Final[str] = "[{id}]"
 LIST_SEPARATOR: Final[str] = ", "
 
 # ---- Presented facts, notes and route reports (DS6c1): used only with a presentation ---------
-# {label} is the fact's label from the presentation; {fact} is the fact id (in backticks in
-# the fact forms and in NOTE_MATCH_BASIS) or a presented fact in the other templates.
+# {n} is the fact's memo-wide number (DS6c3) and {label} its label from the presentation. In the
+# line templates below, {fact} is a fact in one of these forms or its number alone.
 
-PRESENTED_FACT_STATED: Final[str] = "{label} (`{fact}`) ({value}, {grade})"
-PRESENTED_FACT_UNKNOWN: Final[str] = "{label} (`{fact}`) (UNKNOWN)"
-PRESENTED_FACT_NOT_SUPPLIED: Final[str] = "{label} (`{fact}`) (not supplied)"
+PRESENTED_FACT_STATED: Final[str] = "F{n} {label} ({value}, {grade})"
+PRESENTED_FACT_UNKNOWN: Final[str] = "F{n} {label} (UNKNOWN)"
+PRESENTED_FACT_NOT_SUPPLIED: Final[str] = "F{n} {label} (not supplied)"
 
 # One fact per line, in place of DECISIVE, INTERPRETATION_DECISIVE, FACTS_TO_CONFIRM and
 # INTERPRETATION_FACTS_TO_CONFIRM.
@@ -266,14 +278,25 @@ NOTE_FACT_GAP: Final[str] = "- [{id}] Gap in the facts (not an open question of 
 NOTE_FLAG_FACT: Final[str] = "- [{id}] Fact named in a counsel flag below: {fact}."
 NOTE_COUNSEL_FLAG: Final[str] = "- [{id}] Counsel flag {flag_id}, for {facts}: {text}"
 
-# The route report; {target} is ROUTE_TARGET filled.
-ROUTE: Final[str] = "- [{id}] Route to {target} that no fact found true explains: {route}."
+# The route report; {target} is ROUTE_TARGET filled. A rule section prints one line per role.
 ROUTES_NONE: Final[str] = "- [{id}] Routes to {target} that no fact found true explains: none."
-ROUTES_TRUNCATED: Final[str] = (
-    "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max}"
-    " routes; others may exist."
+ROUTES_LISTED: Final[str] = (
+    "- [{id}] Routes to {target} that no fact found true explains: {n}, listed at the end of"
+    " regime {regime}."
+)
+ROUTES_LISTED_TRUNCATED: Final[str] = (
+    "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max} routes,"
+    " which are listed at the end of regime {regime}; others may exist."
 )
 ROUTE_TARGET: Final[str] = "{role_label} (excluded-source record `{record_id}`)"
+
+# The regime route list (DS6c3), after a regime's last rule section.
+REGIME_ROUTES_HEADING: Final[str] = "### Regime {regime}: routes that no fact found true explains"
+REGIME_ROUTE: Final[str] = "- Route to {target} that no fact found true explains: {route}."
+REGIME_ROUTES_TRUNCATED: Final[str] = (
+    "- Routes to {target} that no fact found true explains: v0 stopped after {max} routes; others"
+    " may exist."
+)
 
 # Links in a path or route: {a} the route so far, {b} the node reached. A supports or
 # controls link adds its recorded means; a funds or supports link adds its through ids.
@@ -282,6 +305,16 @@ LINK_AGAINST: Final[str] = "{a} <-[{label}]- {b}"
 LINK_MEANS: Final[str] = '{kind}: "{means}"'
 LINK_THROUGH: Final[str] = "{label}; through {ids}"
 
-# A fact id as printed in NOTE_MATCH_BASIS and, joined with LIST_SEPARATOR, in
-# NOTE_COUNSEL_FLAG's {facts}.
-FACT_ID: Final[str] = "`{fact}`"
+# A fact's number alone (DS6c3): in NOTE_MATCH_BASIS, in NOTES_FOR when the section printed the
+# fact earlier and, joined with LIST_SEPARATOR, in NOTE_COUNSEL_FLAG's {facts}.
+FACT_NUMBER: Final[str] = "F{n}"
+
+# The facts list (DS6c3), the last block of a presented memo: one line per number.
+FACTS_LIST_HEADING: Final[str] = "## Facts referred to in this memo"
+FACTS_LIST_INTRO: Final[str] = (
+    "Fact numbers are used only in this memo. The JSON output identifies each fact by the"
+    " identifier shown in backticks."
+)
+FACTS_LIST_STATED: Final[str] = "- F{n} {label} ({value}, {grade}): `{fact}`."
+FACTS_LIST_UNKNOWN: Final[str] = "- F{n} {label} (UNKNOWN): `{fact}`."
+FACTS_LIST_NOT_SUPPLIED: Final[str] = "- F{n} {label} (not supplied): `{fact}`."

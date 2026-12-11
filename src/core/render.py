@@ -1,7 +1,8 @@
 """Renderers: the counsel memo in Markdown and JSON envelopes (C6, D19-D25).
 
 - render_memo: the memo for one SubjectResult, built only from core.templates plus rule
-  and fact data (D21, D22). Every statement line starts with "- [<rule id>] ".
+  and fact data (D21, D22). Every statement line starts with "- [<rule id>] "; each rule
+  section prints its lines in up to nine groups, each under a heading (DS6c3).
 - render_result_json: the SubjectResult with the facts and the pack's rules (D25).
 - render_json: a SubjectDiff or DivergenceTable in the same envelope (D25).
 
@@ -44,6 +45,7 @@ from core.presentation import (
     PathNote,
     Presentation,
     RestsOnNote,
+    RouteReport,
 )
 from core.results import (
     ClockNote,
@@ -172,40 +174,80 @@ def _presented(name: str, presentation: Presentation) -> FactPresentation:
     return found
 
 
-def _fact_text(
-    name: str, facts: Mapping[str, Fact], presentation: Presentation | None = None
-) -> str:
-    """One fact as "<name> (<VALUE>, <grade>)", "(UNKNOWN)" or "(not supplied)" (D21); with
-    a presentation, its label and the id in backticks before the same value (DS6c1)."""
+def _fact_text(name: str, facts: Mapping[str, Fact]) -> str:
+    """Without a presentation, one fact as "<name> (<VALUE>, <grade>)", "(UNKNOWN)" or "(not
+    supplied)" (D21)."""
     item = facts.get(name)
-    if presentation is None:
-        if item is None:
-            return tpl.FACT_NOT_SUPPLIED.format(name=name)
-        if item.value is TriValue.UNKNOWN or item.grade is None:
-            return tpl.FACT_UNKNOWN.format(name=name)
-        return tpl.FACT_STATED.format(name=name, value=item.value.name, grade=item.grade.value)
-    label = _presented(name, presentation).label
     if item is None:
-        return tpl.PRESENTED_FACT_NOT_SUPPLIED.format(label=label, fact=name)
+        return tpl.FACT_NOT_SUPPLIED.format(name=name)
     if item.value is TriValue.UNKNOWN or item.grade is None:
-        return tpl.PRESENTED_FACT_UNKNOWN.format(label=label, fact=name)
-    return tpl.PRESENTED_FACT_STATED.format(
-        label=label, fact=name, value=item.value.name, grade=item.grade.value
-    )
+        return tpl.FACT_UNKNOWN.format(name=name)
+    return tpl.FACT_STATED.format(name=name, value=item.value.name, grade=item.grade.value)
+
+
+# The stated, unknown and not-supplied forms of a presented fact: in the body, and in the
+# facts list.
+_BODY_FORMS: Final[tuple[str, str, str]] = (
+    tpl.PRESENTED_FACT_STATED,
+    tpl.PRESENTED_FACT_UNKNOWN,
+    tpl.PRESENTED_FACT_NOT_SUPPLIED,
+)
+_LIST_FORMS: Final[tuple[str, str, str]] = (
+    tpl.FACTS_LIST_STATED,
+    tpl.FACTS_LIST_UNKNOWN,
+    tpl.FACTS_LIST_NOT_SUPPLIED,
+)
+
+
+@dataclass
+class _FactNumbers:
+    """The memo-wide fact numbers of a presented memo (DS6c3): each fact gets the next number
+    the first time it is formatted, so the memo must be built in printing order."""
+
+    facts: Mapping[str, Fact]
+    presentation: Presentation
+    numbers: dict[str, int] = field(default_factory=dict)
+
+    def full(self, name: str, forms: tuple[str, str, str] = _BODY_FORMS) -> str:
+        """The fact's number, label and value, in the form that fits its value."""
+        stated, unknown, not_supplied = forms
+        label = _presented(name, self.presentation).label
+        n = self.numbers.setdefault(name, len(self.numbers) + 1)
+        item = self.facts.get(name)
+        if item is None:
+            return not_supplied.format(n=n, label=label, fact=name)
+        if item.value is TriValue.UNKNOWN or item.grade is None:
+            return unknown.format(n=n, label=label, fact=name)
+        return stated.format(
+            n=n, label=label, fact=name, value=item.value.name, grade=item.grade.value
+        )
+
+    def short(self, name: str) -> str:
+        """The number alone, for a fact the memo has already printed."""
+        return tpl.FACT_NUMBER.format(n=self.numbers[name])
+
+    def list_blocks(self) -> list[list[str]]:
+        """The facts list: heading, intro and one line per number; nothing if no fact was
+        printed."""
+        if not self.numbers:
+            return []
+        lines = [self.full(name, _LIST_FORMS) for name in self.numbers]
+        return [[tpl.FACTS_LIST_HEADING], [tpl.FACTS_LIST_INTRO], lines]
 
 
 @dataclass
 class _Printer:
-    """How one rule section prints facts, and the facts it has printed, in order."""
+    """How one rule section prints facts, and the facts it has printed, in order. numbers is
+    the memo's, shared by its sections; None without a presentation."""
 
     facts: Mapping[str, Fact]
-    presentation: Presentation | None
+    numbers: _FactNumbers | None
     printed: list[str] = field(default_factory=list)
 
     def fact(self, name: str) -> str:
         """The fact as printed; it is recorded as printed by this section."""
         self.printed.append(name)
-        return _fact_text(name, self.facts, self.presentation)
+        return _fact_text(name, self.facts) if self.numbers is None else self.numbers.full(name)
 
 
 def _facts_text(names: Iterable[str], printer: _Printer) -> str:
@@ -218,7 +260,7 @@ def _list_lines(
 ) -> list[str]:
     """A fact list: one comma-joined line, or with a presentation one line per fact, in
     the same order (DS6c1)."""
-    if printer.presentation is None:
+    if printer.numbers is None:
         return [joined.format(**values, facts=_facts_text(names, printer))]
     return [item.format(**values, fact=printer.fact(n)) for n in sorted(names)]
 
@@ -316,77 +358,88 @@ def _paired(item: RuleResult, rule: Rule) -> list[tuple[Interpretation, Interpre
     return [(interp, by_id[interp.id]) for interp in rule.interpretations or ()]
 
 
-def _one_interpretation_lines(
-    rule_id: str,
-    interp: Interpretation,
-    outcome: InterpretationOutcome,
-    printer: _Printer,
-    exempt: bool,
-) -> list[str]:
-    """One interpretation of an UNSETTLED rule: result, summary, decisive facts (not for
-    INSUFFICIENT_FACTS, and not under EXEMPT, as (d)2), then its own open lists (W12-W19)."""
-    name = _name(interp.id)
-    label, _ = outcome_text(outcome.outcome, outcome.reason, outcome.direction)
-    lines = [
-        tpl.INTERPRETATION.format(id=rule_id, Name=_capitalised(name), label=label),
-        tpl.INTERPRETATION_SUMMARY.format(id=rule_id, name=name, summary=interp.summary),
-    ]
-    if outcome.outcome in _DEFINITE and not exempt:
+def _interpretation_result_lines(item: RuleResult, rule: Rule) -> list[str]:
+    """In rule-file order: each interpretation's result and summary when they disagree
+    (UNSETTLED); the agree line and each summary when they agree; nothing without
+    interpretations."""
+    rid = item.rule_id
+    pairs = _paired(item, rule)
+    if not pairs:
+        return []
+    agree = item.base.readings_agree is True
+    lines = [tpl.INTERPRETATIONS_AGREE.format(id=rid)] if agree else []
+    for interp, outcome in pairs:
+        name = _name(interp.id)
+        if not agree:
+            label, _ = outcome_text(outcome.outcome, outcome.reason, outcome.direction)
+            lines.append(tpl.INTERPRETATION.format(id=rid, Name=_capitalised(name), label=label))
+        lines.append(tpl.INTERPRETATION_SUMMARY.format(id=rid, name=name, summary=interp.summary))
+    return lines
+
+
+def _disagreeing(
+    item: RuleResult, rule: Rule
+) -> list[tuple[Interpretation, InterpretationOutcome]]:
+    """The interpretations whose own decisive facts and open lists print: all of them, in
+    rule-file order, when they disagree; none when they agree."""
+    return [] if item.base.readings_agree is True else _paired(item, rule)
+
+
+def _interpretation_decisive_lines(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
+    """Each disagreeing interpretation's decisive facts (W14, W15): not for
+    INSUFFICIENT_FACTS, and not under EXEMPT, as (d)2 (D243)."""
+    if item.reason == Reason.EXEMPT:
+        return []
+    rid = item.rule_id
+    lines: list[str] = []
+    for interp, outcome in _disagreeing(item, rule):
+        if outcome.outcome not in _DEFINITE:
+            continue
+        name = _name(interp.id)
         if outcome.decisive_facts:
             lines += _list_lines(
                 outcome.decisive_facts,
                 printer,
                 tpl.INTERPRETATION_DECISIVE,
                 tpl.INTERPRETATION_DECISIVE_ITEM,
-                id=rule_id,
+                id=rid,
                 name=name,
             )
         else:
-            lines.append(tpl.INTERPRETATION_NO_DECISIVE.format(id=rule_id, name=name))
-    if outcome.relevance_capped and (outcome.facts_to_confirm or outcome.questions):
-        lines.append(tpl.INTERPRETATION_RELEVANCE_CAPPED.format(id=rule_id, name=name))
-    if outcome.facts_to_confirm:
-        lines += _list_lines(
-            outcome.facts_to_confirm,
-            printer,
-            tpl.INTERPRETATION_FACTS_TO_CONFIRM,
-            tpl.INTERPRETATION_FACT_TO_CONFIRM_ITEM,
-            id=rule_id,
-            name=name,
-        )
-    for question in outcome.questions:
-        fact = printer.fact(question.fact)
-        if question.kind == QuestionKind.MISSING:
-            lines.append(
-                tpl.INTERPRETATION_QUESTION_MISSING.format(id=rule_id, name=name, fact=fact)
-            )
-        else:
-            required = question.required_grade.value if question.required_grade else ""
-            lines.append(
-                tpl.INTERPRETATION_QUESTION_STRONGER.format(
-                    id=rule_id, name=name, fact=fact, required=required
-                )
-            )
+            lines.append(tpl.INTERPRETATION_NO_DECISIVE.format(id=rid, name=name))
     return lines
 
 
-def _interpretation_lines(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
-    """In rule-file order: each interpretation in full when they disagree (UNSETTLED); the
-    agree line and each summary when they agree."""
+def _interpretation_open_lines(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
+    """Each disagreeing interpretation's own open lists (W16-W19)."""
     rid = item.rule_id
-    pairs = _paired(item, rule)
-    if item.base.readings_agree is True:
-        lines = [tpl.INTERPRETATIONS_AGREE.format(id=rid)]
-        lines += [
-            tpl.INTERPRETATION_SUMMARY.format(id=rid, name=_name(i.id), summary=i.summary)
-            for i, _ in pairs
-        ]
-        return lines
-    lines = []
-    for interp, outcome in pairs:
-        lines += _one_interpretation_lines(
-            rid, interp, outcome, printer, exempt=item.reason == Reason.EXEMPT
-        )
+    lines: list[str] = []
+    for interp, outcome in _disagreeing(item, rule):
+        name = _name(interp.id)
+        if outcome.relevance_capped and (outcome.facts_to_confirm or outcome.questions):
+            lines.append(tpl.INTERPRETATION_RELEVANCE_CAPPED.format(id=rid, name=name))
+        if outcome.facts_to_confirm:
+            lines += _list_lines(
+                outcome.facts_to_confirm,
+                printer,
+                tpl.INTERPRETATION_FACTS_TO_CONFIRM,
+                tpl.INTERPRETATION_FACT_TO_CONFIRM_ITEM,
+                id=rid,
+                name=name,
+            )
+        for question in outcome.questions:
+            fact = printer.fact(question.fact)
+            if question.kind == QuestionKind.MISSING:
+                lines.append(
+                    tpl.INTERPRETATION_QUESTION_MISSING.format(id=rid, name=name, fact=fact)
+                )
+            else:
+                required = question.required_grade.value if question.required_grade else ""
+                lines.append(
+                    tpl.INTERPRETATION_QUESTION_STRONGER.format(
+                        id=rid, name=name, fact=fact, required=required
+                    )
+                )
     return lines
 
 
@@ -472,7 +525,7 @@ def _effective_line(rule: Rule) -> str:
     return _with_full_stop(tpl.EFFECTIVE_UNTIL.format(**values, to=eff.to.isoformat()))
 
 
-# ---- Notes block and route report (DS6c1; with a presentation only) ----------------------
+# ---- Notes, routes and fact-level flags (DS6c1; with a presentation only) -----------------
 
 # The printed note kinds, in the order the notes block prints them for one fact.
 _PRINTED_NOTE_KINDS: Final[tuple[str, ...]] = (
@@ -493,10 +546,19 @@ def _formula_facts(evaluation: RuleEvaluation) -> list[str]:
     return names
 
 
-def _covered(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
+def _is_flagged(name: str, presentation: Presentation) -> bool:
+    """Whether the fact's presentation carries a counsel-flag note."""
+    found = presentation.fact_presentations.get(name)
+    return found is not None and any(isinstance(note, CounselFlagNote) for note in found.notes)
+
+
+def _covered(
+    item: RuleResult, rule: Rule, printer: _Printer, presentation: Presentation
+) -> list[str]:
     """The facts a notes block covers, each once, in order of first appearance: the facts
-    the section printed, then the facts its evaluation reads (every interpretation's, in
-    rule-file order) whose supplied value is TRUE or FALSE."""
+    the section printed, then the supplied facts its evaluation reads (every
+    interpretation's, in rule-file order) that are TRUE or FALSE or that carry a counsel
+    flag, whatever their value (DS6c3)."""
     if item.base.interpretations:
         evaluations = [outcome.evaluation for _, outcome in _paired(item, rule)]
     else:
@@ -505,7 +567,8 @@ def _covered(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
     known = [
         name
         for name in read
-        if (fact := printer.facts.get(name)) is not None and fact.value is not TriValue.UNKNOWN
+        if (fact := printer.facts.get(name)) is not None
+        and (fact.value is not TriValue.UNKNOWN or _is_flagged(name, presentation))
     ]
     return list(dict.fromkeys([*printer.printed, *known]))
 
@@ -525,8 +588,8 @@ def _route_text(links: tuple[PathLink, ...]) -> str:
     return text
 
 
-def _note_line(rule_id: str, name: str, note: Note) -> str:
-    """One printed note of a fact."""
+def _note_line(rule_id: str, number: str, note: Note) -> str:
+    """One printed note of the fact with this number."""
     if isinstance(note, RestsOnNote):
         return tpl.NOTE_RESTS_ON.format(
             id=rule_id, role_label=note.role_label, record_id=note.record_id
@@ -537,9 +600,7 @@ def _note_line(rule_id: str, name: str, note: Note) -> str:
             return tpl.NOTE_PATH_ONE.format(id=rule_id, route=route)
         return tpl.NOTE_PATH_MANY.format(id=rule_id, n=len(note.links), route=route)
     if isinstance(note, MatchBasisNote):
-        return tpl.NOTE_MATCH_BASIS.format(
-            id=rule_id, fact=tpl.FACT_ID.format(fact=name), basis=note.label
-        )
+        return tpl.NOTE_MATCH_BASIS.format(id=rule_id, fact=number, basis=note.label)
     if isinstance(note, LegalGapNote):
         return tpl.NOTE_LEGAL_GAP.format(id=rule_id, label=note.label)
     if isinstance(note, FactGapNote):
@@ -547,27 +608,27 @@ def _note_line(rule_id: str, name: str, note: Note) -> str:
     raise RenderError(f"note kind {note.kind} is not printed")
 
 
-def _notes_lines(rule_id: str, covered: list[str], printer: _Printer) -> list[str]:
-    """The notes block: for each covered fact with a printed note, its notes in kind order;
-    then a line for each fact a flag names that no other line of the section presents, in
-    covered order; then each fact-level counsel flag once, naming every covered fact that
-    carries it."""
-    assert printer.presentation is not None
+def _notes_lines(
+    rule_id: str, covered: list[str], printed: list[str], numbers: _FactNumbers
+) -> tuple[list[str], list[str]]:
+    """(notes, counsel flags). The notes: for each covered fact with a printed note, its notes
+    in kind order, under its number alone if the section printed it earlier; then a line for
+    each fact a flag names that no other line of the section presents, in covered order. The
+    flags, which print after the route report (DS6c3): each fact-level counsel flag once,
+    naming every covered fact that carries it by number, in ascending order."""
     lines: list[str] = []
     flags: dict[tuple[str, str], list[str]] = {}
-    presented_names = set(printer.printed)
+    presented_names = set(printed)
     flag_only: list[str] = []
     for name in covered:
-        presented = _presented(name, printer.presentation)
-        body = [
-            _note_line(rule_id, name, note)
-            for kind in _PRINTED_NOTE_KINDS
-            for note in presented.notes
-            if note.kind == kind
+        presented = _presented(name, numbers.presentation)
+        notes = [
+            note for kind in _PRINTED_NOTE_KINDS for note in presented.notes if note.kind == kind
         ]
-        if body:
-            fact = _fact_text(name, printer.facts, printer.presentation)
-            lines += [tpl.NOTES_FOR.format(id=rule_id, fact=fact), *body]
+        if notes:
+            fact = numbers.short(name) if name in printed else numbers.full(name)
+            lines.append(tpl.NOTES_FOR.format(id=rule_id, fact=fact))
+            lines += [_note_line(rule_id, numbers.short(name), note) for note in notes]
             presented_names.add(name)
         for note in presented.notes:
             if isinstance(note, CounselFlagNote):
@@ -577,62 +638,98 @@ def _notes_lines(rule_id: str, covered: list[str], printer: _Printer) -> list[st
                 if name not in presented_names and name not in flag_only:
                     flag_only.append(name)
     for name in flag_only:
-        fact = _fact_text(name, printer.facts, printer.presentation)
-        lines.append(tpl.NOTE_FLAG_FACT.format(id=rule_id, fact=fact))
+        lines.append(tpl.NOTE_FLAG_FACT.format(id=rule_id, fact=numbers.full(name)))
+    flag_lines: list[str] = []
     for (flag_id, text), names in flags.items():
-        ids = tpl.LIST_SEPARATOR.join(tpl.FACT_ID.format(fact=n) for n in names)
-        lines.append(
-            tpl.NOTE_COUNSEL_FLAG.format(id=rule_id, flag_id=flag_id, facts=ids, text=text)
+        ascending = sorted(names, key=lambda name: numbers.numbers[name])
+        named = tpl.LIST_SEPARATOR.join(numbers.short(name) for name in ascending)
+        flag_lines.append(
+            tpl.NOTE_COUNSEL_FLAG.format(id=rule_id, flag_id=flag_id, facts=named, text=text)
         )
-    return lines
+    return lines, flag_lines
 
 
-def _route_lines(rule_id: str, covered: list[str], presentation: Presentation) -> list[str]:
-    """The route report for each group of the covered facts, in group order."""
+def _target(report: RouteReport) -> str:
+    """A route report's target: its role label and record."""
+    return tpl.ROUTE_TARGET.format(role_label=report.role_label, record_id=report.record_id)
+
+
+def _route_lines(
+    rule: Rule, covered: list[str], presentation: Presentation
+) -> tuple[list[str], list[str]]:
+    """(lines, listed groups). One line for each group of the covered facts, in group order:
+    no routes, or how many the regime's route list gives, or that it was cut off at the
+    maximum. The listed groups are those with routes (DS6c3)."""
     groups = {_presented(name, presentation).group for name in covered} - {None}
     missing = sorted(g for g in groups if g not in presentation.route_reports)
     if missing:
-        raise RenderError(f"{rule_id}: no route report for group(s) {', '.join(missing)}")
+        raise RenderError(f"{rule.id}: no route report for group(s) {', '.join(missing)}")
     lines: list[str] = []
+    listed: list[str] = []
     for group in presentation.group_order:
         if group not in groups:
             continue
         report = presentation.route_reports[group]
-        target = tpl.ROUTE_TARGET.format(role_label=report.role_label, record_id=report.record_id)
+        target = _target(report)
         if not report.routes:
-            lines.append(tpl.ROUTES_NONE.format(id=rule_id, target=target))
+            lines.append(tpl.ROUTES_NONE.format(id=rule.id, target=target))
             continue
+        listed.append(group)
+        if report.truncated:
+            lines.append(
+                tpl.ROUTES_LISTED_TRUNCATED.format(
+                    id=rule.id, target=target, max=report.max_routes, regime=rule.regime
+                )
+            )
+        else:
+            lines.append(
+                tpl.ROUTES_LISTED.format(
+                    id=rule.id, target=target, n=len(report.routes), regime=rule.regime
+                )
+            )
+    return lines, listed
+
+
+def _regime_route_blocks(
+    regime: str, listed: set[str], presentation: Presentation
+) -> list[list[str]]:
+    """A regime's route list (DS6c3): its heading, then for each group a rule section of the
+    regime listed, in group order, its routes and, if it was cut off, the line that says so;
+    nothing if no section listed a group."""
+    lines: list[str] = []
+    for group in presentation.group_order:
+        if group not in listed:
+            continue
+        report = presentation.route_reports[group]
+        target = _target(report)
         lines += [
-            tpl.ROUTE.format(id=rule_id, target=target, route=_route_text(route))
+            tpl.REGIME_ROUTE.format(target=target, route=_route_text(route))
             for route in report.routes
         ]
         if report.truncated:
-            lines.append(
-                tpl.ROUTES_TRUNCATED.format(id=rule_id, target=target, max=report.max_routes)
-            )
-    return lines
+            lines.append(tpl.REGIME_ROUTES_TRUNCATED.format(target=target, max=report.max_routes))
+    return [[tpl.REGIME_ROUTES_HEADING.format(regime=regime)], lines] if lines else []
 
 
-def _rule_lines(
-    item: RuleResult,
-    rule: Rule,
-    pack: RulePack,
-    facts: Mapping[str, Fact],
-    as_of: str,
-    presentation: Presentation | None = None,
-) -> list[str]:
-    """Every statement line of one rule section, in the D21 order as revised in DS6b:
-    interpretations in rule-file order, and counsel flags after in-force-but-unpublished.
-    With a presentation (DS6c1), the notes block and the route report come before the
-    rule's counsel flags."""
+def _result_lines(item: RuleResult, rule: Rule, as_of: str) -> list[str]:
+    """The Result group: the result; the one status line that applies, if any; the base under
+    an exemption; an unresolved binding; the interpretations; the clock last (DS6c3)."""
     rid = item.rule_id
     base = item.base
-    printer = _Printer(facts, presentation)
-    lines = _warning_lines(rule, pack)
     label, sentence = _result_text(item.outcome, item.reason, item.direction, base)
-    lines.append(
+    lines = [
         tpl.RESULT.format(id=rid, label=label, sentence=_sentence(sentence, rule, item.exempted_by))
-    )
+    ]
+    if item.in_force_unpublished and rule.effective.published is not None:
+        lines.append(
+            tpl.IN_FORCE_UNPUBLISHED.format(
+                id=rid, as_of=as_of, published=rule.effective.published.isoformat()
+            )
+        )
+    if item.law_status == "proposed":
+        lines.append(tpl.PROPOSED_ASSESSED.format(id=rid))
+    elif item.law_status == "guidance":
+        lines.append(tpl.GUIDANCE_NOT_BINDING.format(id=rid))
     if item.reason == Reason.EXEMPT:
         base_label, base_sentence = _result_text(base.outcome, base.reason, base.direction, base)
         lines.append(
@@ -642,9 +739,18 @@ def _rule_lines(
         )
     if base.binding_unresolved:
         lines.append(tpl.BINDING_UNRESOLVED.format(id=rid, binding_id=rule.binding))
-    if base.interpretations:
-        lines += _interpretation_lines(item, rule, printer)
-    lines += _decisive_lines(item, printer)
+    lines += _interpretation_result_lines(item, rule)
+    if item.clock is not None:
+        lines.append(_clock_line(rule, item.clock))
+    return lines
+
+
+def _open_lines(item: RuleResult, rule: Rule, printer: _Printer) -> list[str]:
+    """The Open points group: the rule's own capped line, facts to confirm and questions, or
+    each disagreeing interpretation's."""
+    rid = item.rule_id
+    base = item.base
+    lines = _interpretation_open_lines(item, rule, printer)
     if base.relevance_capped and (base.facts_to_confirm or base.questions):
         lines.append(tpl.RELEVANCE_CAPPED.format(id=rid))
     if base.facts_to_confirm:
@@ -655,41 +761,69 @@ def _rule_lines(
             tpl.FACT_TO_CONFIRM_ITEM,
             id=rid,
         )
-    lines += [_question_line(rid, q, printer) for q in base.questions]
-    for ex in item.exemptions:
-        lines += _exemption_lines(rid, ex, printer)
-    if item.clock is not None:
-        lines.append(_clock_line(rule, item.clock))
-    if item.in_force_unpublished and rule.effective.published is not None:
-        lines.append(
-            tpl.IN_FORCE_UNPUBLISHED.format(
-                id=rid, as_of=as_of, published=rule.effective.published.isoformat()
-            )
-        )
-    if presentation is not None:
-        covered = _covered(item, rule, printer)
-        lines += _notes_lines(rid, covered, printer)
-        lines += _route_lines(rid, covered, presentation)
-    lines += [
-        tpl.COUNSEL_FLAG.format(id=rid, flag_id=flag.id, text=flag.text)
-        for flag in rule.counsel_flags
-    ]
-    if item.law_status == "proposed":
-        lines.append(tpl.PROPOSED_ASSESSED.format(id=rid))
-    elif item.law_status == "guidance":
-        lines.append(tpl.GUIDANCE_NOT_BINDING.format(id=rid))
-    lines.append(
+    return lines + [_question_line(rid, q, printer) for q in base.questions]
+
+
+def _source_lines(rule: Rule) -> list[str]:
+    """The Source and dates group."""
+    return [
         tpl.SOURCE.format(
-            id=rid,
+            id=rule.id,
             primary=rule.citation.primary,
             source_url=rule.citation.source_url,
             source_id=rule.citation.source_id,
             status=rule.verification.status,
             last_verified=rule.verification.last_verified.isoformat(),
-        )
-    )
-    lines.append(_effective_line(rule))
-    return lines
+        ),
+        _effective_line(rule),
+    ]
+
+
+def _rule_blocks(
+    item: RuleResult,
+    rule: Rule,
+    pack: RulePack,
+    facts: Mapping[str, Fact],
+    as_of: str,
+    numbers: _FactNumbers | None,
+) -> tuple[list[list[str]], list[str]]:
+    """(blocks, groups whose routes the section says are listed at the end of the regime).
+    One rule section: its nine groups in order (DS6c3, amending D242 and D260), each as a
+    heading block and a block of lines; a group with no lines is left out. The groups are
+    built in printing order, so facts are numbered in that order. The notes, the route
+    report and the fact-level counsel flags need a presentation (DS6c1), whose fact numbers
+    are numbers."""
+    rid = item.rule_id
+    printer = _Printer(facts, numbers)
+    groups = [
+        (tpl.HEADING_WARNINGS, _warning_lines(rule, pack)),
+        (tpl.HEADING_RESULT, _result_lines(item, rule, as_of)),
+        (
+            tpl.HEADING_DECISIVE,
+            _interpretation_decisive_lines(item, rule, printer) + _decisive_lines(item, printer),
+        ),
+        (tpl.HEADING_OPEN_POINTS, _open_lines(item, rule, printer)),
+        (
+            tpl.HEADING_EXEMPTIONS,
+            [line for ex in item.exemptions for line in _exemption_lines(rid, ex, printer)],
+        ),
+    ]
+    flags: list[str] = []
+    listed: list[str] = []
+    if numbers is not None:
+        covered = _covered(item, rule, printer, numbers.presentation)
+        notes, flags = _notes_lines(rid, covered, printer.printed, numbers)
+        groups.append((tpl.HEADING_NOTES, notes))
+        routes, listed = _route_lines(rule, covered, numbers.presentation)
+        groups.append((tpl.HEADING_ROUTES, routes))
+    flags += [
+        tpl.COUNSEL_FLAG.format(id=rid, flag_id=flag.id, text=flag.text)
+        for flag in rule.counsel_flags
+    ]
+    groups.append((tpl.HEADING_COUNSEL_FLAGS, flags))
+    groups.append((tpl.HEADING_SOURCE, _source_lines(rule)))
+    blocks = [block for heading, lines in groups if lines for block in ([heading], lines)]
+    return blocks, listed
 
 
 def _finish(blocks: list[list[str]]) -> str:
@@ -719,14 +853,17 @@ def render_memo(
 ) -> str:
     """The counsel memo in Markdown for one SubjectResult (D19-D24).
 
-    With a presentation (DS6c1), facts print with their labels, lists print one fact per
-    line, and each rule section gains its notes block and route report. Every fact printed
+    With a presentation (DS6c1), facts print with their labels and memo-wide numbers (DS6c3),
+    lists print one fact per line, each rule section gains its notes and one route
+    line per role, each regime ends with its route list, and the memo ends with the facts
+    list, which gives each number its fact id. Every fact printed
     or covered by a notes block must have a fact presentation.
     """
     _check_inputs(result, pack, facts)
     _check_presentation(presentation, facts)
     by_id = {rule.id: rule for rule in pack.rules}
     as_of = result.as_of.isoformat()
+    numbers = None if presentation is None else _FactNumbers(facts, presentation)
     blocks: list[list[str]] = [
         [
             tpl.TITLE.format(
@@ -738,16 +875,23 @@ def render_memo(
     ]
     for regime in result.regimes:
         blocks.append([tpl.REGIME_HEADING.format(regime=regime.regime)])
+        listed: set[str] = set()
         for item in regime.rules:
             rule = by_id[item.rule_id]
             blocks.append([tpl.RULE_HEADING.format(id=rule.id, title=rule.title)])
-            blocks.append(_rule_lines(item, rule, pack, facts, as_of, presentation))
+            section, groups = _rule_blocks(item, rule, pack, facts, as_of, numbers)
+            blocks += section
+            listed.update(groups)
+        if presentation is not None:
+            blocks += _regime_route_blocks(regime.regime, listed, presentation)
     if result.not_in_effect:
         blocks.append([tpl.NOT_IN_EFFECT_HEADING.format(as_of=as_of)])
         blocks.append([tpl.NOT_IN_EFFECT.format(id=i, as_of=as_of) for i in result.not_in_effect])
     if result.excluded_proposed:
         blocks.append([tpl.PROPOSED_HEADING])
         blocks.append([tpl.EXCLUDED_PROPOSED.format(id=i) for i in result.excluded_proposed])
+    if numbers is not None:
+        blocks += numbers.list_blocks()
     return _finish(blocks)
 
 

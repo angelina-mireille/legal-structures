@@ -408,12 +408,12 @@ def test_eu10_memo_lists_each_interpretation() -> None:
     assert (
         rid + "Result: UNSETTLED. The facts supplied show, under at least one interpretation of"
         " this rule, whether its conditions are met. Under at least one other, they are"
-        " insufficient to assess the rule, or the result under that interpretation rests on"
-        " facts graded only as suspected. Each interpretation is listed below with its result,"
-        " its summary and its open points. If the open points are resolved, the"
-        " interpretations could give the same result or different results. If they give"
-        " different results, v0 expresses no view on the questions of interpretation on which"
-        " the summaries differ."
+        " insufficient to assess the rule, or the result under that interpretation rests"
+        " on facts graded only as suspected. The result and summary of each interpretation"
+        " are listed below, followed by any decisive facts and open points for each. If"
+        " the open points are resolved, the interpretations could give the same result or"
+        " different results. If they give different results, v0 expresses no view on the"
+        " questions of interpretation on which the summaries differ."
     ) in lines
     assert rid + "Narrow interpretation: INSUFFICIENT_FACTS." in lines
     assert rid + f"Missing fact under the narrow interpretation: {D} (UNKNOWN)." in lines
@@ -475,7 +475,7 @@ def test_eu12_provider_service_flag_in_the_memo(tmp_path: Path) -> None:
     """EU12, from the base: the provider-service input recorded true. The result equals the
     base's; the memo prints one counsel-flag line for provider_service_modification, with its
     text, naming both developer facts, and is otherwise the base's memo with a line for each
-    of the two facts' labels."""
+    of the two facts' labels and one for each in the facts list."""
     graph = base_graph()
     loaded = load_model_facts_file(
         with_service(tmp_path, True), graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
@@ -490,13 +490,17 @@ def test_eu12_provider_service_flag_in_the_memo(tmp_path: Path) -> None:
     rid = f"- [{RULE_ID}] "
     added = [line for line in lines if line not in base_lines]
     assert added == [
-        rid + "Fact named in a counsel flag below: Developer of the modified model distinct from"
-        " the original model's developer, with no recorded control relationship (proxy)"
-        f" (`{D}`) (TRUE, declared).",
-        rid + "Fact named in a counsel flag below: Developer of the modified model a different"
-        f" entity from the original model's developer (proxy) (`{E}`) (TRUE, declared).",
-        rid + f"Counsel flag provider_service_modification, for `{D}`, `{E}`:"
+        rid + "Fact named in a counsel flag below: F4 Developer of the modified model distinct"
+        " from the original model's developer, with no recorded control relationship (proxy)"
+        " (TRUE, declared).",
+        rid + "Fact named in a counsel flag below: F5 Developer of the modified model a different"
+        " entity from the original model's developer (proxy) (TRUE, declared).",
+        rid + "Counsel flag provider_service_modification, for F4, F5:"
         f" {FLAG_PROVIDER_SERVICE_MODIFICATION.text}",
+        "- F4 Developer of the modified model distinct from the original model's developer, with"
+        f" no recorded control relationship (proxy) (TRUE, declared): `{D}`.",
+        "- F5 Developer of the modified model a different entity from the original model's"
+        f" developer (proxy) (TRUE, declared): `{E}`.",
     ]
     assert [line for line in lines if line not in added] == base_lines
 

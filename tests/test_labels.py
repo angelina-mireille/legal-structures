@@ -22,6 +22,7 @@ from downstream.excluded_sources import AssetBasis, MatchBasisName
 from downstream.facts import Derivation, FactGap, FactGapCode, LegalGap
 from downstream.labels import (
     ALL_FACT_GAP_SLOTS,
+    FACT_GAP_ID_SLOTS,
     FACT_GAP_LABELS,
     LEGAL_GAP_LABELS,
     MATCH_BASIS_LABELS,
@@ -207,12 +208,13 @@ def u6_slots(holders: tuple[str, ...]) -> dict[str, Any]:
 
 @pytest.mark.parametrize(
     ("holders", "printed"),
-    [(("a",), "a"), (("a", "b"), "a and b"), (("a", "b", "c"), "a, b and c")],
+    [(("a",), "`a`"), (("a", "b"), "`a` and `b`"), (("a", "b", "c"), "`a`, `b` and `c`")],
 )
 def test_tuple_slot_joining(holders: tuple[str, ...], printed: str) -> None:
-    """A tuple slot is joined with ", " and " and " before its last item (no serial comma)."""
+    """A tuple slot is joined with ", " and " and " before its last item (no serial comma),
+    each id in its own backticks (DS6c3)."""
     assert fact_gap_text(U6, u6_slots(holders)) == (
-        f"The ownership interests of {printed} in lab, each below 20 percent, together reach"
+        f"The ownership interests of {printed} in `lab`, each below 20 percent, together reach"
         " 20 percent only if those recorded on an unknown basis are equity interests."
     )
 
@@ -221,7 +223,7 @@ def test_screening_basis_prints_its_label() -> None:
     """screening_basis_not_checked prints the match basis's label, not its code."""
     slots = {"screening_id": "scr", "basis": "published_hash"}
     assert fact_gap_text("screening_basis_not_checked", slots) == (
-        "Screening scr does not record a check on this basis: hash stated by the publisher."
+        "Screening `scr` does not record a check on this basis: hash stated by the publisher."
     )
 
 
@@ -229,8 +231,39 @@ def test_unprinted_slots_are_not_printed() -> None:
     """An unprinted slot is required but not printed."""
     slots = {"holder": "src", "percent": "25", "developer": "lab", "edge": "e-own"}
     text = fact_gap_text("ownership_basis_unknown", slots)
-    assert text == "src holds a 25 percent ownership interest in lab, recorded on an unknown basis."
+    assert text == (
+        "`src` holds a 25 percent ownership interest in `lab`, recorded on an unknown basis."
+    )
     assert "e-own" not in text
+
+
+def test_id_slots_are_printed_slots() -> None:
+    """The id slots are the seven approved, and each is a printed slot of some fact gap; the
+    other printed slots are scope, basis, percent and threshold."""
+    assert FACT_GAP_ID_SLOTS == {
+        "node",
+        "record_id",
+        "screening_id",
+        "setting_id",
+        "holder",
+        "holders",
+        "developer",
+    }
+    printed = {name for slots, _ in facts.FACT_GAP_SLOTS.values() for name in slots}
+    assert printed - FACT_GAP_ID_SLOTS == {"scope", "basis", "percent", "threshold"}
+    assert FACT_GAP_ID_SLOTS <= printed
+
+
+def test_id_slot_prints_in_backticks_and_scope_does_not() -> None:
+    """A scalar id slot prints in backticks; scope and basis, which are not ids, do not."""
+    assert fact_gap_text("no_screening", {"record_id": "rec-1"}) == (
+        "No screening against the excluded-source record `rec-1` is recorded."
+    )
+    assert fact_gap_text("not_attested", {"node": "m1", "scope": "provider"}) == (
+        "No recorded provider attestation extends to `m1`."
+    )
+    slots = {"screening_id": "scr", "basis": "successor"}
+    assert fact_gap_text("screening_basis_not_checked", slots).endswith("on this basis: successor.")
 
 
 def test_missing_slot_raises() -> None:

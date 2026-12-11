@@ -287,7 +287,8 @@ def test_pack_fact_of_another_kind_is_not_presented() -> None:
 
 def test_product_x_dhs_not_supplied_lines_print_labels() -> None:
     """Rendered with the presentation, every "(not supplied)" line of the Product X DHS memo
-    prints a label before the id in backticks (the amendment)."""
+    prints the fact's number and label: in a rule section with no id, in the facts list with
+    the id in backticks after it (the amendment; DS6c3)."""
     facts, presentation = us_run()
     pack = rule_pack()
     result = assess_subject("product-x", "software", pack, facts.facts, as_of=TODAY)
@@ -296,7 +297,9 @@ def test_product_x_dhs_not_supplied_lines_print_labels() -> None:
     assert len(lines) > 30
     for line in lines:
         assert re.fullmatch(
-            r"- \[[A-Z0-9-]+\] [^`]+: [^`]+ \(`[a-z0-9_.]+`\) \(not supplied\)\.", line
+            r"(?:- \[[A-Z0-9-]+\] [^`]+: F\d+ [^`]+ \(not supplied\)"
+            r"|- F\d+ [^`]+ \(not supplied\): `[a-z0-9_.]+`)\.",
+            line,
         ), line
 
 

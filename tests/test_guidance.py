@@ -174,7 +174,7 @@ def test_result_json_prints_guidance(pack: RulePack) -> None:
 
 
 def test_memo_prints_guidance_line_not_proposed(pack: RulePack) -> None:
-    """The memo prints W1 for the guidance rule, just before its Source line; no
+    """The memo prints W1 for the guidance rule, just after its Result line; no
     PROPOSED_ASSESSED, no in-force-unpublished line, and the normal effective line."""
     lines = rule_lines(render_memo(subject(pack), pack, FACTS), GUIDE)
     guidance_line = (
@@ -183,7 +183,7 @@ def test_memo_prints_guidance_line_not_proposed(pack: RulePack) -> None:
     )
     assert lines.count(guidance_line) == 1
     position = lines.index(guidance_line)
-    assert lines[position + 1].startswith("- [TEST-GUIDE-001] Source: ")
+    assert lines[position - 1].startswith("- [TEST-GUIDE-001] Result: ")
     assert not any("Proposed law" in line for line in lines)
     assert not any("but not published until" in line for line in lines)
     assert not any("No effective date recorded" in line for line in lines)

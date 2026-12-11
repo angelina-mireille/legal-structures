@@ -609,7 +609,7 @@
             "slots": {
               "record_id": "us-pl-119-60-s1532-c2a"
             },
-            "label": "No screening against the excluded-source record us-pl-119-60-s1532-c2a is recorded."
+            "label": "No screening against the excluded-source record `us-pl-119-60-s1532-c2a` is recorded."
           }
         ]
       },
@@ -624,7 +624,7 @@
             "slots": {
               "record_id": "us-pl-119-60-s1532-c2a"
             },
-            "label": "No screening against the excluded-source record us-pl-119-60-s1532-c2a is recorded."
+            "label": "No screening against the excluded-source record `us-pl-119-60-s1532-c2a` is recorded."
           }
         ]
       },
@@ -1349,7 +1349,7 @@
             "slots": {
               "record_id": "us-dow-fascsa-listed-affiliates"
             },
-            "label": "No screening against the excluded-source record us-dow-fascsa-listed-affiliates is recorded."
+            "label": "No screening against the excluded-source record `us-dow-fascsa-listed-affiliates` is recorded."
           },
           {
             "kind": "counsel_flag",
@@ -1374,7 +1374,7 @@
             "slots": {
               "record_id": "us-dow-fascsa-listed-affiliates"
             },
-            "label": "No screening against the excluded-source record us-dow-fascsa-listed-affiliates is recorded."
+            "label": "No screening against the excluded-source record `us-dow-fascsa-listed-affiliates` is recorded."
           },
           {
             "kind": "counsel_flag",

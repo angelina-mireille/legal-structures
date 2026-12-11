@@ -161,13 +161,16 @@ def write_pack(tmp_path: Path, rules: list[dict[str, Any]]) -> RulePack:
 
 
 def sections(memo: str) -> dict[str, list[str]]:
-    """The non-blank lines of each rule section, keyed by the id in its "### [id]" heading."""
+    """The statement lines of each rule section, without its sub-headings and blank lines,
+    keyed by the id in its "### [id]" heading."""
     found: dict[str, list[str]] = {}
     current: list[str] | None = None
     for line in memo.split("\n"):
         heading = re.match(r"^### \[([A-Z][A-Z0-9-]+)\] ", line)
         if heading:
             current = found.setdefault(heading.group(1), [])
+        elif line.startswith("#### "):
+            continue
         elif line.startswith("#"):
             current = None
         elif line and current is not None:
@@ -528,6 +531,16 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "RULE_HEADING": "### [{id}] {title}",
     "NOT_IN_EFFECT_HEADING": "## Not in effect on {as_of}",
     "PROPOSED_HEADING": "## Proposed law not assessed",
+    # DS6c3: the headings of a rule section's groups.
+    "HEADING_WARNINGS": "#### Warnings",
+    "HEADING_RESULT": "#### Result",
+    "HEADING_DECISIVE": "#### Decisive facts",
+    "HEADING_OPEN_POINTS": "#### Open points",
+    "HEADING_EXEMPTIONS": "#### Exemptions",
+    "HEADING_NOTES": "#### Notes on the facts",
+    "HEADING_ROUTES": "#### Routes that no fact found true explains",
+    "HEADING_COUNSEL_FLAGS": "#### Counsel flags",
+    "HEADING_SOURCE": "#### Source and dates",
     "RESULT": "- [{id}] Result: {label}. {sentence}",
     "LABEL_APPLIES": "APPLIES",
     "SENTENCE_APPLIES": "On the facts supplied, the conditions of this rule are met.",
@@ -558,28 +571,29 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     ),
     "LABEL_UNSETTLED": "UNSETTLED",
     "SENTENCE_UNSETTLED_DECIDED_DIFFER": (
-        "On the facts supplied, the interpretations of this rule do not all give the same"
-        " result. Each interpretation is listed below with its result, its summary and any"
-        " open points. v0 expresses no view on the questions of interpretation on which the"
-        " summaries differ."
+        "On the facts supplied, the interpretations of this rule do not all give the same result."
+        " The result and summary of each interpretation are listed below, followed by any decisive"
+        " facts and open points for each. v0 expresses no view on the questions of interpretation"
+        " on which the summaries differ."
     ),
     "SENTENCE_UNSETTLED_PARTLY_OPEN": (
         "The facts supplied show, under at least one interpretation of this rule, whether its"
-        " conditions are met. Under at least one other, they are insufficient to assess the"
-        " rule, or the result under that interpretation rests on facts graded only as"
-        " suspected. Each interpretation is listed below with its result, its summary and its"
-        " open points. If the open points are resolved, the interpretations could give the"
-        " same result or different results. If they give different results, v0 expresses no"
-        " view on the questions of interpretation on which the summaries differ."
+        " conditions are met. Under at least one other, they are insufficient to assess the rule,"
+        " or the result under that interpretation rests on facts graded only as suspected. The"
+        " result and summary of each interpretation are listed below, followed by any decisive"
+        " facts and open points for each. If the open points are resolved, the interpretations"
+        " could give the same result or different results. If they give different results, v0"
+        " expresses no view on the questions of interpretation on which the summaries differ."
     ),
     "SENTENCE_UNSETTLED_ALL_OPEN": (
         "The facts supplied do not show, under any interpretation of this rule, whether its"
-        " conditions are met: under each, they are insufficient to assess the rule, or the"
-        " result rests on facts graded only as suspected. The interpretations' results are"
-        " not all the same. Each interpretation is listed below with its result, its summary"
-        " and its open points. If the open points are resolved, the interpretations could"
-        " give the same result or different results. If they give different results, v0"
-        " expresses no view on the questions of interpretation on which the summaries differ."
+        " conditions are met: under each, they are insufficient to assess the rule, or the result"
+        " rests on facts graded only as suspected. The interpretations' results are not all the"
+        " same. The result and summary of each interpretation are listed below, followed by any"
+        " decisive facts and open points for each. If the open points are resolved, the"
+        " interpretations could give the same result or different results. If they give different"
+        " results, v0 expresses no view on the questions of interpretation on which the summaries"
+        " differ."
     ),
     "BASE_UNDER_EXEMPTION": (
         "- [{id}] Without the exemption, the result would be {base_label}: {base_sentence}"
@@ -664,8 +678,8 @@ EXPECTED_TEMPLATES: dict[str, str] = {
         " v0 expresses no view on the legal effect of that guidance."
     ),
     "SOURCE": (
-        "- [{id}] Source: {primary}, {source_url} (source record {source_id})."
-        " Verification: {status}, last checked {last_verified}."
+        "- [{id}] Source: {primary}, {source_url} (source record `{source_id}`). Verification:"
+        " {status}, last checked {last_verified}."
     ),
     "EFFECTIVE": "- [{id}] In effect from {from}. Basis for the dates: {basis}",
     "EFFECTIVE_UNTIL": (
@@ -685,9 +699,9 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "ID_REF": "[{id}]",
     "LIST_SEPARATOR": ", ",
     # DS6c1: used only with a presentation.
-    "PRESENTED_FACT_STATED": "{label} (`{fact}`) ({value}, {grade})",
-    "PRESENTED_FACT_UNKNOWN": "{label} (`{fact}`) (UNKNOWN)",
-    "PRESENTED_FACT_NOT_SUPPLIED": "{label} (`{fact}`) (not supplied)",
+    "PRESENTED_FACT_STATED": "F{n} {label} ({value}, {grade})",
+    "PRESENTED_FACT_UNKNOWN": "F{n} {label} (UNKNOWN)",
+    "PRESENTED_FACT_NOT_SUPPLIED": "F{n} {label} (not supplied)",
     "DECISIVE_ITEM": "- [{id}] Decisive fact (removing it would change the result): {fact}.",
     "INTERPRETATION_DECISIVE_ITEM": (
         "- [{id}] Decisive fact under the {name} interpretation (removing it would change its"
@@ -706,18 +720,36 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "NOTE_FACT_GAP": "- [{id}] Gap in the facts (not an open question of law). {label}",
     "NOTE_FLAG_FACT": "- [{id}] Fact named in a counsel flag below: {fact}.",
     "NOTE_COUNSEL_FLAG": "- [{id}] Counsel flag {flag_id}, for {facts}: {text}",
-    "ROUTE": "- [{id}] Route to {target} that no fact found true explains: {route}.",
     "ROUTES_NONE": "- [{id}] Routes to {target} that no fact found true explains: none.",
-    "ROUTES_TRUNCATED": (
+    "ROUTES_LISTED": (
+        "- [{id}] Routes to {target} that no fact found true explains: {n}, listed at the end of"
+        " regime {regime}."
+    ),
+    "ROUTES_LISTED_TRUNCATED": (
         "- [{id}] Routes to {target} that no fact found true explains: v0 stopped after {max}"
-        " routes; others may exist."
+        " routes, which are listed at the end of regime {regime}; others may exist."
+    ),
+    "REGIME_ROUTES_HEADING": "### Regime {regime}: routes that no fact found true explains",
+    "REGIME_ROUTE": "- Route to {target} that no fact found true explains: {route}.",
+    "REGIME_ROUTES_TRUNCATED": (
+        "- Routes to {target} that no fact found true explains: v0 stopped after {max} routes;"
+        " others may exist."
     ),
     "ROUTE_TARGET": "{role_label} (excluded-source record `{record_id}`)",
     "LINK_RECORDED": "{a} -[{label}]-> {b}",
     "LINK_AGAINST": "{a} <-[{label}]- {b}",
     "LINK_MEANS": '{kind}: "{means}"',
     "LINK_THROUGH": "{label}; through {ids}",
-    "FACT_ID": "`{fact}`",
+    # DS6c3: fact numbers and the facts list.
+    "FACT_NUMBER": "F{n}",
+    "FACTS_LIST_HEADING": "## Facts referred to in this memo",
+    "FACTS_LIST_INTRO": (
+        "Fact numbers are used only in this memo. The JSON output identifies each fact by the"
+        " identifier shown in backticks."
+    ),
+    "FACTS_LIST_STATED": "- F{n} {label} ({value}, {grade}): `{fact}`.",
+    "FACTS_LIST_UNKNOWN": "- F{n} {label} (UNKNOWN): `{fact}`.",
+    "FACTS_LIST_NOT_SUPPLIED": "- F{n} {label} (not supplied): `{fact}`.",
 }
 
 
@@ -777,24 +809,75 @@ BOILERPLATE = (
 )
 NOT_IN_EFFECT_HEADING = "## Not in effect on 2026-06-01"
 PROPOSED_HEADING = "## Proposed law not assessed"
+# The headings of a rule section's groups, in order (DS6c3).
+SUB_HEADINGS = (
+    "#### Warnings",
+    "#### Result",
+    "#### Decisive facts",
+    "#### Open points",
+    "#### Exemptions",
+    "#### Notes on the facts",
+    "#### Routes that no fact found true explains",
+    "#### Counsel flags",
+    "#### Source and dates",
+)
+
+# The regime route list: its heading, one line per route, and the line of a cut-off role.
+REGIME_ROUTES_HEADING = re.compile(
+    r"^### Regime ([A-Z][A-Z0-9-]+): routes that no fact found true explains$"
+)
+REGIME_ROUTES_LINE = re.compile(
+    r"^- (?:Route to \S.* \(excluded-source record `[^`]+`\) that no fact found true explains: \S.*"
+    r"|Routes to \S.* \(excluded-source record `[^`]+`\) that no fact found true explains:"
+    r" v0 stopped after [0-9]+ routes; others may exist)\.$"
+)
+FACTS_LIST_HEADING = "## Facts referred to in this memo"
+FACTS_LIST_INTRO = (
+    "Fact numbers are used only in this memo. The JSON output identifies each fact by the"
+    " identifier shown in backticks."
+)
+# One facts-list line: number, label, value and grade, "(UNKNOWN)" or "(not supplied)", id.
+FACTS_LIST_LINE = re.compile(
+    r"^- F[1-9][0-9]* \S.* \((?:(?:TRUE|FALSE), [a-z]+|UNKNOWN|not supplied)\): `[a-z0-9_.]+`\.$"
+)
 
 
 def check_rule_ids(memo: str, not_in_effect: list[str], excluded: list[str]) -> None:
-    """Every non-blank line is boilerplate, a rule heading, or starts with its rule's id."""
+    """Every non-blank line is boilerplate, a rule heading, a sub-heading inside a rule
+    section, a line of a regime route list or of the facts list, or starts with its rule's
+    id (D21, amended in DS6c3)."""
+    regime: str | None = None
+    in_routes = False  # inside a regime route list
     current: str | None = None
     listed: list[str] | None = None
+    facts_line = 0  # the line of the facts list expected next; 0 outside it
     for line in memo.split("\n"):
         if not line or any(p.match(line) for p in BOILERPLATE):
             if line.startswith("## Regime "):
-                current, listed = None, None
+                current, listed, in_routes = None, None, False
+                regime = line.removeprefix("## Regime ")
             continue
         heading = re.match(r"^### \[([A-Z][A-Z0-9-]+)\] \S", line)
         if heading:
-            current, listed = heading.group(1), None
+            current, listed, in_routes = heading.group(1), None, False
+        elif routes := REGIME_ROUTES_HEADING.match(line):
+            assert routes.group(1) == regime, line
+            current, listed, in_routes = None, None, True
+        elif line.startswith("#### "):
+            assert current is not None and line in SUB_HEADINGS, line
         elif line == NOT_IN_EFFECT_HEADING:
-            current, listed = None, not_in_effect
+            current, listed, in_routes = None, not_in_effect, False
         elif line == PROPOSED_HEADING:
-            current, listed = None, excluded
+            current, listed, in_routes = None, excluded, False
+        elif line == FACTS_LIST_HEADING:
+            current, listed, in_routes, facts_line = None, None, False, 1
+        elif in_routes:
+            assert REGIME_ROUTES_LINE.match(line), line
+        elif facts_line == 1:
+            assert line == FACTS_LIST_INTRO, line
+            facts_line = 2
+        elif facts_line == 2:
+            assert FACTS_LIST_LINE.match(line), line
         elif listed is not None:
             match = re.match(r"^- \[([A-Z][A-Z0-9-]+)\] ", line)
             assert match and match.group(1) in listed, line
@@ -875,31 +958,33 @@ VALID_COMBINATIONS = [
         (Outcome.UNSETTLED, None, None, UnsettledBasis.DECIDED_DIFFER),
         "UNSETTLED",
         "On the facts supplied, the interpretations of this rule do not all give the same"
-        " result. Each interpretation is listed below with its result, its summary and any"
-        " open points. v0 expresses no view on the questions of interpretation on which the"
-        " summaries differ.",
+        " result. The result and summary of each interpretation are listed below, followed by"
+        " any decisive facts and open points for each. v0 expresses no view on the questions of"
+        " interpretation on which the summaries differ.",
     ),
     (
         (Outcome.UNSETTLED, None, None, UnsettledBasis.PARTLY_OPEN),
         "UNSETTLED",
         "The facts supplied show, under at least one interpretation of this rule, whether its"
         " conditions are met. Under at least one other, they are insufficient to assess the"
-        " rule, or the result under that interpretation rests on facts graded only as"
-        " suspected. Each interpretation is listed below with its result, its summary and its"
-        " open points. If the open points are resolved, the interpretations could give the"
-        " same result or different results. If they give different results, v0 expresses no"
-        " view on the questions of interpretation on which the summaries differ.",
+        " rule, or the result under that interpretation rests on facts graded only as suspected."
+        " The result and summary of each interpretation are listed below, followed by any"
+        " decisive facts and open points for each. If the open points are resolved, the"
+        " interpretations could give the same result or different results. If they give"
+        " different results, v0 expresses no view on the questions of interpretation on which"
+        " the summaries differ.",
     ),
     (
         (Outcome.UNSETTLED, None, None, UnsettledBasis.ALL_OPEN),
         "UNSETTLED",
         "The facts supplied do not show, under any interpretation of this rule, whether its"
         " conditions are met: under each, they are insufficient to assess the rule, or the"
-        " result rests on facts graded only as suspected. The interpretations' results are"
-        " not all the same. Each interpretation is listed below with its result, its summary"
-        " and its open points. If the open points are resolved, the interpretations could"
-        " give the same result or different results. If they give different results, v0"
-        " expresses no view on the questions of interpretation on which the summaries differ.",
+        " result rests on facts graded only as suspected. The interpretations' results are not"
+        " all the same. The result and summary of each interpretation are listed below, followed"
+        " by any decisive facts and open points for each. If the open points are resolved, the"
+        " interpretations could give the same result or different results. If they give"
+        " different results, v0 expresses no view on the questions of interpretation on which"
+        " the summaries differ.",
     ),
 ]
 
@@ -1589,7 +1674,7 @@ def pres_sections(tmp_path: Path) -> dict[str, list[str]]:
 
 
 SOURCE_LINE = (
-    "Source: Test Source s. 1, https://example.org/test-source-1 (source record test-source-1)."
+    "Source: Test Source s. 1, https://example.org/test-source-1 (source record `test-source-1`)."
     " Verification: verified, last checked 2026-11-01."
 )
 EFFECTIVE_LINE = "In effect from 2026-01-01. Basis for the dates: synthetic test fixture."
@@ -1604,30 +1689,38 @@ def prefixed(rule_id: str, lines: list[str]) -> list[str]:
 
 
 def test_presented_section_with_notes_flags_and_routes(tmp_path: Path) -> None:
-    """Decisive facts one per line; the notes block (path with recorded and against links,
+    """Decisive facts one per line; the notes (path with recorded and against links,
     quoted means with a comma, through ids; match basis; legal gap); a static flag on two
-    facts printed once naming both; the route report; then the rule-level flag."""
-    assert pres_sections(tmp_path)["TEST-PRES-001"] == prefixed(
+    facts printed once naming both, after the route report; then the rule-level flag. The
+    routes themselves print in the regime's list, after its last rule section (DS6c3)."""
+    memo = render_memo(*pres_case(tmp_path), presentation=pres_presentation())
+    _, found, rest = memo.partition(
+        "\n### Regime TEST: routes that no fact found true explains\n\n"
+    )
+    assert found and "### [" not in rest
+    assert rest.split("\n")[:2] == [
+        f"- Route to {G1} that no fact found true explains: syn-app -[funds; through syn-x,"
+        " syn-y]-> syn-src.",
+        f"- Route to {G1} that no fact found true explains: syn-app <-[owns]- syn-src.",
+    ]
+    assert sections(memo)["TEST-PRES-001"] == prefixed(
         "TEST-PRES-001",
         [
             "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
-            "Decisive fact (removing it would change the result): Label A (`test.pa`)"
+            "Decisive fact (removing it would change the result): F1 Label A (TRUE, verified).",
+            "Decisive fact (removing it would change the result): F2 Label B (TRUE, verified).",
+            "Decisive fact (removing it would change the result): F3 Binding label"
             " (TRUE, verified).",
-            "Decisive fact (removing it would change the result): Label B (`test.pb`)"
-            " (TRUE, verified).",
-            "Decisive fact (removing it would change the result): Binding label"
-            " (`test.pbind`) (TRUE, verified).",
-            "Notes for Label A (`test.pa`) (TRUE, verified):",
+            "Notes for F1:",
             'Path (2 links): syn-app -[supports: "board seat, loan"; through syn-mid]-> syn-dev'
             ' <-[controls: "voting agreement"]- syn-parent.',
-            "Match basis for `test.pa`: printed name.",
-            "Notes for Label B (`test.pb`) (TRUE, verified):",
+            "Match basis for F1: printed name.",
+            "Notes for F2:",
             "Open question of law (not a gap in the facts). Not resolved: a synthetic open"
             " question.",
-            "Counsel flag static_one, for `test.pa`, `test.pb`: Synthetic static flag text.",
-            f"Route to {G1} that no fact found true explains: syn-app -[funds; through syn-x,"
-            " syn-y]-> syn-src.",
-            f"Route to {G1} that no fact found true explains: syn-app <-[owns]- syn-src.",
+            f"Routes to {G1} that no fact found true explains: 2, listed at the end of regime"
+            " TEST.",
+            "Counsel flag static_one, for F1, F2: Synthetic static flag text.",
             "Counsel flag rule_flag: Synthetic rule-level flag.",
             SOURCE_LINE,
             EFFECTIVE_LINE,
@@ -1637,22 +1730,20 @@ def test_presented_section_with_notes_flags_and_routes(tmp_path: Path) -> None:
 
 def test_presented_read_fact_gets_notes(tmp_path: Path) -> None:
     """test.pd is read (FALSE) but not printed: it still gets its notes (rests on, fact gap,
-    flag; evidence is JSON only); the truncated route report follows."""
+    flag; evidence is JSON only); the truncated route report comes before the flag."""
     assert pres_sections(tmp_path)["TEST-PRES-002"] == prefixed(
         "TEST-PRES-002",
         [
             "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
-            "Decisive fact (removing it would change the result): Label C (`test.pc`)"
-            " (TRUE, documented).",
-            "Notes for Label C (`test.pc`) (TRUE, documented):",
+            "Decisive fact (removing it would change the result): F4 Label C (TRUE, documented).",
+            "Notes for F4:",
             "Path (1 link): syn-app -[developed_by]-> syn-dev.",
-            "Notes for Label D (`test.pd`) (FALSE, verified):",
+            "Notes for F5 Label D (FALSE, verified):",
             "Rests on: Group two (excluded-source record `rec-2`).",
             "Gap in the facts (not an open question of law). Synthetic fact gap label.",
-            "Counsel flag situational_one, for `test.pd`: Synthetic situational flag text.",
-            f"Route to {G2} that no fact found true explains: syn-app -[uses_code_from]-> syn-lib.",
-            f"Routes to {G2} that no fact found true explains: v0 stopped after 20 routes;"
-            " others may exist.",
+            f"Routes to {G2} that no fact found true explains: v0 stopped after 20 routes, which"
+            " are listed at the end of regime TEST; others may exist.",
+            "Counsel flag situational_one, for F5: Synthetic situational flag text.",
             SOURCE_LINE,
             EFFECTIVE_LINE,
         ],
@@ -1667,7 +1758,7 @@ def test_presented_unknown_fact_no_notes_block_routes_none(tmp_path: Path) -> No
         [
             "Result: INSUFFICIENT_FACTS. The facts supplied are insufficient to assess this"
             " rule. The open points are listed below.",
-            "Missing fact: Label E (`test.pe`) (UNKNOWN).",
+            "Missing fact: F6 Label E (UNKNOWN).",
             f"Routes to {G3} that no fact found true explains: none.",
             SOURCE_LINE,
             EFFECTIVE_LINE,
@@ -1682,7 +1773,7 @@ def test_presented_not_supplied_fact_has_a_label(tmp_path: Path) -> None:
         [
             "Result: INSUFFICIENT_FACTS. The facts supplied are insufficient to assess this"
             " rule. The open points are listed below.",
-            "Missing fact: Label F (`test.pf`) (not supplied).",
+            "Missing fact: F7 Label F (not supplied).",
             SOURCE_LINE,
             EFFECTIVE_LINE,
         ],
@@ -1695,13 +1786,13 @@ def test_presented_interpretation_and_confirm_items(tmp_path: Path) -> None:
     found = pres_sections(tmp_path)
     assert (
         "- [TEST-PRES-005] Decisive fact under the narrow interpretation (removing it would"
-        " change its result): Label G (`test.pg`) (TRUE, verified)."
+        " change its result): F8 Label G (TRUE, verified)."
     ) in found["TEST-PRES-005"]
     assert (
-        "- [TEST-PRES-005] Fact to confirm under the broad interpretation: Label H (`test.ph`)"
+        "- [TEST-PRES-005] Fact to confirm under the broad interpretation: F9 Label H"
         " (TRUE, suspected)."
     ) in found["TEST-PRES-005"]
-    assert ("- [TEST-PRES-006] Fact to confirm: Label I (`test.pi`) (TRUE, suspected).") in found[
+    assert ("- [TEST-PRES-006] Fact to confirm: F10 Label I (TRUE, suspected).") in found[
         "TEST-PRES-006"
     ]
 
@@ -1714,12 +1805,10 @@ def test_presented_flag_only_facts_get_a_line(tmp_path: Path) -> None:
         "TEST-PRES-007",
         [
             "Result: APPLIES. On the facts supplied, the conditions of this rule are met.",
-            "Decisive fact (removing it would change the result): Label J (`test.pj`)"
-            " (TRUE, verified).",
-            "Fact named in a counsel flag below: Label L (`test.pl`) (FALSE, verified).",
-            "Fact named in a counsel flag below: Label K (`test.pk`) (FALSE, verified).",
-            "Counsel flag static_one, for `test.pj`, `test.pl`, `test.pk`: Synthetic static"
-            " flag text.",
+            "Decisive fact (removing it would change the result): F11 Label J (TRUE, verified).",
+            "Fact named in a counsel flag below: F12 Label L (FALSE, verified).",
+            "Fact named in a counsel flag below: F13 Label K (FALSE, verified).",
+            "Counsel flag static_one, for F11, F12, F13: Synthetic static flag text.",
             SOURCE_LINE,
             EFFECTIVE_LINE,
         ],
@@ -1865,15 +1954,23 @@ PRESENTED_TEMPLATES = (
     "NOTE_FACT_GAP",
     "NOTE_FLAG_FACT",
     "NOTE_COUNSEL_FLAG",
-    "ROUTE",
     "ROUTES_NONE",
-    "ROUTES_TRUNCATED",
+    "ROUTES_LISTED",
+    "ROUTES_LISTED_TRUNCATED",
+    "REGIME_ROUTES_HEADING",
+    "REGIME_ROUTE",
+    "REGIME_ROUTES_TRUNCATED",
     "ROUTE_TARGET",
     "LINK_RECORDED",
     "LINK_AGAINST",
     "LINK_MEANS",
     "LINK_THROUGH",
-    "FACT_ID",
+    "FACT_NUMBER",
+    "FACTS_LIST_HEADING",
+    "FACTS_LIST_INTRO",
+    "FACTS_LIST_STATED",
+    "FACTS_LIST_UNKNOWN",
+    "FACTS_LIST_NOT_SUPPLIED",
 )
 PRESENTED_MEMOS = ("memo_presented.md", "product_x_dhs_memo.md", "product_x_eu_memo.md")
 PRESENTED_SNAPSHOTS = (
@@ -1945,19 +2042,22 @@ def test_presented_snapshots_name_no_source(name: str) -> None:
 
 @pytest.mark.parametrize("name", ("memo_presented.md", "product_x_dhs_memo.md"))
 def test_presented_not_supplied_lines_print_labels(name: str) -> None:
-    """Every "(not supplied)" line of the snapshot prints a label before the id in backticks."""
+    """Every "(not supplied)" line of the snapshot prints the fact's number and label: in a
+    rule section with no id, in the facts list with the id in backticks after it (DS6c3)."""
     memo = (SNAPSHOTS / name).read_text(encoding="utf-8")
     lines = [line for line in memo.split("\n") if "(not supplied)" in line]
     assert lines
     for line in lines:
         assert re.fullmatch(
-            r"- \[[A-Z0-9-]+\] [^`]+: [^`]+ \(`[a-z0-9_.]+`\) \(not supplied\)\.", line
+            r"(?:- \[[A-Z0-9-]+\] [^`]+: F\d+ [^`]+ \(not supplied\)"
+            r"|- F\d+ [^`]+ \(not supplied\): `[a-z0-9_.]+`)\.",
+            line,
         ), line
 
 
-# (memo, fact ids named in its fact-level counsel-flag lines); the EU run has no such flag.
+# (memo, fact numbers named in its fact-level counsel-flag lines); the EU run has no such flag.
 FLAG_FACT_MENTIONS = (
-    ("memo_presented.md", 38),
+    ("memo_presented.md", 40),
     ("product_x_dhs_memo.md", 18),
     ("product_x_eu_memo.md", 0),
 )
@@ -1965,20 +2065,20 @@ FLAG_FACT_MENTIONS = (
 
 @pytest.mark.parametrize(("name", "mentions"), FLAG_FACT_MENTIONS)
 def test_every_fact_named_in_a_counsel_flag_is_presented(name: str, mentions: int) -> None:
-    """Every fact id a counsel-flag line names appears in presented form, "(`<id>`)", on some
-    line of the same rule section."""
+    """Every fact number a counsel-flag line names appears in numbered form, "F<n> <label>
+    (<value>", on some line of the same rule section."""
     memo = (SNAPSHOTS / name).read_text(encoding="utf-8")
     named = [
         (rule_id, fact, lines)
         for rule_id, lines in sections(memo).items()
         for line in lines
-        if (flag := re.match(r"- \[[A-Z0-9-]+\] Counsel flag \w+, for (`[^:]+`): ", line))
-        for fact in re.findall(r"`([^`]+)`", flag.group(1))
+        if (flag := re.match(r"- \[[A-Z0-9-]+\] Counsel flag \w+, for (F[^:]+): ", line))
+        for fact in flag.group(1).split(", ")
     ]
     assert len(named) == mentions
     unlabelled = [
         (rule_id, fact)
         for rule_id, fact, lines in named
-        if not any(f"(`{fact}`)" in line for line in lines)
+        if not any(re.search(rf"\b{fact} [^:]+ \([A-Z]", line) for line in lines)
     ]
     assert unlabelled == []

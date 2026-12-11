@@ -8,17 +8,29 @@ Regimes are shown side by side. This memo draws no conclusion across regimes.
 
 ### [EU-AIA-GPAI-PARA60] Commission GPAI guidelines, indicative criterion for a downstream modifier becoming provider (para 60, with para 61)
 
+#### Result
+
 - [EU-AIA-GPAI-PARA60] Result: DOES_NOT_APPLY (TEST_NOT_MET). On the facts supplied, the conditions of this rule are not met.
+- [EU-AIA-GPAI-PARA60] This rule is based on guidance that describes itself as not binding. v0 expresses no view on the legal effect of that guidance.
 - [EU-AIA-GPAI-PARA60] Every interpretation of this rule gives this result.
 - [EU-AIA-GPAI-PARA60] Summary of the narrow interpretation: A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider, if either controls the other, or if a third entity controls both.
 - [EU-AIA-GPAI-PARA60] Summary of the broad interpretation: A downstream modifier is not 'distinct from the original provider and not acting on its behalf' if it is the same entity as the original provider. That either controls the other, or that a third entity controls both, does not by itself take it outside paragraph 57.
-- [EU-AIA-GPAI-PARA60] Decisive fact (removing it would change the result): Modification's training compute over a third of the original model's (`model.modification_compute_over_one_third_original`) (FALSE, documented).
-- [EU-AIA-GPAI-PARA60] Notes for Modification's training compute over a third of the original model's (`model.modification_compute_over_one_third_original`) (FALSE, documented):
+
+#### Decisive facts
+
+- [EU-AIA-GPAI-PARA60] Decisive fact (removing it would change the result): F1 Modification's training compute over a third of the original model's (FALSE, documented).
+
+#### Notes on the facts
+
+- [EU-AIA-GPAI-PARA60] Notes for F1:
 - [EU-AIA-GPAI-PARA60] Path (1 link): component-m -[derived_from]-> base-b.
-- [EU-AIA-GPAI-PARA60] Notes for Modification's training compute over a third of 10^25 FLOP (replacement threshold, original model with systemic risk) (`model.modification_compute_over_one_third_high_impact_threshold`) (FALSE, documented):
+- [EU-AIA-GPAI-PARA60] Notes for F2 Modification's training compute over a third of 10^25 FLOP (replacement threshold, original model with systemic risk) (FALSE, documented):
 - [EU-AIA-GPAI-PARA60] Path (1 link): component-m -[derived_from]-> base-b.
-- [EU-AIA-GPAI-PARA60] Notes for Modification's training compute over a third of 10^23 FLOP (replacement threshold, original model without systemic risk) (`model.modification_compute_over_one_third_general_purpose_threshold`) (FALSE, documented):
+- [EU-AIA-GPAI-PARA60] Notes for F3 Modification's training compute over a third of 10^23 FLOP (replacement threshold, original model without systemic risk) (FALSE, documented):
 - [EU-AIA-GPAI-PARA60] Path (1 link): component-m -[derived_from]-> base-b.
+
+#### Counsel flags
+
 - [EU-AIA-GPAI-PARA60] Counsel flag guidance_not_binding: Paragraph 9 of the guidelines (C(2025) 7719 final) states that the guidelines "are not binding for providers of general-purpose AI models" and that "an authoritative interpretation of the AI Act may only be given by the Court of Justice of the European Union". Paragraph 7 states that, under Article 96(1) of the AI Act, the Commission must develop guidelines on the practical implementation of the AI Act. v0 reports whether the indicative criterion in paragraphs 60 and 61 is met, and expresses no view on the legal effect of the guidelines.
 - [EU-AIA-GPAI-PARA60] Counsel flag criterion_not_test: Paragraph 59 of the guidelines states that the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model "only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk". Paragraph 60 sets out "an indicative criterion" for when a downstream modifier is considered to be the provider. v0 reports only whether that criterion is met, and does not assess whether a modification leads to a significant change. v0 expresses no view on whether a modifier that meets the criterion becomes the provider of the modified model, or on which obligations then apply.
 - [EU-AIA-GPAI-PARA60] Counsel flag fallback_comparison: Under paragraph 60 of the guidelines, the criterion is that the training compute used for the modification is "greater than a third of the training compute of the original model". Paragraph 61 states that, in the cases it describes, "the threshold should be replaced" with a third of 10^25 FLOP or a third of 10^23 FLOP (the replacement threshold), and does not restate the comparison. v0 treats the modification as meeting the criterion under paragraph 61 only if the training compute used for the modification is greater than the replacement threshold. This is an interpretation, not a conclusion.
@@ -29,6 +41,16 @@ Regimes are shown side by side. This memo draws no conclusion across regimes.
 - [EU-AIA-GPAI-PARA60] Counsel flag gpai_model_convention: Paragraph 60 of the guidelines concerns a downstream modifier of a general-purpose AI model. Article 3(63) of the AI Act defines a "general-purpose AI model", and paragraph 17 of the guidelines sets out "an indicative criterion for a model to be considered a general-purpose AI model". v0 treats the original model, and a model derived from it, as general-purpose AI models, and does not assess whether either meets that definition or that criterion. This is a modelling convention, not a conclusion.
 - [EU-AIA-GPAI-PARA60] Counsel flag downstream_modifier: Paragraph 57 of the guidelines refers to downstream actors "distinct from the original provider and not acting on its behalf" that may modify a general-purpose AI model. Footnote 13 states: "Whether it is the original provider or a downstream actor who modifies the general-purpose AI model must be assessed on a case-by-case basis." It adds: "An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API." v0 does not make that case-by-case assessment, and does not assess who controls a model's weights. Instead, as a modelling convention, v0 treats the developer of the modified model as the downstream modifier, and the developer of the original model as the original provider. If either model is recorded as provided by an entity other than its developer, v0 does not assess which of them is the provider, and treats whether the downstream modifier is within paragraph 57 as unknown. Otherwise, under both interpretations, v0 treats the downstream modifier as within paragraph 57 only if the developers of both models are fully recorded, each model has a single developer, and the two developers are different entities. Under the narrow interpretation, v0 also treats the downstream modifier as outside paragraph 57 if the two developers are linked by recorded control: that is, if recorded control relationships show that either controls the other or that a third entity controls both. Ownership without recorded control does not link them. Under the narrow interpretation, v0 treats the downstream modifier as within paragraph 57 only if the controllers of both developers are also fully recorded. Under the broad interpretation, a recorded control relationship does not take the downstream modifier outside paragraph 57. v0 does not otherwise assess whether the downstream modifier acts on the original provider's behalf. v0 expresses no view on whether a recorded control relationship takes a downstream modifier outside paragraph 57.
 - [EU-AIA-GPAI-PARA60] Counsel flag timing_111_3: Article 111(3) of the AI Act requires providers of general-purpose AI models "placed on the market before 2 August 2025" to take the necessary steps to comply with the obligations laid down in the AI Act "by 2 August 2027". v0 does not assess whether or when the original model or the modified model was placed on the market, and expresses no view on whether Article 111(3) applies.
-- [EU-AIA-GPAI-PARA60] This rule is based on guidance that describes itself as not binding. v0 expresses no view on the legal effect of that guidance.
-- [EU-AIA-GPAI-PARA60] Source: Commission GPAI guidelines, C(2025) 7719 final, paras 60 and 61 (p. 17), https://ec.europa.eu/newsroom/dae/redirection/document/118340 (source record ec-gpai-guidelines-en). Verification: verified, last checked 2026-12-07.
+
+#### Source and dates
+
+- [EU-AIA-GPAI-PARA60] Source: Commission GPAI guidelines, C(2025) 7719 final, paras 60 and 61 (p. 17), https://ec.europa.eu/newsroom/dae/redirection/document/118340 (source record `ec-gpai-guidelines-en`). Verification: verified, last checked 2026-12-07.
 - [EU-AIA-GPAI-PARA60] In effect from 2025-11-19. Basis for the dates: The text applied is the Commission's guidelines dated 19 November 2025, C(2025) 7719 final. A communication dated 18 July 2025, C(2025) 5045 final, approved the content of the draft guidelines. Under Article 113, third paragraph, point (b), of Regulation (EU) 2024/1689 (the AI Act), Chapter V, on general-purpose AI models, applies from 2 August 2025. A search of EUR-Lex on 6 December 2026 found no publication of the guidelines in the Official Journal. v0 applies the rule from 19 November 2025, the date of the guidelines, records no publication date, and sets no end date. This is a modelling convention, not a conclusion. v0 expresses no view on whether the content approved on 18 July 2025 applied before 19 November 2025.
+
+## Facts referred to in this memo
+
+Fact numbers are used only in this memo. The JSON output identifies each fact by the identifier shown in backticks.
+
+- F1 Modification's training compute over a third of the original model's (FALSE, documented): `model.modification_compute_over_one_third_original`.
+- F2 Modification's training compute over a third of 10^25 FLOP (replacement threshold, original model with systemic risk) (FALSE, documented): `model.modification_compute_over_one_third_high_impact_threshold`.
+- F3 Modification's training compute over a third of 10^23 FLOP (replacement threshold, original model without systemic risk) (FALSE, documented): `model.modification_compute_over_one_third_general_purpose_threshold`.

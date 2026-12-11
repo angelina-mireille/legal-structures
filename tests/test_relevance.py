@@ -166,10 +166,13 @@ def missing(name: str) -> Question:
 
 
 def section(memo: str, rule_id: str) -> list[str]:
-    """The non-blank lines of the "### [rule_id]" section of a memo."""
+    """The statement lines of the "### [rule_id]" section of a memo, without its
+    sub-headings and blank lines."""
     found: list[str] = []
     inside = False
     for line in memo.split("\n"):
+        if line.startswith("#### "):
+            continue
         if line.startswith("#"):
             inside = line.startswith(f"### [{rule_id}] ")
         elif line and inside:

@@ -60,6 +60,12 @@ FACT_GAP_LABELS: Final[dict[str, str]] = {
     ),
 }
 
+# The printed slots whose values are ids (DS6c3): fact_gap_text prints each id in backticks.
+# scope, basis, percent and threshold are not ids.
+FACT_GAP_ID_SLOTS: Final[frozenset[str]] = frozenset(
+    {"node", "record_id", "screening_id", "setting_id", "holder", "holders", "developer"}
+)
+
 # Legal-gap code (D126) -> its label (approved 2 December 2026).
 LEGAL_GAP_LABELS: Final[dict[str, str]] = {
     "indirect_stake_method_not_stated": (
@@ -91,9 +97,10 @@ def _join(values: tuple[str, ...]) -> str:
 def fact_gap_text(code: str, slots: Mapping[str, str | tuple[str, ...]]) -> str:
     """The code's label with its printed slots filled.
 
-    A tuple value is joined (_join). For screening_basis_not_checked, basis prints its
-    MATCH_BASIS_LABELS entry. Raises ValueError for an unknown code, a missing printed or
-    unprinted slot, or an unknown slot. EU codes take an empty mapping.
+    Each id of an id slot (FACT_GAP_ID_SLOTS) is in backticks. A tuple value is joined
+    (_join). For screening_basis_not_checked, basis prints its MATCH_BASIS_LABELS entry.
+    Raises ValueError for an unknown code, a missing printed or unprinted slot, or an unknown
+    slot. EU codes take an empty mapping.
     """
     if code not in ALL_FACT_GAP_SLOTS:
         raise ValueError(f"unknown fact-gap code {code}")
@@ -109,7 +116,10 @@ def fact_gap_text(code: str, slots: Mapping[str, str | tuple[str, ...]]) -> str:
     values: dict[str, str] = {}
     for name in printed:
         value = slots[name]
-        text = _join(value) if isinstance(value, tuple) else value
+        parts = value if isinstance(value, tuple) else (value,)
+        if name in FACT_GAP_ID_SLOTS:
+            parts = tuple(f"`{part}`" for part in parts)
+        text = _join(parts)
         if code == "screening_basis_not_checked" and name == "basis":
             text = MATCH_BASIS_LABELS[text]
         values[name] = text
