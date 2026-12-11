@@ -991,12 +991,11 @@ Quote convention: each quote block is the entry's Text field copied character fo
 - Open points:
   - Para 59 states that the Commission considers a downstream modifier to become the provider of the modified general-purpose AI model "only if the modification leads to a significant change in the model’s generality, capabilities, or systemic risk". Para 60 sets out "an indicative criterion" for when a downstream modifier is considered to be the provider. v0 builds only that criterion, as EU-AIA-GPAI-PARA60, does not assess the para 59 test, and expresses no view on whether a given modification leads to a significant change.
 
-## Known regimes without public text
+## Known regimes not built in v0
 
-Listed under D39. These are not rule files: a rule needs a source record and a quote hash.
+Listed under D39. These are not rule files: v0 builds a rule only from a source record and a quote hash. Each row gives the regime's status, its sources and the searches behind it, with their dates.
 
-| Regime | Status | Reported by (secondary source) | Next step |
-|---|---|---|---|
-| DNI order | text not public. Statutory basis: P.L. 119-60 s. 6604 (50 U.S.C. 3334m note), extract in notes/b1-extracts.md. Search 2026-11-30 (web; ODNI policy pages) found no public text of the DNI's s. 6604 standards and guidelines or of a DNI order; absence is not proof | not yet identified (reportedly listed on SAM.gov without text) | pending task E; re-check before publishing |
-| DoD guidance under P.L. 119-60 s. 1532(a)(2) | No guidance identified. Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a covered artificial intelligence company that the Secretary determines poses a risk to national security; section 1532(a)(3)(B) bars contractor use only if such guidance is issued. A web search on 2026-12-01 found no such guidance; absence is not proof. Extracts in notes/b1-extracts.md | none identified | pending task G; re-check before publishing; build in v0.1 if guidance is found |
-| Further DHS order | text not public | CRS IF13336, 27 Oct 2026 | pending task E |
+| Regime | Status | Source | Searches | Note |
+|---|---|---|---|---|
+| DNI FASCSA order (SAM.gov record) | text public, not built | SAM.gov exclusion record, Excluding Agency field "OFFICE OF THE DIRECTOR OF NATIONAL INTELLIGENCE", Active Date field "Oct 16, 2026" (source record `sam-dni-exclusion-2026-12-09`). Secondary: CRS IF13336, "Removing PRC Artificial Intelligence Models from Federal Agencies", version of 27 October 2026. | SAM.gov exclusions search (keyword "FASCSA", active records), 9 December 2026, without sign-in. | The DNI SAM.gov record states that the order is issued under "FASCSA, 41 U.S.C. § 1323(c)(5)(A)". P.L. 119-60 s. 6604 is recorded elsewhere in v0's notes (no rule in v0; task E). The DNI SAM.gov record does not refer to it. The DNI SAM.gov record gives no title, date of signature or number for the order. |
+| DoD guidance under P.L. 119-60 s. 1532(a)(2) | none found | none | Searches on 1 December 2026 and 9 December 2026 (Federal Register; defense.gov, war.gov and acq.osd.mil) found no guidance under s. 1532(a)(2); absence is not proof. | Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a "covered artificial intelligence company" that the Secretary determines poses a risk to national security. Section 1532(a)(3)(B) bars contractor use of that artificial intelligence only if the Secretary issues that guidance. The s. 1532 rules carry the counsel flag discretionary_limb. |

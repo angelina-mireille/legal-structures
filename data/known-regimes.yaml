@@ -1,0 +1,12 @@
+regimes:
+  - regime: "DNI FASCSA order (SAM.gov record)"
+    status: "text public, not built"
+    source: "SAM.gov exclusion record, Excluding Agency field \"OFFICE OF THE DIRECTOR OF NATIONAL INTELLIGENCE\", Active Date field \"Oct 16, 2026\" (source record `sam-dni-exclusion-2026-12-09`). Secondary: CRS IF13336, \"Removing PRC Artificial Intelligence Models from Federal Agencies\", version of 27 October 2026."
+    source_record: sam-dni-exclusion-2026-12-09
+    searches: "SAM.gov exclusions search (keyword \"FASCSA\", active records), 9 December 2026, without sign-in."
+    note: "The DNI SAM.gov record states that the order is issued under \"FASCSA, 41 U.S.C. § 1323(c)(5)(A)\". P.L. 119-60 s. 6604 is recorded elsewhere in v0's notes (no rule in v0; task E). The DNI SAM.gov record does not refer to it. The DNI SAM.gov record gives no title, date of signature or number for the order."
+  - regime: "DoD guidance under P.L. 119-60 s. 1532(a)(2)"
+    status: "none found"
+    source: "none"
+    searches: "Searches on 1 December 2026 and 9 December 2026 (Federal Register; defense.gov, war.gov and acq.osd.mil) found no guidance under s. 1532(a)(2); absence is not proof."
+    note: "Section 1532(a)(2) requires the Secretary of Defense to consider issuing guidance to exclude and remove artificial intelligence developed by a \"covered artificial intelligence company\" that the Secretary determines poses a risk to national security. Section 1532(a)(3)(B) bars contractor use of that artificial intelligence only if the Secretary issues that guidance. The s. 1532 rules carry the counsel flag discretionary_limb."

@@ -1,8 +1,9 @@
-"""No source names in code: rule code and scripts never name an excluded source.
+"""No source names in code or data: no scanned file names an excluded source.
 
 The terms come from the search_terms of every record in data/excluded-sources/. Every
-text file under src/, scripts/ and rules/ (once it exists) is scanned, case-insensitive.
-docs/, notes/, tests/ and data/ are not scanned.
+text file under src/, scripts/, rules/ (once it exists) and data/ is scanned,
+case-insensitive, except data/excluded-sources/, which holds the terms on purpose.
+docs/, notes/, tests/ and sources/ are not scanned.
 """
 
 from pathlib import Path
@@ -14,7 +15,8 @@ from downstream.excluded_sources import load_excluded_sources
 REPO = Path(__file__).resolve().parent.parent
 REAL_RECORDS = REPO / "data" / "excluded-sources"
 REAL_SOURCES = REPO / "sources"
-SCAN_ROOTS = ("src", "scripts", "rules")
+SCAN_ROOTS = ("src", "scripts", "rules", "data")
+SKIP = ("data/excluded-sources",)
 REQUIRED_ROOTS = ("src", "scripts")
 
 
@@ -40,21 +42,38 @@ def text_files(root: Path) -> list[tuple[Path, str]]:
     return found
 
 
-def scan_hits(base: Path, roots: tuple[str, ...], terms: set[str]) -> list[str]:
-    """'file:line: term' for every term found, case-insensitive, under each existing root."""
-    hits: list[str] = []
+def scanned_files(
+    base: Path, roots: tuple[str, ...], skip: tuple[str, ...] = ()
+) -> list[tuple[Path, str]]:
+    """(path, text) for every text file under each existing root, except under skip.
+
+    skip holds folders as paths relative to base, such as "data/excluded-sources".
+    """
+    found: list[tuple[Path, str]] = []
     for name in roots:
         root = base / name
         if not root.is_dir():
             continue
         for path, text in text_files(root):
-            for number, line in enumerate(text.splitlines(), start=1):
-                lowered = line.lower()
-                hits += [
-                    f"{path.relative_to(base).as_posix()}:{number}: {term}"
-                    for term in sorted(terms)
-                    if term in lowered
-                ]
+            relative = path.relative_to(base).as_posix()
+            if not any(relative.startswith(folder + "/") for folder in skip):
+                found.append((path, text))
+    return found
+
+
+def scan_hits(
+    base: Path, roots: tuple[str, ...], terms: set[str], skip: tuple[str, ...] = ()
+) -> list[str]:
+    """'file:line: term' for every term found, case-insensitive, in the scanned files."""
+    hits: list[str] = []
+    for path, text in scanned_files(base, roots, skip):
+        for number, line in enumerate(text.splitlines(), start=1):
+            lowered = line.lower()
+            hits += [
+                f"{path.relative_to(base).as_posix()}:{number}: {term}"
+                for term in sorted(terms)
+                if term in lowered
+            ]
     return hits
 
 
@@ -64,9 +83,8 @@ def test_code_names_no_excluded_source() -> None:
     assert terms, "no search terms found in data/excluded-sources"
     for name in REQUIRED_ROOTS:
         assert (REPO / name).is_dir(), f"{name}/ is missing"
-    scanned = sum(len(text_files(REPO / n)) for n in SCAN_ROOTS if (REPO / n).is_dir())
-    assert scanned > 0
-    hits = scan_hits(REPO, SCAN_ROOTS, terms)
+    assert scanned_files(REPO, SCAN_ROOTS, SKIP)
+    hits = scan_hits(REPO, SCAN_ROOTS, terms, SKIP)
     assert not hits, "source names found in code:\n" + "\n".join(hits)
 
 
@@ -77,3 +95,21 @@ def test_scan_reports_planted_file_and_line(tmp_path: Path) -> None:
     (src / "clean.py").write_text("x = 1\n", encoding="utf-8")
     (src / "planted.py").write_text('a = 1\nb = "Example WIDGETCO name"\n', encoding="utf-8")
     assert scan_hits(tmp_path, ("src",), {"widgetco"}) == ["src/planted.py:2: widgetco"]
+
+
+def test_scan_covers_data_except_excluded_sources() -> None:
+    """data/ is scanned, the known-regimes file included; data/excluded-sources/ is not."""
+    scanned = [p.relative_to(REPO).as_posix() for p, _ in scanned_files(REPO, SCAN_ROOTS, SKIP)]
+    assert "data/known-regimes.yaml" in scanned
+    assert not [p for p in scanned if p.startswith("data/excluded-sources/")]
+    assert (REPO / "data" / "excluded-sources").is_dir()
+
+
+def test_scan_skips_listed_folder(tmp_path: Path) -> None:
+    """A planted term under a skipped folder is not reported; elsewhere in data/ it is."""
+    skipped = tmp_path / "data" / "excluded-sources"
+    skipped.mkdir(parents=True)
+    (skipped / "record.yaml").write_text("term: widgetco\n", encoding="utf-8")
+    (tmp_path / "data" / "other.yaml").write_text("x: 1\nnote: WidgetCo\n", encoding="utf-8")
+    hits = scan_hits(tmp_path, ("data",), {"widgetco"}, ("data/excluded-sources",))
+    assert hits == ["data/other.yaml:2: widgetco"]

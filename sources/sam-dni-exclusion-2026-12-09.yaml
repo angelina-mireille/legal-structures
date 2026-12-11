@@ -1,0 +1,12 @@
+# Source record: SAM.gov exclusion record (record text, not the signed order). Not stored.
+# Viewed by AM 2026-12-09 about 16:35 PT without sign-in. Saved copy kept off the repo (its footer mentions
+# Controlled Unclassified Information): print to PDF, 1 page, 100,519 bytes; sha256 below is of that saved copy.
+# Excluding Agency field "OFFICE OF THE DIRECTOR OF NATIONAL INTELLIGENCE". Recorded, no conclusion.
+id: sam-dni-exclusion-2026-12-09
+title: "SAM.gov exclusion record (DNI FASCSA Order)"
+publisher: "System for Award Management (SAM.gov), General Services Administration"
+url: "https://sam.gov/exclusion/4cdc7322-2053-45e1-9338-74bc5d57e2ec/view"
+retrieved: 2026-12-09
+sha256: 9225221ee76e45d7370a74c9f66997cf74dc880034bb135f921595f5b3ff4ac4
+stored: false
+text_file: null
