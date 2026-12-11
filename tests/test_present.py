@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 import yaml
 from fixed_dates import PRODUCT_X_SETTINGS_TODAY, RECORDS_TODAY
-from test_product_x_eu import MODEL_FACTS, eu8_graph
+from test_product_x_eu import MODEL_FACTS, eu8_graph, with_service
 from test_product_x_rules import REPO, TODAY, build, case_base, rule_pack
 
 from core.evaluator import Fact, TriValue
@@ -30,7 +30,7 @@ from core.presentation import (
 from core.render import render_memo, render_result_json
 from core.results import SubjectResult, assess_subject
 from core.rules import FactExpr, RulePack
-from downstream.eu_facts import derive_eu_model_facts
+from downstream.eu_facts import FLAG_PROVIDER_SERVICE_MODIFICATION, derive_eu_model_facts
 from downstream.excluded_sources import (
     ExcludedSource,
     MatchFile,
@@ -56,6 +56,7 @@ PROVIDED = "dhs.software.provided_by_named_source"
 DOW_LABEL_ONLY = "dow_named.software.incorporates_model_developed_or_provided_by_named_source"
 COMPARISON = "model.modification_compute_over_one_third_original"
 DISTINCT = "model.developer_distinct_from_original_developer"
+DIFFERENT = "model.developer_different_entity_from_original_developer"
 LINEAGE_DEPTH_TEXT = (
     "The order states no limit on how many steps of incorporation, derivation or development"
     " may separate a product from [the named source]. v0 treats a recorded path of any length"
@@ -361,6 +362,29 @@ def test_eu_supplied_fact_evidence_block() -> None:
         ]
 
 
+@pytest.mark.parametrize("value", [True, False, None])
+def test_eu_provider_service_flag_note(tmp_path: Path, value: bool | None) -> None:
+    """The provider-service input recorded true: each developer fact has one counsel-flag
+    note, with the flag's text, and no other fact has any. Recorded false, or null: none."""
+    graph = load_graph(EXAMPLE / "graph.yaml")
+    loaded = load_model_facts_file(
+        with_service(tmp_path, value), graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
+    )
+    _, presentation = present_eu_facts(graph, "component-m", loaded, pack=rule_pack())
+    note = CounselFlagNote(
+        kind="counsel_flag",
+        flag_id="provider_service_modification",
+        text=FLAG_PROVIDER_SERVICE_MODIFICATION.text,
+    )
+    found = {
+        name: [n for n in fact.notes if isinstance(n, CounselFlagNote)]
+        for name, fact in presentation.fact_presentations.items()
+    }
+    assert {name: notes for name, notes in found.items() if notes} == (
+        {DISTINCT: [note], DIFFERENT: [note]} if value else {}
+    )
+
+
 # ---- Fingerprints (C4) -----------------------------------------------------------------------
 
 
@@ -430,6 +454,35 @@ def test_fingerprint_changes_with_one_model_fact() -> None:
     assert sorted(before.fingerprint) == ["graph", "model_facts"]
     assert after.fingerprint["model_facts"] != before.fingerprint["model_facts"]
     assert after.fingerprint["graph"] == before.fingerprint["graph"]
+
+
+# Product X's model_facts fingerprint before DS6c-fn13 (product_x_eu_result.json at a2a548f).
+MODEL_FACTS_HASH = "16e29488ea15104aaafb78c7e650063858d9b42998430798c453631d161c618e"
+
+
+def eu_fingerprint(model_facts: Path) -> dict[str, str]:
+    """The EU presentation's fingerprint for a model-facts file of component-m."""
+    graph = load_graph(EXAMPLE / "graph.yaml")
+    loaded = load_model_facts_file(
+        model_facts, graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
+    )
+    return present_eu_facts(graph, "component-m", loaded, pack=rule_pack())[1].fingerprint
+
+
+def test_fingerprint_unchanged_when_service_input_not_recorded(tmp_path: Path) -> None:
+    """Absent, or an explicit YAML null, gives the fingerprint from before DS6c-fn13."""
+    assert eu_fingerprint(MODEL_FACTS)["model_facts"] == MODEL_FACTS_HASH
+    assert eu_fingerprint(with_service(tmp_path, None))["model_facts"] == MODEL_FACTS_HASH
+
+
+def test_fingerprint_changes_with_the_service_input(tmp_path: Path) -> None:
+    """Recording the input true, and recording it false, each change the model-facts
+    fingerprint (to different values), and not the graph's."""
+    base = eu_fingerprint(MODEL_FACTS)
+    recorded = [eu_fingerprint(with_service(tmp_path, value)) for value in (True, False)]
+    hashes = {base["model_facts"], *(found["model_facts"] for found in recorded)}
+    assert len(hashes) == 3
+    assert [found["graph"] for found in recorded] == [base["graph"]] * 2
 
 
 # ---- memo_presented: the synthetic presented run (step 3) --------------------------------------

@@ -28,6 +28,7 @@ FIXTURE_FILE = FIXTURES / "model-facts-mod-comm.yaml"
 
 K1 = "model.original_compute_communicated_or_published"
 OTHER = "model.test_other"
+SERVICE = "modification_through_original_model_provider_service"
 ALLOWED = frozenset({K1, OTHER})
 
 
@@ -247,6 +248,68 @@ def test_k1_not_recorded_no_check(tmp_path: Path, graph: Graph) -> None:
         write(tmp_path, with_facts("mod-comm", model__test_other=False)), graph, TODAY, ALLOWED
     )
     assert list(loaded.facts) == [OTHER]
+
+
+# ---- The provider-service input (DS6c-fn13) -------------------------------------------------
+
+
+def service(value: Any, **overrides: Any) -> dict[str, Any]:
+    """A file's top-level entry for the input: its value and evidence, beside facts."""
+    return {SERVICE: {"value": value, "evidence": evidence(**overrides)}}
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_service_input_loads(tmp_path: Path, graph: Graph, value: bool) -> None:
+    """The input loads with its value and evidence, and is not one of the facts."""
+    path = write(tmp_path, make_file(**service(value)))
+    loaded = load_model_facts_file(path, graph, TODAY, ALLOWED)
+    recorded = loaded.modification_through_original_model_provider_service
+    assert recorded is not None
+    assert recorded.value is value
+    assert recorded.evidence.source_ref == "s-1"
+    assert list(loaded.facts) == [K1]
+
+
+@pytest.mark.parametrize("entry", [{}, {SERVICE: None}])
+def test_service_input_not_recorded(tmp_path: Path, graph: Graph, entry: dict[str, Any]) -> None:
+    """Absent, or an explicit YAML null: not recorded, and the key is left out of the dump."""
+    loaded = load_model_facts_file(write(tmp_path, make_file(**entry)), graph, TODAY, ALLOWED)
+    assert loaded.modification_through_original_model_provider_service is None
+    assert list(loaded.model_dump(mode="json")) == ["subject", "facts"]
+
+
+def test_service_input_recorded_after_today_refused(tmp_path: Path, graph: Graph) -> None:
+    """Evidence for the input dated after today is refused, whatever the value, together with
+    the other problems."""
+    entry = service(False, recorded_on=date(2026, 11, 16))
+    message = error(write(tmp_path, make_file(graph_id="other-graph", **entry)), graph)
+    assert f"{SERVICE}: recorded_on 2026-11-16 is after today (2026-11-15)" in message
+    assert "graph_id other-graph does not match" in message
+
+
+def test_service_input_value_not_yaml_bool_refused(tmp_path: Path, graph: Graph) -> None:
+    """The input's value is YAML true or false only (SettingValue)."""
+    message = error(write(tmp_path, make_file(**service("yes"))), graph)
+    assert f"{SERVICE}.value" in message
+
+
+def test_service_input_without_evidence_refused(tmp_path: Path, graph: Graph) -> None:
+    """The input needs its evidence block."""
+    message = error(write(tmp_path, make_file(**{SERVICE: {"value": True}})), graph)
+    assert f"{SERVICE}.evidence" in message
+
+
+def test_service_input_is_refused_among_the_facts(tmp_path: Path, graph: Graph) -> None:
+    """The input is not a fact: its key inside facts is not an allowed fact."""
+    data = make_file(facts=service(True))
+    assert f"fact {SERVICE} is not in the allowed facts" in error(write(tmp_path, data), graph)
+
+
+def test_misspelt_service_input_refused(tmp_path: Path, graph: Graph) -> None:
+    """An unknown top-level key is still refused, a misspelling of the input's included."""
+    misspelt = SERVICE + "s"
+    data = make_file(**{misspelt: service(True)[SERVICE]})
+    assert misspelt in error(write(tmp_path, data), graph)
 
 
 # ---- single_derived_from_edge -------------------------------------------------------------

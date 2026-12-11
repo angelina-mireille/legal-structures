@@ -19,7 +19,13 @@ from test_facts import base
 
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
-from downstream.eu_facts import EuDerivation, EuFactSet, derive_eu_model_facts, exceeds_one_third
+from downstream.eu_facts import (
+    FLAG_PROVIDER_SERVICE_MODIFICATION,
+    EuDerivation,
+    EuFactSet,
+    derive_eu_model_facts,
+    exceeds_one_third,
+)
 from downstream.facts import (
     ALL_FACT_SPECS,
     EU_FACT_SPECS,
@@ -40,6 +46,7 @@ from downstream.model_facts import (
     LoadedModelFacts,
     load_model_facts_file,
 )
+from downstream.settings import SettingValue
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "eu"
 TODAY = date(2026, 11, 30)
@@ -489,6 +496,89 @@ def test_yaml_forms(
         high,
         general,
     )
+
+
+# ---- The provider-service flag (DS6c-fn13) ---------------------------------------------------
+
+FLAG_ID = "provider_service_modification"
+
+# The approved flag text (AM, 9 December 2026), exact.
+FLAG_TEXT = (
+    "Footnote 13 of the guidelines states that control over the model's weights may be an important"
+    " factor in assessing whether the original provider or a downstream actor modifies a"
+    ' general-purpose AI model, "for example, in case of fine-tuning via API". It is recorded that'
+    " the modification was performed through a service that the provider of the original model"
+    " offers. v0 does not assess whether the modification falls within that example or who controls"
+    " the model's weights. How the modification was performed does not affect v0's results. v0"
+    " expresses no view on whether the original provider or a downstream actor modifies the model."
+)
+
+
+def service_run(case: str, value: bool | None) -> EuFactSet:
+    """The mapping for test-<case>-mod of graph-developers.yaml, with the provider-service
+    input recorded as value (None: not recorded)."""
+    subject = f"test-{case}-mod"
+    entry = None
+    if value is not None:
+        entry = SettingValue.model_validate({"value": value, "evidence": evidence()})
+    loaded = LoadedModelFacts(
+        subject=subject, facts={}, modification_through_original_model_provider_service=entry
+    )
+    return derive_eu_model_facts(load_graph(FIXTURES / "graph-developers.yaml"), subject, loaded)
+
+
+# case -> the values of the two developer facts (narrow, broad)
+SERVICE_CASES = {
+    "distinct": (TRUE, TRUE),
+    "actrlb": (FALSE, TRUE),  # the narrow fact FALSE through a control link
+    "same": (FALSE, FALSE),
+    "noctrl": (UNKNOWN, TRUE),
+    "nodevatt": (UNKNOWN, UNKNOWN),
+}
+
+
+def test_service_flag_text() -> None:
+    """The flag's id and its approved text."""
+    assert FLAG_PROVIDER_SERVICE_MODIFICATION.id == FLAG_ID
+    assert FLAG_PROVIDER_SERVICE_MODIFICATION.text == FLAG_TEXT
+
+
+def test_service_flag_quotation_is_in_its_extract() -> None:
+    """The flag's one quotation is in the Text of the footnote 13, second-sentence entry."""
+    quotation = "for example, in case of fine-tuning via API"
+    assert FLAG_PROVIDER_SERVICE_MODIFICATION.text.split('"')[1::2] == [quotation]
+    assert quotation in extract_text("Guidelines footnote 13, second sentence")
+
+
+@pytest.mark.parametrize("case", list(SERVICE_CASES))
+def test_service_input_true_flags_both_developer_facts(case: str) -> None:
+    """Recorded true: both developer facts' derivations carry the flag, whatever their value;
+    no other derivation does."""
+    result = service_run(case, True)
+    assert (result.facts[DISTINCT].value, result.facts[DIFFERENT].value) == SERVICE_CASES[case]
+    assert {name: d.flag_ids for name, d in result.derivations.items()} == {
+        name: (FLAG_ID,) if name in (DISTINCT, DIFFERENT) else () for name in EIGHT
+    }
+
+
+@pytest.mark.parametrize("value", [False, None])
+@pytest.mark.parametrize("case", list(SERVICE_CASES))
+def test_service_input_false_or_absent_gives_no_flag(case: str, value: bool | None) -> None:
+    """Recorded false, or not recorded: no derivation carries a flag."""
+    assert all(d.flag_ids == () for d in service_run(case, value).derivations.values())
+
+
+@pytest.mark.parametrize("case", list(SERVICE_CASES))
+def test_service_input_changes_only_the_flag_ids(case: str) -> None:
+    """Recorded true, recorded false and not recorded give the same facts, and the same
+    derivations apart from flag_ids."""
+    absent = service_run(case, None)
+    for value in (True, False):
+        found = service_run(case, value)
+        assert found.facts == absent.facts
+        assert {
+            name: d.model_copy(update={"flag_ids": ()}) for name, d in found.derivations.items()
+        } == absent.derivations
 
 
 # ---- Input check --------------------------------------------------------------------------

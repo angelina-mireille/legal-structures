@@ -37,7 +37,12 @@ from core.presentation import (
     RouteReport,
 )
 from core.rules import AllExpr, AnyExpr, Expr, FactExpr, NotExpr, RulePack
-from downstream.eu_facts import EuDerivation, EuFactSet, derive_eu_model_facts
+from downstream.eu_facts import (
+    FLAG_PROVIDER_SERVICE_MODIFICATION,
+    EuDerivation,
+    EuFactSet,
+    derive_eu_model_facts,
+)
 from downstream.excluded_sources import ExcludedSource, MatchFile
 from downstream.facts import (
     ALL_FACT_SPECS,
@@ -89,6 +94,7 @@ def _flag_table() -> dict[str, str]:
         FLAG_LISTED_ASSET_MATCH,
         FLAG_INDIRECT_STAKE,
         FLAG_STAKE_AGGREGATION,
+        FLAG_PROVIDER_SERVICE_MODIFICATION,
     )
     table: dict[str, str] = {}
     for flag in (*(f for spec in ALL_FACT_SPECS for f in spec.flags), *situational):
@@ -175,6 +181,18 @@ def _subject_kind(graph: Graph, subject_id: str) -> str:
     return next(node.kind for node in graph.nodes if node.id == subject_id)
 
 
+def _flag_notes(
+    role: str | None, derivation: Derivation | EuDerivation
+) -> Iterator[CounselFlagNote]:
+    """A counsel-flag note for each of a derivation's flag ids, its text resolved for the
+    role. An id with no flag text raises ValueError."""
+    for flag_id in derivation.flag_ids:
+        if flag_id not in _FLAG_TEXTS:
+            raise ValueError(f"{derivation.fact}: unknown counsel flag {flag_id}")
+        text = _resolve(role, _FLAG_TEXTS[flag_id])
+        yield CounselFlagNote(kind="counsel_flag", flag_id=flag_id, text=text)
+
+
 # ---- Links ------------------------------------------------------------------------------------
 
 
@@ -252,11 +270,7 @@ def _us_notes(
         )
         for gap in derivation.fact_gaps
     ]
-    for flag_id in derivation.flag_ids:
-        if flag_id not in _FLAG_TEXTS:
-            raise ValueError(f"{derivation.fact}: unknown counsel flag {flag_id}")
-        text = _resolve(role, _FLAG_TEXTS[flag_id])
-        notes.append(CounselFlagNote(kind="counsel_flag", flag_id=flag_id, text=text))
+    notes += _flag_notes(role, derivation)
     if derivation.value is TriValue.FALSE and derivation.evidence_ids:
         notes.append(EvidenceNote(kind="evidence", ids=derivation.evidence_ids))
     return tuple(notes)
@@ -337,7 +351,8 @@ def _eu_notes(
     graph: Graph, subject_id: str, spec: FactSpec, derivation: EuDerivation
 ) -> tuple[Note, ...]:
     """An EU derivation's notes: the derived_from link of a comparison; the control chain
-    of a developer fact FALSE through control; the fact gap; a supplied fact's evidence."""
+    of a developer fact FALSE through control; the fact gap; counsel flags; a supplied fact's
+    evidence."""
     notes: list[Note] = []
     if isinstance(spec.pattern, ComputeComparison) and derivation.edge_id is not None:
         notes.append(PathNote(kind="path", links=_walk(graph, subject_id, [derivation.edge_id])))
@@ -353,6 +368,7 @@ def _eu_notes(
         notes.append(
             FactGapNote(kind="fact_gap", code=code, slots={}, label=fact_gap_text(code, {}))
         )
+    notes += _flag_notes(None, derivation)
     if derivation.evidence is not None:
         notes.append(EvidenceNote(kind="evidence", evidence=derivation.evidence))
     return tuple(notes)

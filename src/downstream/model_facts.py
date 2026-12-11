@@ -6,6 +6,11 @@ file does for a software subject (D71). Each fact is keyed by its fact string in
 model. namespace (D32), with a YAML true or false value and an evidence block. A fact left
 out of the file is UNKNOWN; there is no "unknown" value.
 
+Beside its facts, a file may record one input that is not a fact (DS6c-fn13):
+modification_through_original_model_provider_service, whether the modification was performed
+through a service that the provider of the original model offers. No rule reads it. Left out,
+or an explicit YAML null, it is not recorded.
+
 The loader names no facts itself: the caller passes the set of allowed fact strings. It
 fails closed: it returns a whole, valid result or raises one ModelFactsError listing every
 problem. Schema errors are reported before the cross-checks run, as in load_setting_file.
@@ -19,7 +24,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from core.graph import DerivedFromEdge, Graph, Id, ModelNode
 from core.yaml_strict import StrictYAMLError, load_yaml
@@ -59,19 +64,29 @@ class ModelFactsFile(_Frozen):
     """A whole model-facts file. facts maps a fact string to its value and evidence.
 
     Fact strings are checked by load_model_facts_file, so their problems are reported
-    together with the checks against the graph.
+    together with the checks against the graph. The provider-service input is beside facts
+    because it is not a fact; null means not recorded.
     """
 
     graph_id: Id
     subject: Id
     facts: dict[str, SettingValue]
+    modification_through_original_model_provider_service: SettingValue | None = None
 
 
 class LoadedModelFacts(_Frozen):
-    """A loaded model-facts file: its subject and its facts keyed by fact string."""
+    """A loaded model-facts file: its subject, its facts keyed by fact string, and the
+    provider-service input (None: not recorded).
+
+    When it is not recorded, the input is left out of the model's dump, so the fingerprint of
+    a file without it (D258) is the same as before the input existed.
+    """
 
     subject: str
     facts: dict[str, SettingFact]
+    modification_through_original_model_provider_service: SettingValue | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 def single_derived_from_edge(graph: Graph, model_id: str) -> DerivedFromEdge | None:
@@ -101,6 +116,17 @@ def _fact_problems(
             f"fact {name}: recorded_on {entry.evidence.recorded_on} is after today ({today})"
         )
     return problems
+
+
+def _service_problems(entry: SettingValue | None, today: date) -> list[str]:
+    """The check on the provider-service input: recorded_on. It is not a fact, so the checks
+    on fact names do not apply."""
+    if entry is None or entry.evidence.recorded_on <= today:
+        return []
+    return [
+        "modification_through_original_model_provider_service: recorded_on"
+        f" {entry.evidence.recorded_on} is after today ({today})"
+    ]
 
 
 def _compute_consistency_problems(data: ModelFactsFile, graph: Graph) -> list[str]:
@@ -142,6 +168,7 @@ def _file_problems(
         )
     for name, entry in data.facts.items():
         problems += _fact_problems(name, entry, allowed, today)
+    problems += _service_problems(data.modification_through_original_model_provider_service, today)
     return problems + _compute_consistency_problems(data, graph)
 
 
@@ -152,7 +179,8 @@ def load_model_facts_file(
 
     today is passed in (never read from the clock) so results are deterministic.
     Returns the subject and a SettingFact for each fact in the file, keyed by fact string;
-    a fact left out is absent. Any problem raises one ModelFactsError listing all problems.
+    a fact left out is absent. The provider-service input is returned as recorded, or None.
+    Any problem raises one ModelFactsError listing all problems.
     """
     if isinstance(today, datetime) or not isinstance(today, date):
         raise TypeError(f"today must be a date, not {type(today).__name__}")
@@ -167,4 +195,10 @@ def load_model_facts_file(
     if problems:
         raise ModelFactsError(sorted(problems))
     facts = {name: _to_setting_fact(entry) for name, entry in sorted(data.facts.items())}
-    return LoadedModelFacts(subject=data.subject, facts=facts)
+    return LoadedModelFacts(
+        subject=data.subject,
+        facts=facts,
+        modification_through_original_model_provider_service=(
+            data.modification_through_original_model_provider_service
+        ),
+    )

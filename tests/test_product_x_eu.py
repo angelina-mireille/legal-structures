@@ -2,7 +2,7 @@
 
 component-m (kind model) is assessed against the real rule pack as of TODAY (30 November
 2026), from examples/product-x/graph.yaml and model-facts-component-m.yaml. No setting file
-is read. Variants EU1-EU11 and the fixture cases change one thing each from the base named in
+is read. Variants EU1-EU12 and the fixture cases change one thing each from the base named in
 their docstring; they are built in the test from plain data, with model-facts files written
 to tmp_path. All data is synthetic.
 """
@@ -27,7 +27,11 @@ from core.presentation import Presentation
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack
-from downstream.eu_facts import EuFactSet, derive_eu_model_facts
+from downstream.eu_facts import (
+    FLAG_PROVIDER_SERVICE_MODIFICATION,
+    EuFactSet,
+    derive_eu_model_facts,
+)
 from downstream.facts import MODEL_SUPPLIED_FACTS
 from downstream.model_facts import ModelFactsError, load_model_facts_file, single_derived_from_edge
 from downstream.present import present_eu_facts
@@ -42,6 +46,7 @@ P = "model.original_has_systemic_risk"
 O = "model.modification_compute_over_one_third_original"  # noqa: E741
 D = "model.developer_distinct_from_original_developer"
 E = "model.developer_different_entity_from_original_developer"
+SERVICE = "modification_through_original_model_provider_service"  # an input, not a fact
 
 APPLIES, DOES_NOT_APPLY = Outcome.APPLIES, Outcome.DOES_NOT_APPLY
 INSUFFICIENT, UNSETTLED = Outcome.INSUFFICIENT_FACTS, Outcome.UNSETTLED
@@ -137,6 +142,26 @@ def model_facts_file(tmp_path: Path, values: dict[str, bool]) -> Path:
         "facts": {name: {"value": value, "evidence": evidence} for name, value in values.items()},
     }
     path = tmp_path / "model-facts-variant.yaml"
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def with_service(tmp_path: Path, value: bool | None) -> Path:
+    """A copy of model-facts-component-m.yaml with the provider-service input recorded as
+    value (None: an explicit YAML null), synthetic evidence (DS6c-fn13)."""
+    entry = None
+    if value is not None:
+        entry = {
+            "value": value,
+            "evidence": {
+                "grade": "declared",
+                "source_ref": "synthetic: vendor statement on how the base model was fine-tuned",
+                "recorded_by": "user",
+                "recorded_on": PRODUCT_X_SETTINGS_TODAY,
+            },
+        }
+    data = yaml.safe_load(MODEL_FACTS.read_text(encoding="utf-8")) | {SERVICE: entry}
+    path = tmp_path / f"model-facts-service-{value}.yaml"
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     return path
 
@@ -423,6 +448,57 @@ def test_eu11_provided_by_other_entity() -> None:
         "narrow": (INSUFFICIENT, (D,)),
         "broad": (INSUFFICIENT, (E,)),
     }
+
+
+# ---- Variant EU12 (DS6c-fn13): the provider-service input -------------------------------------
+
+
+def base_graph() -> Graph:
+    """The base's graph."""
+    return load_graph(EXAMPLE / "graph.yaml")
+
+
+@pytest.mark.parametrize("value", [True, False])
+@pytest.mark.parametrize("graph", [base_graph, eu8_graph, eu10_graph])
+def test_service_input_changes_no_fact_and_no_result(
+    tmp_path: Path, graph: Any, value: bool
+) -> None:
+    """Base, EU8 and EU10: with the input recorded true or false, every fact's value and grade
+    and the EU rule's whole result are the same as with the input absent."""
+    result, _, facts = eu_run(graph(), with_service(tmp_path, value))
+    absent_result, _, absent_facts = eu_run(graph(), MODEL_FACTS)
+    assert facts == absent_facts
+    assert result == absent_result
+
+
+def test_eu12_provider_service_flag_in_the_memo(tmp_path: Path) -> None:
+    """EU12, from the base: the provider-service input recorded true. The result equals the
+    base's; the memo prints one counsel-flag line for provider_service_modification, with its
+    text, naming both developer facts, and is otherwise the base's memo with a line for each
+    of the two facts' labels."""
+    graph = base_graph()
+    loaded = load_model_facts_file(
+        with_service(tmp_path, True), graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
+    )
+    pack = rule_pack()
+    facts, presentation = present_eu_facts(graph, SUBJECT, loaded, pack=pack)
+    result = assess_subject(SUBJECT, "model", pack, facts.facts, as_of=TODAY)
+    base_case = product_x_eu_case()
+    assert result == base_case[0]
+    lines = render_memo(result, pack, facts.facts, presentation).split("\n")
+    base_lines = render_memo(*base_case).split("\n")
+    rid = f"- [{RULE_ID}] "
+    added = [line for line in lines if line not in base_lines]
+    assert added == [
+        rid + "Fact named in a counsel flag below: Developer of the modified model distinct from"
+        " the original model's developer, with no recorded control relationship (proxy)"
+        f" (`{D}`) (TRUE, declared).",
+        rid + "Fact named in a counsel flag below: Developer of the modified model a different"
+        f" entity from the original model's developer (proxy) (`{E}`) (TRUE, declared).",
+        rid + f"Counsel flag provider_service_modification, for `{D}`, `{E}`:"
+        f" {FLAG_PROVIDER_SERVICE_MODIFICATION.text}",
+    ]
+    assert [line for line in lines if line not in added] == base_lines
 
 
 # ---- Fixture cases -------------------------------------------------------------------------

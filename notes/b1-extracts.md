@@ -393,7 +393,7 @@ docs/plan.md).
 - Page: PDF p.20 / printed p. 17
 - Capture: text layer (layout kept); footnote and page checked against the page image by AM, 2026-12-06
 - Text: "An important factor in this assessment may be who has the control over the model’s weights, for example, in case of fine-tuning via API."
-- For: D7; downstream modifier (flag downstream_modifier)
+- For: D7; downstream modifier (flag downstream_modifier); modification through a service of the provider of the original model (flag provider_service_modification)
 
 ### Guidelines para 7, first sentence
 - Source: ec-gpai-guidelines-en (retrieved 2026-10-27)

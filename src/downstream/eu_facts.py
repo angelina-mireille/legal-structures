@@ -15,6 +15,10 @@ A DeveloperDistinct fact (DS5c, developer_distinct) compares the developer of th
 with the developer of the original model, reading developed_by, provided_by and controls
 edges and the developers and controllers attestations. Owns edges are never read.
 
+When the model-facts file records that the modification was performed through a service of
+the provider of the original model, the derivations of the DeveloperDistinct facts carry the
+situational flag provider_service_modification; no value or grade changes (DS6c-fn13).
+
 Fail closed: a comparison is UNKNOWN when there is no single derived_from edge, no
 modification figure, or (against the original) no original figure or figures recorded with
 different measures. Each UNKNOWN records its reason as a code. The module decides no legal
@@ -32,6 +36,7 @@ from pydantic import BaseModel, ConfigDict
 
 from core.evaluator import GRADE_RANK, Fact, TriValue
 from core.graph import DerivedFromEdge, Edge, Evidence, EvidenceGrade, Graph, ModelNode
+from core.rules import CounselFlag
 from downstream.facts import (
     EU_FACT_SPECS,
     GENERAL_PURPOSE_THRESHOLD,
@@ -70,6 +75,22 @@ EuUnknownReason = Literal[
 # linked by recorded control.
 EuLink = Literal["same_entity", "control"]
 
+# Footnote 13 of the guidelines (DS6c-fn13). Situational: on both developer facts, whatever
+# their value, when the model-facts file records the provider-service input true.
+FLAG_PROVIDER_SERVICE_MODIFICATION: Final = CounselFlag(
+    id="provider_service_modification",
+    text=(
+        "Footnote 13 of the guidelines states that control over the model's weights may be an"
+        " important factor in assessing whether the original provider or a downstream actor"
+        ' modifies a general-purpose AI model, "for example, in case of fine-tuning via API". It is'
+        " recorded that the modification was performed through a service that the provider of the"
+        " original model offers. v0 does not assess whether the modification falls within that"
+        " example or who controls the model's weights. How the modification was performed does not"
+        " affect v0's results. v0 expresses no view on whether the original provider or a"
+        " downstream actor modifies the model."
+    ),
+)
+
 _THRESHOLDS: Final[dict[str, Decimal]] = {
     "high_impact_threshold": HIGH_IMPACT_THRESHOLD.value,
     "general_purpose_threshold": GENERAL_PURPOSE_THRESHOLD.value,
@@ -90,7 +111,7 @@ class EuDerivation(_Frozen):
     developer_distinct: edge_id and original_id as for a comparison; on FALSE, link, and
     for a control link control_edge_ids, the recorded linking chain in walk order from the
     subject's developer to the original model's developer. UNKNOWN: grade None and
-    unknown_reason.
+    unknown_reason. flag_ids: the situational counsel flags the derivation carries.
     """
 
     fact: str
@@ -102,6 +123,7 @@ class EuDerivation(_Frozen):
     unknown_reason: EuUnknownReason | None = None
     link: EuLink | None = None
     control_edge_ids: tuple[str, ...] = ()
+    flag_ids: tuple[str, ...] = ()
 
 
 class EuFactSet(_Frozen):
@@ -357,13 +379,23 @@ def developer_distinct(graph: Graph, subject_id: str, spec: FactSpec) -> EuDeriv
     return result(TriValue.TRUE, _weakest(grades))
 
 
+def _service_flag_ids(model_facts: LoadedModelFacts) -> tuple[str, ...]:
+    """The developer facts' flag ids: provider_service_modification when the provider-service
+    input is recorded true; none when it is recorded false or not recorded."""
+    entry = model_facts.modification_through_original_model_provider_service
+    if entry is None or not entry.value:
+        return ()
+    return (FLAG_PROVIDER_SERVICE_MODIFICATION.id,)
+
+
 def derive_eu_model_facts(
     graph: Graph, subject_id: str, model_facts: LoadedModelFacts
 ) -> EuFactSet:
     """The EU_FACT_SPECS facts for the model subject, with derivations (DS5b-rule, DS5c).
 
     model_facts is the subject's loaded model-facts file. The original model is the target
-    of the subject's single derived_from edge (single_derived_from_edge). A subject that is
+    of the subject's single derived_from edge (single_derived_from_edge). The developer
+    facts carry the provider-service flag when its input is recorded true. A subject that is
     not a model node of the graph, or model facts about another subject, raise one
     FactsError listing every problem.
     """
@@ -383,7 +415,9 @@ def derive_eu_model_facts(
         elif isinstance(pattern, ComputeComparison):
             derivations[spec.fact] = _comparison(spec, pattern, edge, original)
         elif isinstance(pattern, DeveloperDistinct):
-            derivations[spec.fact] = developer_distinct(graph, subject_id, spec)
+            derivations[spec.fact] = developer_distinct(graph, subject_id, spec).model_copy(
+                update={"flag_ids": _service_flag_ids(model_facts)}
+            )
         else:
             raise FactsError([f"{spec.fact}: pattern {pattern.type} is not an EU pattern"])
     facts = {name: Fact(value=d.value, grade=d.grade) for name, d in derivations.items()}
