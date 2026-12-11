@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 import yaml
 from export_schema import SCHEMA_PATH, build_schema
+from pydantic import ValidationError
 
 from core.graph import EDGE_ENDPOINTS, LINEAGE_KINDS, Edge, GraphError, OwnsEdge, load_graph
 
@@ -222,6 +223,23 @@ def test_percent_nan_and_inf_rejected(tmp_path: Path, percent: str) -> None:
     with pytest.raises(GraphError) as excinfo:
         load_graph(write(tmp_path, OWNS_TEMPLATE.format(percent=percent)))
     assert "percent" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("text", ["inf", "-inf", "NaN"])
+def test_percent_refuses_quoted_non_finite_values(tmp_path: Path, text: str) -> None:
+    """A quoted value reaches the model as a string, and the percent field refuses it."""
+    with pytest.raises(GraphError) as excinfo:
+        load_graph(write(tmp_path, OWNS_TEMPLATE.format(percent=f'"{text}"')))
+    assert "owns.percent" in str(excinfo.value)
+    assert "Input should be a finite number" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("text", ["inf", "-inf", "NaN"])
+def test_percent_refuses_non_finite_decimals(text: str) -> None:
+    """The field refuses a non-finite Decimal itself, which no YAML file can give it now."""
+    with pytest.raises(ValidationError) as excinfo:
+        OwnsEdge.model_validate({"percent": Decimal(text)})
+    assert "Input should be a finite number" in str(excinfo.value)
 
 
 def test_committed_schema_matches_model() -> None:

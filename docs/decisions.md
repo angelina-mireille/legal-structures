@@ -1232,3 +1232,34 @@ Open items:
     - tests/test_labels.py: backticks round ids in test_tuple_slot_joining, test_screening_basis_prints_its_label and test_unprinted_slots_are_not_printed.
     - Helpers only: sections() in tests/test_render.py and section() in tests/test_relevance.py skip the "####" lines.
   - Steps, with new tests shown failing first (except test_not_bound_section_has_no_notes, which by design passes before and after step 4): 1 layout (1974 tests; 1956 before); 2 numbers and the facts list (1998); 3 route lists (2007); 4 coverage (2012); 5 ids in backticks (2014); 6 snapshots (2014); 7 docs. Until step 6 the only failures were tests that read or compare the snapshot files. At the end, 2014 tests pass, and ruff check and ruff format --check are clean.
+
+## 2026-12-10 (yaml_strict): strict YAML numbers
+- D283 Numbers the loader refuses (amends D197; AM, 9 and 10 December 2026). YAML 1.1 reads some unquoted numbers as values the writer may not have meant. src/core/yaml_strict.py now refuses them in every YAML file read through load_yaml. D197 pinned six of these integer forms as known loader behaviour ("pinned (not chosen)"); they are now refused. This closes the DS5b-base open item on yaml_strict.py.
+- D284 Integers. A value that YAML 1.1 resolves as an integer must be written as `0` or `-?[1-9][0-9]*`. Refused: leading zeros (010, -012, 00), underscores (1_000), 0x and 0b forms, base 60 (1:30), a leading plus sign, and -0. The loader allows a minus sign; each model keeps its own sign rule.
+- D285 Floats. A value that YAML 1.1 resolves as a float must match `-?(0|[1-9][0-9]*)\.[0-9]+([eE][-+][0-9]+)?`, and is read as the exact Decimal of its text, as before. Refused: .5 and 5., leading zeros (060.5), underscores, base 60, a leading plus sign, and .inf and .nan in each sign and case form that YAML 1.1 resolves as a float. -0.0 is allowed by the loader; flop refuses its sign. An allowed shape whose exponent Decimal cannot hold is still refused ("cannot read ... as a number"). Unquoted 1e24 and 3.0e24 are still strings, as D197 records.
+- D286 Quoted values and explicit tags. The loader does not check quoted values: "010" stays a string. A value with an explicit !!int or !!float tag follows D284 or D285 even if it is quoted, because the tag asks for a number: !!int "010" was read as 8, and !!float "inf" as Infinity. This was proposed in the plan and approved by AM on 10 December 2026. No file in the repo uses these tags.
+- D287 Errors. A refusal raises StrictYAMLError with the value as written, the line and column, and the source line. The texts are:
+  - "integer '{value}' must be written in plain decimal digits: no leading zero, plus sign, underscore, 0x, 0b or base-60 form, and no -0"
+  - "number '{value}' must be written in plain decimal form: digits on both sides of the point, and no leading zero, plus sign, underscore, base-60, infinity or NaN form"
+
+  load_yaml receives text, so it does not name the file. Every caller in src/ already does, and none changed: load_graph gives the path; the loaders of rules, settings, model facts, excluded-source records and match files give the file name; the two readers of source records give "source record {id}.yaml is malformed".
+- D288 Decimal fields. Three Decimal fields can be filled from YAML: TrainingCompute.flop, ModificationCompute.flop and OwnsEdge.percent. Each already refused NaN and infinity, quoted or as a Decimal, so src/core/graph.py is unchanged. flop refuses the quoted forms by its string pattern and a non-finite Decimal by its finite check; percent refuses both through allow_inf_nan=False. DeveloperLimb.threshold and CitedThreshold.value (src/downstream/facts.py) are constants in code, not filled from YAML.
+- D289 Report before the change. All 108 YAML files in the repo loaded, with 60 integers and 5 floats, none in a refused form. After the change each file loads to identical data. How the loader resolved each listed unquoted value before the change:
+  - integers: +5 as 5; -0 as 0; 0 as 0.
+  - floats: .5 as 0.5; 5. as 5; 1.0e+25 as 1.0E+25; 060.5 as 60.5; 1_000.5 as 1000.5; -0.0 as -0.0; 0.0 as 0.0; 1:30.5 resolved as a float but was already an error.
+  - strings: 1e25, 1.0e25, 0o10 and +.5.
+- D290 Report on booleans and quoted numbers (no change).
+  - yes, no, on, off, true and false load as booleans in lower, title and upper case; y and n load as strings. Two model fields accept a boolean from YAML: SettingValue.value, which is meant to, and Graph.schema_version (see the open items). flop, percent and Clock.amount refuse booleans.
+  - flop and percent accept quoted numbers: "060" is read as 60 and "+5" as 5. "1_000" is refused by flop for its form, and by percent only because it is over 100. Clock.amount and schema_version refuse all three. None is read as a different number from the one written.
+- D291 Tests and steps.
+  - New tests: tests/test_yaml_strict.py (132); in tests/test_compute.py, test_flop_refuses_quoted_non_finite_values and test_flop_refuses_non_finite_decimals (12); in tests/test_graph.py, test_percent_refuses_quoted_non_finite_values and test_percent_refuses_non_finite_decimals (6).
+  - Existing assertions changed, all in tests/test_compute.py: test_known_loader_integer_forms_pinned (12 cases) becomes test_loader_refuses_integer_forms; the cases .nan, .inf and -.inf of test_other_values_refused (6) become test_loader_refuses_special_floats. Both now check the line and the value. The six float cases would have passed unchanged, but only because the error quotes the source line, which contains the word "flop". test_percent_nan_and_inf_rejected in tests/test_graph.py has the same weakness and is unchanged.
+  - Steps: 1 report, no change (2014 tests); 2 integers (2064); 3 floats (2146); 4 Decimal fields (2164); 5 docs. The new refusal tests of steps 2 and 3 were shown failing first. The tests of step 4 passed before any code change, because the fields already refused these values; they were also run against the loader as it was before this milestone. ruff check and ruff format --check are clean. No rule, fact value, derivation, rule result, schema or snapshot changed.
+
+Open items (not decided):
+- Numbers that YAML 1.1 reads as strings, so the loader does not refuse them: 08, 089, +.5 and 0_8, unquoted. flop and percent read 08 as 8, 089 as 89 and +.5 as 0.5. percent reads 0_8 as 8; flop refuses it.
+- percent accepts the quoted strings "1_0" (as 10) and " 5 " (as 5); flop refuses both forms.
+- Graph.schema_version accepts yes, on, true and 1.0 as 1.
+- Date fields accept some integers as Unix time: recorded_on: 0 loads as 1970-01-01.
+- An integer of more than 4,300 digits makes Python raise a ValueError, which load_yaml does not turn into a StrictYAMLError.
+- scripts/check_sources.py reads YAML with yaml.safe_load, so the strict loader's guards do not apply to it.

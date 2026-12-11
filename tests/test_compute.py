@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from core.graph import (
     DerivedFromEdge,
@@ -156,41 +157,38 @@ def test_modification_compute_number_forms(tmp_path: Path, text: str, expected: 
     assert flop.as_tuple() == expected.as_tuple()
 
 
-# ---- Known loader behaviour, pinned (not chosen) ---------------------------------------------
-# The YAML 1.1 loader (src/core/yaml_strict.py) reads these unquoted forms as plain integers
-# before graph.py sees them, so graph.py cannot refuse them. See D197 and the DS5b-base open
-# item on yaml_strict.py. If a core milestone changes the loader, these pins change with it.
+# ---- Integer forms the loader refuses --------------------------------------------------------
+# YAML 1.1 reads these unquoted forms as other integers (010 is 8), so the loader
+# (src/core/yaml_strict.py) refuses them before graph.py sees them. This amends D197, which
+# pinned them as loading. tests/test_yaml_strict.py has the full list of refused forms.
 
-YAML_INTEGER_FORMS: list[tuple[str, int]] = [
-    ("-0", 0),  # the sign is lost
-    ("1_000", 1000),  # underscores
-    ("010", 8),  # octal
-    ("0x10", 16),  # hexadecimal
-    ("0b101", 5),  # binary
-    ("1:30", 90),  # base 60
+YAML_INTEGER_FORMS: list[str] = [
+    "-0",  # the sign would be lost
+    "1_000",  # underscores
+    "010",  # octal
+    "0x10",  # hexadecimal
+    "0b101",  # binary
+    "1:30",  # base 60
 ]
 
 
-@pytest.mark.parametrize(("text", "number"), YAML_INTEGER_FORMS)
+@pytest.mark.parametrize("text", YAML_INTEGER_FORMS)
 @pytest.mark.parametrize("where", ["node", "edge"])
-def test_known_loader_integer_forms_pinned(
-    tmp_path: Path, text: str, number: int, where: str
-) -> None:
-    """Pin of known loader behaviour: each unquoted form loads as that integer (D197)."""
-    if where == "node":
-        flop = base_node(write(tmp_path, node=node_block(text))).training_compute.flop
-    else:
-        flop = edge(write(tmp_path, edge=edge_block(text))).compute.flop
-    assert flop.as_tuple() == Decimal(number).as_tuple()
+def test_loader_refuses_integer_forms(tmp_path: Path, text: str, where: str) -> None:
+    """Each unquoted form is refused by the loader, naming the line and the value."""
+    blocks = {"node": node_block(text)} if where == "node" else {"edge": edge_block(text)}
+    path = write(tmp_path, **blocks)
+    line = path.read_text(encoding="utf-8").splitlines().index(f"      flop: {text}") + 1
+    message = load_error(path)
+    assert f"integer {text!r} must be written in plain decimal digits" in message
+    assert f"line {line}, column 13" in message
 
 
 # ---- Number forms refused --------------------------------------------------------------------
 
 NEGATIVE = ["-1.0e+24", "-1", "-0.0", '"-0"', '"-1e24"', '"-.0"']
+SPECIAL_FLOATS = [".nan", ".inf", "-.inf"]  # unquoted: refused by the loader, not by flop
 NOT_A_NUMBER = [
-    ".nan",
-    ".inf",
-    "-.inf",
     '"NaN"',
     '"Infinity"',
     "true",
@@ -214,13 +212,48 @@ def test_signed_value_refused(tmp_path: Path, text: str, where: str) -> None:
     assert "flop must not be negative" in message
 
 
+@pytest.mark.parametrize("text", SPECIAL_FLOATS)
+@pytest.mark.parametrize("where", ["node", "edge"])
+def test_loader_refuses_special_floats(tmp_path: Path, text: str, where: str) -> None:
+    """Unquoted NaN and infinity are refused by the loader, naming the line and the value."""
+    blocks = {"node": node_block(text)} if where == "node" else {"edge": edge_block(text)}
+    path = write(tmp_path, **blocks)
+    line = path.read_text(encoding="utf-8").splitlines().index(f"      flop: {text}") + 1
+    message = load_error(path)
+    assert f"number {text!r} must be written in plain decimal form" in message
+    assert f"line {line}, column 13" in message
+
+
 @pytest.mark.parametrize("text", NOT_A_NUMBER)
 @pytest.mark.parametrize("where", ["node", "edge"])
 def test_other_values_refused(tmp_path: Path, text: str, where: str) -> None:
-    """NaN, infinity, booleans, other strings, lists and null are refused."""
+    """Quoted NaN and infinity, booleans, other strings, lists and null are refused."""
     blocks = {"node": node_block(text)} if where == "node" else {"edge": edge_block(text)}
     message = load_error(write(tmp_path, **blocks))
     assert "flop" in message
+
+
+@pytest.mark.parametrize("text", ["inf", "-inf", "NaN"])
+@pytest.mark.parametrize("where", ["node", "edge"])
+def test_flop_refuses_quoted_non_finite_values(tmp_path: Path, text: str, where: str) -> None:
+    """A quoted value reaches the model as a string, and the flop field refuses it."""
+    flop = f'"{text}"'
+    blocks = {"node": node_block(flop)} if where == "node" else {"edge": edge_block(flop)}
+    field = "training_compute.flop" if where == "node" else "compute.flop"
+    message = load_error(write(tmp_path, **blocks))
+    assert field in message
+    assert f"flop must be a number in decimal or exponent form, not {text!r}" in message
+
+
+@pytest.mark.parametrize("text", ["inf", "-inf", "NaN"])
+@pytest.mark.parametrize("model", [TrainingCompute, ModificationCompute])
+def test_flop_refuses_non_finite_decimals(
+    model: type[TrainingCompute] | type[ModificationCompute], text: str
+) -> None:
+    """The field refuses a non-finite Decimal itself, which no YAML file can give it now."""
+    with pytest.raises(ValidationError) as excinfo:
+        model.model_validate({"flop": Decimal(text)})
+    assert "flop must be a finite number" in str(excinfo.value)
 
 
 # ---- Other fields ------------------------------------------------------------------------------
