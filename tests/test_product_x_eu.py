@@ -14,10 +14,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 from fixed_dates import PRODUCT_X_SETTINGS_TODAY
 from test_product_x_regimes import SCENARIOS
-from test_product_x_rules import EXAMPLE, TODAY, base_data, evidence, rule_pack
+from test_product_x_rules import EXAMPLE, PX, TODAY, base_data, rule_pack
 
 from core.divergence import divergence_table
 from core.evaluator import Fact, TriValue
@@ -27,11 +26,8 @@ from core.presentation import Presentation
 from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack
-from downstream.eu_facts import (
-    FLAG_PROVIDER_SERVICE_MODIFICATION,
-    EuFactSet,
-    derive_eu_model_facts,
-)
+from downstream import product_x as px
+from downstream.eu_facts import FLAG_PROVIDER_SERVICE_MODIFICATION
 from downstream.facts import MODEL_SUPPLIED_FACTS
 from downstream.model_facts import ModelFactsError, load_model_facts_file, single_derived_from_edge
 from downstream.present import present_eu_facts
@@ -46,31 +42,12 @@ P = "model.original_has_systemic_risk"
 O = "model.modification_compute_over_one_third_original"  # noqa: E741
 D = "model.developer_distinct_from_original_developer"
 E = "model.developer_different_entity_from_original_developer"
-SERVICE = "modification_through_original_model_provider_service"  # an input, not a fact
 
 APPLIES, DOES_NOT_APPLY = Outcome.APPLIES, Outcome.DOES_NOT_APPLY
 INSUFFICIENT, UNSETTLED = Outcome.INSUFFICIENT_FACTS, Outcome.UNSETTLED
 
 
 # ---- Runs -----------------------------------------------------------------------------------
-
-
-def eu_run(graph: Graph, model_facts: Path) -> tuple[SubjectResult, RulePack, dict[str, Fact]]:
-    """The EU run: load the model-facts file, derive the EU facts, assess component-m."""
-    loaded = load_model_facts_file(
-        model_facts, graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
-    )
-    facts = derive_eu_model_facts(graph, SUBJECT, loaded).facts
-    pack = rule_pack()
-    return assess_subject(SUBJECT, "model", pack, facts, as_of=TODAY), pack, facts
-
-
-def eu_facts(graph: Graph, model_facts: Path) -> EuFactSet:
-    """The EU facts and derivations for component-m."""
-    loaded = load_model_facts_file(
-        model_facts, graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
-    )
-    return derive_eu_model_facts(graph, SUBJECT, loaded)
 
 
 def the_rule(result: SubjectResult) -> RuleResult:
@@ -83,7 +60,7 @@ def the_rule(result: SubjectResult) -> RuleResult:
 def outcome_of(graph: Graph, model_facts: Path) -> tuple[Outcome, tuple[str, ...]]:
     """(outcome, sorted question facts) of the EU rule for component-m, whose two readings
     (narrow, broad) must agree."""
-    rule = the_rule(eu_run(graph, model_facts)[0])
+    rule = the_rule(px.eu_run(PX, graph, model_facts)[0])
     assert rule.base.readings_agree is True
     return rule.outcome, tuple(sorted(q.fact for q in rule.base.questions))
 
@@ -93,7 +70,7 @@ def readings_of(
 ) -> tuple[Outcome, dict[str, tuple[Outcome, tuple[str, ...]]]]:
     """The EU rule's outcome for component-m and, per reading id, (outcome, sorted question
     facts)."""
-    rule = the_rule(eu_run(graph, model_facts)[0])
+    rule = the_rule(px.eu_run(PX, graph, model_facts)[0])
     readings = {
         reading.interpretation_id: (
             reading.outcome,
@@ -107,70 +84,16 @@ def readings_of(
 # ---- Variant builders -------------------------------------------------------------------
 
 
-def with_modification(data: dict[str, Any], flop: int | None) -> dict[str, Any]:
-    """e-fine-tune's compute set to flop (None: no compute block)."""
-    for item in data["edges"]:
-        if item["id"] == "e-fine-tune":
-            if flop is None:
-                item.pop("compute", None)
-            else:
-                item["compute"]["flop"] = flop
-    return data
-
-
-def base_b(data: dict[str, Any]) -> dict[str, Any]:
-    """base-b's node dict in data."""
-    return next(n for n in data["nodes"] if n["id"] == "base-b")
-
-
-def graph_of(data: dict[str, Any]) -> Graph:
-    """The graph built from plain data."""
-    return Graph.model_validate(data)
-
-
-def model_facts_file(tmp_path: Path, values: dict[str, bool]) -> Path:
-    """A synthetic model-facts file for component-m recording exactly values."""
-    evidence = {
-        "grade": "declared",
-        "source_ref": "synthetic: vendor statement on the base model's training compute",
-        "recorded_by": "user",
-        "recorded_on": PRODUCT_X_SETTINGS_TODAY,
-    }
-    data = {
-        "graph_id": "product-x",
-        "subject": SUBJECT,
-        "facts": {name: {"value": value, "evidence": evidence} for name, value in values.items()},
-    }
-    path = tmp_path / "model-facts-variant.yaml"
-    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
-    return path
+# Builders and run helpers live in src/downstream/product_x.py (DS6d3). The names below
+# forward to them with the test setup; other test modules import them from here.
+graph_of = px.graph_of
+add_edge = px.add_edge
 
 
 def with_service(tmp_path: Path, value: bool | None) -> Path:
     """A copy of model-facts-component-m.yaml with the provider-service input recorded as
     value (None: an explicit YAML null), synthetic evidence (DS6c-fn13)."""
-    entry = None
-    if value is not None:
-        entry = {
-            "value": value,
-            "evidence": {
-                "grade": "declared",
-                "source_ref": "synthetic: vendor statement on how the base model was fine-tuned",
-                "recorded_by": "user",
-                "recorded_on": PRODUCT_X_SETTINGS_TODAY,
-            },
-        }
-    data = yaml.safe_load(MODEL_FACTS.read_text(encoding="utf-8")) | {SERVICE: entry}
-    path = tmp_path / f"model-facts-service-{value}.yaml"
-    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
-    return path
-
-
-def eu3_data(flop: int = 5 * 10**22) -> dict[str, Any]:
-    """EU3 sub-base (graph): no figure on base-b; modification flop (default 5.0e22)."""
-    data = with_modification(base_data(), flop)
-    base_b(data).pop("training_compute")
-    return data
+    return px.with_service(PX, tmp_path, value)
 
 
 EU3_FACTS = {K1: False, K2: False, P: False}
@@ -182,7 +105,7 @@ EU3_FACTS = {K1: False, K2: False, P: False}
 def test_base_does_not_apply_with_no_question() -> None:
     """Base: DOES_NOT_APPLY (TEST_NOT_MET), no questions. 3 x 2.0e22 is not over 3.0e24, and
     K1 is TRUE."""
-    rule = the_rule(eu_run(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0])
+    rule = the_rule(px.eu_run(PX, load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0])
     assert (rule.outcome, rule.reason, rule.law_status) == (
         DOES_NOT_APPLY,
         Reason.TEST_NOT_MET,
@@ -195,7 +118,7 @@ def test_base_does_not_apply_with_no_question() -> None:
 def test_base_developer_facts_true() -> None:
     """Base (DS5c): both developer facts TRUE, declared. component-m's developer vendor-co and
     base-b's developer base-dev are different entities with no recorded control link."""
-    facts = eu_facts(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS).facts
+    facts = px.eu_facts(PX, load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS).facts
     for name in (D, E):
         assert facts[name].value is TriValue.TRUE, name
         assert facts[name].grade == EvidenceGrade.DECLARED, name
@@ -206,7 +129,7 @@ def test_base_reads_e_fine_tune_only() -> None:
     counted and no derivation names it."""
     graph = load_graph(EXAMPLE / "graph.yaml")
     assert single_derived_from_edge(graph, SUBJECT).id == "e-fine-tune"  # type: ignore[union-attr]
-    result = eu_facts(graph, MODEL_FACTS)
+    result = px.eu_facts(PX, graph, MODEL_FACTS)
     for derivation in result.derivations.values():
         if derivation.edge_id is not None:
             assert (derivation.edge_id, derivation.original_id) == ("e-fine-tune", "base-b")
@@ -219,8 +142,8 @@ def test_run_needs_no_setting_file(tmp_path: Path) -> None:
     shutil.copy(EXAMPLE / "graph.yaml", tmp_path / "graph.yaml")
     shutil.copy(MODEL_FACTS, tmp_path / MODEL_FACTS.name)
     assert not list(tmp_path.glob("setting-*.yaml"))
-    alone = eu_run(load_graph(tmp_path / "graph.yaml"), tmp_path / MODEL_FACTS.name)[0]
-    assert alone == eu_run(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0]
+    alone = px.eu_run(PX, load_graph(tmp_path / "graph.yaml"), tmp_path / MODEL_FACTS.name)[0]
+    assert alone == px.eu_run(PX, load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0]
 
 
 # ---- Variants EU1-EU7 ---------------------------------------------------------------------
@@ -228,7 +151,7 @@ def test_run_needs_no_setting_file(tmp_path: Path) -> None:
 
 def test_eu1_over_a_third_of_the_original() -> None:
     """EU1, from the base: modification 1.2e24 (3 x 1.2e24 over 3.0e24): APPLIES."""
-    graph = graph_of(with_modification(base_data(), 12 * 10**23))
+    graph = graph_of(px.with_modification(base_data(), 12 * 10**23))
     assert outcome_of(graph, MODEL_FACTS) == (APPLIES, ())
 
 
@@ -236,7 +159,7 @@ def test_eu1_over_a_third_of_the_original() -> None:
 def test_eu2_boundary(flop: int, expected: Outcome) -> None:
     """EU2, from the base: exactly 1.0e24 (a third of 3.0e24) does not apply; one FLOP more
     applies."""
-    assert outcome_of(graph_of(with_modification(base_data(), flop)), MODEL_FACTS) == (
+    assert outcome_of(graph_of(px.with_modification(base_data(), flop)), MODEL_FACTS) == (
         expected,
         (),
     )
@@ -245,7 +168,7 @@ def test_eu2_boundary(flop: int, expected: Outcome) -> None:
 def test_eu3_replacement_threshold_without_systemic_risk(tmp_path: Path) -> None:
     """EU3 (sub-base), from the base: K1, K2 and the proxy recorded FALSE; no figure on
     base-b; modification 5.0e22 (3 x 5.0e22 over 10^23): APPLIES."""
-    assert outcome_of(graph_of(eu3_data()), model_facts_file(tmp_path, EU3_FACTS)) == (
+    assert outcome_of(graph_of(px.eu3(PX)), px.model_facts_file(PX, tmp_path, EU3_FACTS)) == (
         APPLIES,
         (),
     )
@@ -253,8 +176,8 @@ def test_eu3_replacement_threshold_without_systemic_risk(tmp_path: Path) -> None
 
 def test_eu4_proxy_true(tmp_path: Path) -> None:
     """EU4, from EU3: proxy TRUE (3 x 5.0e22 not over 10^25): DOES_NOT_APPLY."""
-    facts = model_facts_file(tmp_path, {**EU3_FACTS, P: True})
-    assert outcome_of(graph_of(eu3_data()), facts) == (DOES_NOT_APPLY, ())
+    facts = px.model_facts_file(PX, tmp_path, {**EU3_FACTS, P: True})
+    assert outcome_of(graph_of(px.eu3(PX)), facts) == (DOES_NOT_APPLY, ())
 
 
 @pytest.mark.parametrize(
@@ -270,18 +193,18 @@ def test_eu5_proxy_not_recorded(
 ) -> None:
     """EU5, from EU3: the proxy not recorded. 5.0e22 is over 10^23/3 but not 10^25/3, so it
     asks only for the proxy; 4.0e24 is over both and 2.0e22 over neither, with no question."""
-    facts = model_facts_file(tmp_path, {K1: False, K2: False})
-    assert outcome_of(graph_of(eu3_data(flop)), facts) == expected
+    facts = px.model_facts_file(PX, tmp_path, {K1: False, K2: False})
+    assert outcome_of(graph_of(px.eu3(PX, flop)), facts) == expected
 
 
 def test_eu6_modifier_estimate(tmp_path: Path) -> None:
     """EU6, from EU3: K2 TRUE; base-b's figure restored (3.0e24, parameter_updates) with basis
     estimated; modification 5.0e22 (not over 3.0e24 / 3): DOES_NOT_APPLY."""
-    data = eu3_data()
-    base_b(data)["training_compute"] = base_b(base_data())["training_compute"] | {
+    data = px.eu3(PX)
+    px.base_b(data)["training_compute"] = px.base_b(base_data())["training_compute"] | {
         "basis": "estimated"
     }
-    facts = model_facts_file(tmp_path, {**EU3_FACTS, K2: True})
+    facts = px.model_facts_file(PX, tmp_path, {**EU3_FACTS, K2: True})
     assert outcome_of(graph_of(data), facts) == (DOES_NOT_APPLY, ())
 
 
@@ -289,22 +212,11 @@ def test_eu7_measure_mismatch() -> None:
     """EU7, from the base: base-b's measure cumulative against the modification's
     parameter_updates: INSUFFICIENT_FACTS, asking for the original comparison."""
     data = base_data()
-    base_b(data)["training_compute"]["measure"] = "cumulative"
+    px.base_b(data)["training_compute"]["measure"] = "cumulative"
     assert outcome_of(graph_of(data), MODEL_FACTS) == (INSUFFICIENT, (O,))
 
 
 # ---- Variants EU8-EU11 (DS5c): the developer facts under the two readings -------------------
-
-
-def eu1_data() -> dict[str, Any]:
-    """EU1 (graph): the base with modification 1.2e24 (3 x 1.2e24 over 3.0e24)."""
-    return with_modification(base_data(), 12 * 10**23)
-
-
-def add_edge(data: dict[str, Any], edge: dict[str, Any]) -> dict[str, Any]:
-    """data with one synthetic edge appended (documented evidence)."""
-    data["edges"].append(edge | {"evidence": evidence()})
-    return data
 
 
 def test_eu8_control_link() -> None:
@@ -318,8 +230,8 @@ def test_eu8_control_link() -> None:
         "to": "vendor-co",
         "means": "synthetic board appointment",
     }
-    graph = graph_of(add_edge(eu1_data(), edge))
-    derivation = eu_facts(graph, MODEL_FACTS).derivations[D]
+    graph = graph_of(add_edge(px.eu1(PX), edge))
+    derivation = px.eu_facts(PX, graph, MODEL_FACTS).derivations[D]
     assert (derivation.value, derivation.link, derivation.control_edge_ids) == (
         TriValue.FALSE,
         "control",
@@ -342,8 +254,8 @@ def test_eu9_ownership_without_control() -> None:
         "percent": 60,
         "basis": "equity",
     }
-    graph = graph_of(add_edge(eu1_data(), edge))
-    facts = eu_facts(graph, MODEL_FACTS).facts
+    graph = graph_of(add_edge(px.eu1(PX), edge))
+    facts = px.eu_facts(PX, graph, MODEL_FACTS).facts
     assert (facts[D].value, facts[E].value) == (TriValue.TRUE, TriValue.TRUE)
     assert outcome_of(graph, MODEL_FACTS) == (APPLIES, ())
 
@@ -352,12 +264,12 @@ def test_eu10_controllers_not_recorded() -> None:
     """EU10, from EU1: att-controllers-base-dev removed. Narrow: the narrow fact is UNKNOWN
     (controllers_not_fully_recorded) and the reading asks only for it; broad: APPLIES.
     UNSETTLED."""
-    data = eu1_data()
+    data = px.eu1(PX)
     data["attestations"] = [
         a for a in data["attestations"] if a["id"] != "att-controllers-base-dev"
     ]
     graph = graph_of(data)
-    derivation = eu_facts(graph, MODEL_FACTS).derivations[D]
+    derivation = px.eu_facts(PX, graph, MODEL_FACTS).derivations[D]
     assert (derivation.value, derivation.unknown_reason) == (
         TriValue.UNKNOWN,
         "controllers_not_fully_recorded",
@@ -370,23 +282,12 @@ def test_eu10_controllers_not_recorded() -> None:
 
 def eu8_graph() -> Graph:
     """EU8's graph, as in test_eu8_control_link."""
-    edge = {
-        "id": "e-variant-control",
-        "kind": "controls",
-        "from": "base-dev",
-        "to": "vendor-co",
-        "means": "synthetic board appointment",
-    }
-    return graph_of(add_edge(eu1_data(), edge))
+    return px.eu8(PX)
 
 
 def eu10_graph() -> Graph:
     """EU10's graph, as in test_eu10_controllers_not_recorded."""
-    data = eu1_data()
-    data["attestations"] = [
-        a for a in data["attestations"] if a["id"] != "att-controllers-base-dev"
-    ]
-    return graph_of(data)
+    return px.eu10(PX)
 
 
 @pytest.mark.parametrize(
@@ -396,14 +297,14 @@ def eu10_graph() -> Graph:
 def test_eu8_eu10_unsettled_basis(graph: Any, basis: UnsettledBasis) -> None:
     """EU8 (narrow does not apply, broad applies): DECIDED_DIFFER; EU10 (narrow short of
     facts, broad applies): PARTLY_OPEN (D238)."""
-    rule = the_rule(eu_run(graph(), MODEL_FACTS)[0])
+    rule = the_rule(px.eu_run(PX, graph(), MODEL_FACTS)[0])
     assert unsettled_basis(rule.base) is basis
 
 
 def test_eu10_memo_lists_each_interpretation() -> None:
     """EU10's memo prints the PARTLY_OPEN sentence and each interpretation's result, and the
     narrow interpretation's missing fact (DS6b)."""
-    lines = render_memo(*eu_run(eu10_graph(), MODEL_FACTS)).split("\n")
+    lines = render_memo(*px.eu_run(PX, eu10_graph(), MODEL_FACTS)).split("\n")
     rid = f"- [{RULE_ID}] "
     assert (
         rid + "Result: UNSETTLED. The facts supplied show, under at least one interpretation of"
@@ -424,7 +325,7 @@ def test_eu10_memo_lists_each_interpretation() -> None:
 def test_eu8_eu10_reading_decisive_facts(graph: Any) -> None:
     """EU8 and EU10: each divergence reading carries its interpretation's decisive facts
     (D239)."""
-    result, pack, _ = eu_run(graph(), MODEL_FACTS)
+    result, pack, _ = px.eu_run(PX, graph(), MODEL_FACTS)
     (row,) = divergence_table(result, pack).rows
     assert [(r.interpretation_id, r.decisive_facts) for r in row.readings] == [
         (i.interpretation_id, i.decisive_facts) for i in the_rule(result).base.interpretations
@@ -436,8 +337,8 @@ def test_eu11_provided_by_other_entity() -> None:
     developer. Both developer facts are UNKNOWN (provided_by_other_entity): INSUFFICIENT_FACTS,
     asking both."""
     edge = {"id": "e-variant-provided", "kind": "provided_by", "from": "base-b", "to": "source-co"}
-    graph = graph_of(add_edge(eu1_data(), edge))
-    derivations = eu_facts(graph, MODEL_FACTS).derivations
+    graph = graph_of(add_edge(px.eu1(PX), edge))
+    derivations = px.eu_facts(PX, graph, MODEL_FACTS).derivations
     for name in (D, E):
         assert (derivations[name].value, derivations[name].unknown_reason) == (
             TriValue.UNKNOWN,
@@ -455,7 +356,7 @@ def test_eu11_provided_by_other_entity() -> None:
 
 def base_graph() -> Graph:
     """The base's graph."""
-    return load_graph(EXAMPLE / "graph.yaml")
+    return px.eu_base_graph(PX)
 
 
 @pytest.mark.parametrize("value", [True, False])
@@ -465,8 +366,8 @@ def test_service_input_changes_no_fact_and_no_result(
 ) -> None:
     """Base, EU8 and EU10: with the input recorded true or false, every fact's value and grade
     and the EU rule's whole result are the same as with the input absent."""
-    result, _, facts = eu_run(graph(), with_service(tmp_path, value))
-    absent_result, _, absent_facts = eu_run(graph(), MODEL_FACTS)
+    result, _, facts = px.eu_run(PX, graph(), with_service(tmp_path, value))
+    absent_result, _, absent_facts = px.eu_run(PX, graph(), MODEL_FACTS)
     assert facts == absent_facts
     assert result == absent_result
 
@@ -512,13 +413,13 @@ def test_loader_refuses_published_with_k1_false(tmp_path: Path) -> None:
     """From the base: K1 recorded FALSE while base-b's figure is published is refused."""
     graph = load_graph(EXAMPLE / "graph.yaml")
     with pytest.raises(ModelFactsError):
-        eu_run(graph, model_facts_file(tmp_path, {K1: False}))
+        px.eu_run(PX, graph, px.model_facts_file(PX, tmp_path, {K1: False}))
 
 
 def test_no_modification_figure_asks_for_it() -> None:
     """From the base: no compute on e-fine-tune: INSUFFICIENT_FACTS, whose only question is
     the original comparison."""
-    graph = graph_of(with_modification(base_data(), None))
+    graph = graph_of(px.with_modification(base_data(), None))
     assert outcome_of(graph, MODEL_FACTS) == (INSUFFICIENT, (O,))
 
 
@@ -539,8 +440,8 @@ def test_k1_and_k2_not_recorded(
     """From the base (basis published): K1 and K2 not recorded. 2.0e22: both branches give
     FALSE, no question (D205). 8.0e23 with the proxy FALSE: the branches disagree, asking K1
     and K2. 4.0e24: both branches give TRUE, no question."""
-    graph = graph_of(with_modification(base_data(), flop))
-    assert outcome_of(graph, model_facts_file(tmp_path, recorded)) == expected
+    graph = graph_of(px.with_modification(base_data(), flop))
+    assert outcome_of(graph, px.model_facts_file(PX, tmp_path, recorded)) == expected
 
 
 # ---- V1-V4 (DS4c-2b) ------------------------------------------------------------------------
@@ -550,8 +451,8 @@ def test_k1_and_k2_not_recorded(
 def test_v1_to_v4_eu_result_unchanged(scenario: str) -> None:
     """component-m's EU result is unchanged in each of V1-V4."""
     build_data, _ = SCENARIOS[scenario]
-    varied = eu_run(graph_of(build_data()), MODEL_FACTS)[0]
-    assert varied == eu_run(load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0]
+    varied = px.eu_run(PX, graph_of(build_data(PX)), MODEL_FACTS)[0]
+    assert varied == px.eu_run(PX, load_graph(EXAMPLE / "graph.yaml"), MODEL_FACTS)[0]
 
 
 # ---- Snapshots -------------------------------------------------------------------------------
@@ -560,14 +461,7 @@ def test_v1_to_v4_eu_result_unchanged(scenario: str) -> None:
 def product_x_eu_case() -> tuple[SubjectResult, RulePack, dict[str, Fact], Presentation]:
     """The fixed EU run: Product X's graph and model-facts-component-m.yaml, the full pack
     (RULES_TODAY), present_eu_facts, component-m (model), as_of TODAY (DS6c1)."""
-    graph = load_graph(EXAMPLE / "graph.yaml")
-    loaded = load_model_facts_file(
-        MODEL_FACTS, graph, PRODUCT_X_SETTINGS_TODAY, MODEL_SUPPLIED_FACTS
-    )
-    pack = rule_pack()
-    facts, presentation = present_eu_facts(graph, SUBJECT, loaded, pack=pack)
-    result = assess_subject(SUBJECT, "model", pack, facts.facts, as_of=TODAY)
-    return result, pack, facts.facts, presentation
+    return px.product_x_eu_case(PX)
 
 
 def build_product_x_eu_memo(tmp_path: Path) -> str:

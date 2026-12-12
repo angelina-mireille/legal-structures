@@ -25,8 +25,10 @@ from test_product_x_regimes import (
     build_product_x_three_regime_memo,
     build_product_x_three_regime_result,
 )
+from test_product_x_report import build_product_x_report
 from test_product_x_rules import TODAY as PRODUCT_X_TODAY
 from test_product_x_rules import build_product_x_dhs_memo, build_product_x_dhs_result
+from test_report import build_report_small
 
 from core import templates
 from core.diff import SubjectDiff, diff_subjects
@@ -499,6 +501,8 @@ OUTPUTS: dict[str, Callable[[Path], str]] = {
     "result_presented.json": build_result_presented,
     "product_x_three_regime_memo.md": build_product_x_three_regime_memo,
     "product_x_three_regime_result.json": build_product_x_three_regime_result,
+    "report_small.md": build_report_small,
+    "product_x_report.md": build_product_x_report,
 }
 
 
@@ -761,6 +765,84 @@ EXPECTED_TEMPLATES: dict[str, str] = {
     "REGIME_COUNSEL_FLAG": "- Counsel flag {flag_id}, on {rules}: {text}",
     "FLAGS_LISTED": "- [{id}] Counsel flags listed at the end of regime {regime}: {flags}.",
     "AND_SEPARATOR": " and ",
+    # DS6d3: the Product X report (copied by script from the approved texts).
+    "REPORT_TITLE": "# Assessments of Product X (synthetic example) as of {as_of}",
+    "REPORT_NO_AGGREGATION": (
+        "Regimes are shown side by side. This report draws no conclusion across regimes."
+    ),
+    "REPORT_SCOPE": (
+        "Product X, its graph and its matches to the excluded-source records are synthetic; the"
+        " rules and records come from the public sources each memo cites. The software product-x"
+        " is assessed under three US regimes, and the model component-m under one EU rule; they"
+        " are different subjects. Each result is what v0's interpretations of the rules produce"
+        " on the facts supplied, not a conclusion on how the rules apply."
+    ),
+    "REPORT_HEADLINE_HEADING": "## Three lineages under two settings",
+    "REPORT_SETTINGS_HEADING": "## The base case under each setting",
+    "REPORT_DISAGREEMENTS_HEADING": "## Rules on which the interpretations give different results",
+    "REPORT_VARIANTS_HEADING": "## Changes from the base case",
+    "REPORT_MODEL_HEADING": "## The model subject: component-m under the EU rule",
+    "REPORT_KNOWN_REGIMES_HEADING": "## Known regimes not built in v0",
+    "REPORT_FACTS_LIST_HEADING": "## Facts referred to in this report",
+    "REPORT_HEADLINE_FIRST_COLUMN": "Lineage",
+    "REPORT_HEADLINE_COLUMN": "[{rule_id}] ({setting})",
+    "REPORT_SETTINGS_FIRST_COLUMN": "Rule",
+    "REPORT_CELL_UNSETTLED": "UNSETTLED (U{n})",
+    "REPORT_LEGEND_AGENCY_IT_NOTE": (
+        "`agency-it` is the setting of the DHS-only runs; for the DHS rules, its results on the"
+        " base case are the same as under `civilian` (checked by a test in v0)."
+    ),
+    "REPORT_BOUNDARY_NOTE": (
+        "civilian-nss and defense-sci are boundary settings: each is recorded to show which rules"
+        ' bind there. For defense-sci, see also the DNI row under "Known regimes not built in'
+        ' v0".'
+    ),
+    "REPORT_RUN": "{scenario}, {records}, {setting}",
+    "REPORT_RUN_EU": "{scenario}, EU rule",
+    "REPORT_DISAGREEMENTS_INTRO": (
+        "Each table shows, for one rule in one run, which facts are decisive under each"
+        " interpretation (removing one would change that interpretation's result). The tables"
+        " make no claim about which fact makes the interpretations differ."
+    ),
+    "REPORT_ENTRY_HEADING": "### U{n}: [{rule_id}] in {run}",
+    "REPORT_ENTRY_RESULT": "- {Name} interpretation: {label}.",
+    "REPORT_ENTRY_TABLE_HEADER": (
+        "| Fact | Value | Decisive under the narrow interpretation | Decisive under the broad"
+        " interpretation |"
+    ),
+    "REPORT_ENTRY_DECISIVE_MARK": "yes",
+    "REPORT_ENTRY_MISSING": "- Missing fact under the {name} interpretation: F{n} {label}.",
+    "REPORT_VARIANTS_INTRO": (
+        "Each variant changes its base as described. For each rule whose result changed, or whose"
+        " result under an interpretation changed, the facts it refers to that changed are listed;"
+        " the list makes no claim about which of them made the difference."
+    ),
+    "REPORT_VARIANT_HEADING": "### {variant_id}: {description}",
+    "REPORT_VARIANT_BASE": "- Base: {run}.",
+    "REPORT_VARIANT_CHANGED_RULE": "- [{rule_id}]: {base_label} in the base; {variant_label} here.",
+    "REPORT_VARIANT_CHANGED_FACT": (
+        "- Changed fact for [{rule_id}]: F{n} {label}: {base_state} in the base; {variant_state}"
+        " here."
+    ),
+    "REPORT_VARIANT_NO_CHANGE": "- No rule's result changed.",
+    "REPORT_VARIANT_HEADLINE_ROW": '- Results: the headline row "{row_label}".',
+    "REPORT_MODEL_RUN": "- Run: base, EU rule.",
+    "REPORT_MODEL_EU1_RUN": "- Run: eu1, EU rule (the base of eu8 and eu10).",
+    "REPORT_MODEL_UNCHANGED": (
+        "- component-m's EU result is the same in the direct, derived, listed-teacher and"
+        " clause-b-chain scenarios (checked by a test in v0)."
+    ),
+    "REPORT_FACTS_LIST_INTRO": (
+        "Fact numbers are used only in this report. A fact's value can differ between runs, so"
+        " this list gives each fact's label and identifier only."
+    ),
+    "REPORT_FACTS_LIST_LINE": "- F{n} {label}: `{fact}`.",
+    "REPORT_VARIANT_CHANGED_INTERPRETATION": (
+        "- [{rule_id}], {name} interpretation: {base_label} in the base; {variant_label} here."
+    ),
+    "REPORT_FACT_STATE_KNOWN": "({value}, {grade})",
+    "REPORT_FACT_STATE_UNKNOWN": "(UNKNOWN)",
+    "REPORT_FACT_STATE_NOT_SUPPLIED": "(not supplied)",
 }
 
 
@@ -789,6 +871,8 @@ def test_every_template_appears_in_a_snapshot() -> None:
             "memo_guidance.md",
             "memo_interpretations.md",
             "memo_presented.md",
+            "report_small.md",
+            "product_x_report.md",
         )
     )
     missing = []

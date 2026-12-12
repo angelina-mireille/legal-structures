@@ -329,3 +329,102 @@ FACTS_LIST_INTRO: Final[str] = (
 FACTS_LIST_STATED: Final[str] = "- F{n} {label} ({value}, {grade}): `{fact}`."
 FACTS_LIST_UNKNOWN: Final[str] = "- F{n} {label} (UNKNOWN): `{fact}`."
 FACTS_LIST_NOT_SUPPLIED: Final[str] = "- F{n} {label} (not supplied): `{fact}`."
+
+# ==== The Product X report (DS6d3): rendered by core.report ======================================
+# Copied by script from AM's approved texts of 11 December 2026. No line carries a rule-id prefix;
+# the model section reuses RESULT and DECISIVE_ITEM above.
+
+# ---- Opening, headings and table headers ----------------------------------------------------
+REPORT_TITLE: Final[str] = "# Assessments of Product X (synthetic example) as of {as_of}"
+REPORT_NO_AGGREGATION: Final[str] = (
+    "Regimes are shown side by side. This report draws no conclusion across regimes."
+)
+REPORT_SCOPE: Final[str] = (
+    "Product X, its graph and its matches to the excluded-source records are synthetic; the rules"
+    " and records come from the public sources each memo cites. The software product-x is"
+    " assessed under three US regimes, and the model component-m under one EU rule; they are"
+    " different subjects. Each result is what v0's interpretations of the rules produce on the"
+    " facts supplied, not a conclusion on how the rules apply."
+)
+REPORT_HEADLINE_HEADING: Final[str] = "## Three lineages under two settings"
+REPORT_SETTINGS_HEADING: Final[str] = "## The base case under each setting"
+REPORT_DISAGREEMENTS_HEADING: Final[str] = (
+    "## Rules on which the interpretations give different results"
+)
+REPORT_VARIANTS_HEADING: Final[str] = "## Changes from the base case"
+REPORT_MODEL_HEADING: Final[str] = "## The model subject: component-m under the EU rule"
+REPORT_KNOWN_REGIMES_HEADING: Final[str] = "## Known regimes not built in v0"
+REPORT_FACTS_LIST_HEADING: Final[str] = "## Facts referred to in this report"
+REPORT_HEADLINE_FIRST_COLUMN: Final[str] = "Lineage"
+REPORT_HEADLINE_COLUMN: Final[str] = "[{rule_id}] ({setting})"
+REPORT_SETTINGS_FIRST_COLUMN: Final[str] = "Rule"
+REPORT_CELL_UNSETTLED: Final[str] = "UNSETTLED (U{n})"
+
+# ---- The settings legend's notes ------------------------------------------------------------
+REPORT_LEGEND_AGENCY_IT_NOTE: Final[str] = (
+    "`agency-it` is the setting of the DHS-only runs; for the DHS rules, its results on the base"
+    " case are the same as under `civilian` (checked by a test in v0)."
+)
+REPORT_BOUNDARY_NOTE: Final[str] = (
+    "civilian-nss and defense-sci are boundary settings: each is recorded to show which rules"
+    ' bind there. For defense-sci, see also the DNI row under "Known regimes not built in v0".'
+)
+
+# ---- A run: one assessment; {records} and {setting} are downstream data ---------------------
+REPORT_RUN: Final[str] = "{scenario}, {records}, {setting}"
+REPORT_RUN_EU: Final[str] = "{scenario}, EU rule"
+
+# ---- Disagreements: one entry per UNSETTLED (run, rule) in a table --------------------------
+REPORT_DISAGREEMENTS_INTRO: Final[str] = (
+    "Each table shows, for one rule in one run, which facts are decisive under each"
+    " interpretation (removing one would change that interpretation's result). The tables make no"
+    " claim about which fact makes the interpretations differ."
+)
+REPORT_ENTRY_HEADING: Final[str] = "### U{n}: [{rule_id}] in {run}"
+REPORT_ENTRY_RESULT: Final[str] = "- {Name} interpretation: {label}."
+REPORT_ENTRY_TABLE_HEADER: Final[str] = (
+    "| Fact | Value | Decisive under the narrow interpretation | Decisive under the broad"
+    " interpretation |"
+)
+REPORT_ENTRY_DECISIVE_MARK: Final[str] = "yes"
+REPORT_ENTRY_MISSING: Final[str] = "- Missing fact under the {name} interpretation: F{n} {label}."
+
+# ---- Variants: each against the base of the same run ----------------------------------------
+REPORT_VARIANTS_INTRO: Final[str] = (
+    "Each variant changes its base as described. For each rule whose result changed, or whose"
+    " result under an interpretation changed, the facts it refers to that changed are listed; the"
+    " list makes no claim about which of them made the difference."
+)
+REPORT_VARIANT_HEADING: Final[str] = "### {variant_id}: {description}"
+REPORT_VARIANT_BASE: Final[str] = "- Base: {run}."
+REPORT_VARIANT_CHANGED_RULE: Final[str] = (
+    "- [{rule_id}]: {base_label} in the base; {variant_label} here."
+)
+REPORT_VARIANT_CHANGED_INTERPRETATION: Final[str] = (
+    "- [{rule_id}], {name} interpretation: {base_label} in the base; {variant_label} here."
+)
+REPORT_VARIANT_CHANGED_FACT: Final[str] = (
+    "- Changed fact for [{rule_id}]: F{n} {label}: {base_state} in the base; {variant_state} here."
+)
+REPORT_VARIANT_NO_CHANGE: Final[str] = "- No rule's result changed."
+REPORT_VARIANT_HEADLINE_ROW: Final[str] = '- Results: the headline row "{row_label}".'
+
+# ---- A fact's state in one run: in a changed-fact line and the entry table's Value column -------
+REPORT_FACT_STATE_KNOWN: Final[str] = "({value}, {grade})"
+REPORT_FACT_STATE_UNKNOWN: Final[str] = "(UNKNOWN)"
+REPORT_FACT_STATE_NOT_SUPPLIED: Final[str] = "(not supplied)"
+
+# ---- The model subject ----------------------------------------------------------------------
+REPORT_MODEL_RUN: Final[str] = "- Run: base, EU rule."
+REPORT_MODEL_EU1_RUN: Final[str] = "- Run: eu1, EU rule (the base of eu8 and eu10)."
+REPORT_MODEL_UNCHANGED: Final[str] = (
+    "- component-m's EU result is the same in the direct, derived, listed-teacher and"
+    " clause-b-chain scenarios (checked by a test in v0)."
+)
+
+# ---- The facts list: label and identifier only ----------------------------------------------
+REPORT_FACTS_LIST_INTRO: Final[str] = (
+    "Fact numbers are used only in this report. A fact's value can differ between runs, so this"
+    " list gives each fact's label and identifier only."
+)
+REPORT_FACTS_LIST_LINE: Final[str] = "- F{n} {label}: `{fact}`."

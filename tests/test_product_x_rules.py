@@ -9,18 +9,17 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import date
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
-from fixed_dates import RECORDS_TODAY, RULES_TODAY
+from fixed_dates import PRODUCT_X_SETTINGS_TODAY, RECORDS_TODAY, RULES_TODAY
 
 from core.divergence import divergence_table
 from core.evaluator import TriValue
-from core.graph import Graph, load_graph
+from core.graph import Graph
 from core.outcomes import (
     Direction,
     InterpretationOutcome,
@@ -32,31 +31,24 @@ from core.outcomes import (
 )
 from core.presentation import Presentation
 from core.render import render_memo, render_result_json
-from core.results import RuleResult, SubjectResult, assess_subject
-from core.rules import RulePack, load_rule_pack
-from downstream.excluded_sources import (
-    ExcludedSource,
-    MatchFile,
-    load_excluded_sources,
-    load_matches,
-)
+from core.results import RuleResult, SubjectResult
+from core.rules import RulePack
+from downstream import product_x as px
+from downstream.excluded_sources import MatchFile
 from downstream.facts import FACT_SPECS, SUPPLIED_FACTS, FactGap, Supplied, derive_facts
-from downstream.present import present_role_facts
+from downstream.product_x import CIVILIAN, NSS
 from downstream.roles import RoleFactSet, derive_role_facts
-from downstream.settings import LoadedSetting, load_setting_file
+from downstream.settings import LoadedSetting
 
 TODAY = date(2026, 11, 30)
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "examples" / "product-x"
-DHS_RECORD_ID = "us-dhs-2026-01-named-source"
 EXCLUDE = "US-DHS-2026-01-EXCLUDE"
 REMOVE = "US-DHS-2026-01-REMOVE"
 
 OUTPUTS = "dhs.software.lineage_to_named_source_includes_training_on_outputs"
 DISTILLATION = "dhs.software.lineage_to_named_source_includes_distillation"
 CODE = "dhs.software.lineage_to_named_source_includes_code_use"
-CIVILIAN = "context.civilian_agency_it_or_procurement"
-NSS = "context.nss_or_sci_system"
 PROVIDED = "dhs.software.provided_by_named_source"
 PROVIDED_AFF = "dhs.software.provided_by_affiliate_of_named_source"
 
@@ -75,62 +67,37 @@ UNSETTLED = (Outcome.UNSETTLED, None, None)
 # ---- Building and running -------------------------------------------------------------------
 
 
-def dhs_record() -> ExcludedSource:
-    """The DHS excluded-source record from data/excluded-sources."""
-    pack = load_excluded_sources(
-        REPO / "data" / "excluded-sources", REPO / "sources", RECORDS_TODAY
-    )
-    return next(r for r in pack.records if r.id == DHS_RECORD_ID)
+PX = px.ProductXSetup(
+    example=EXAMPLE,
+    excluded_sources=REPO / "data" / "excluded-sources",
+    sources=REPO / "sources",
+    rules=REPO / "rules",
+    known_regimes=REPO / "data" / "known-regimes.yaml",
+    rules_today=RULES_TODAY,
+    records_today=RECORDS_TODAY,
+    settings_today=PRODUCT_X_SETTINGS_TODAY,
+    as_of=TODAY,
+)
+
+# Builders and run helpers live in src/downstream/product_x.py (DS6d3). The names below
+# forward to them with the test setup; other test modules import them from here.
+Inputs = px.Inputs
+evidence = px.evidence
+edge = px.edge
+derive = px.derive
+rule = px.rule
+reading = px.reading
+key = px.key
 
 
 def rule_pack() -> RulePack:
     """The rule pack in rules/."""
-    return load_rule_pack(REPO / "rules", REPO / "sources", RULES_TODAY)
+    return px.rule_pack(PX)
 
 
 def base_data() -> dict[str, Any]:
     """Product X's graph as plain data, ready to change and rebuild."""
-    return load_graph(EXAMPLE / "graph.yaml").model_dump(by_alias=True, mode="json")
-
-
-def evidence(grade: str = "documented") -> dict[str, Any]:
-    """A synthetic evidence block for variant additions."""
-    return {
-        "grade": grade,
-        "source_ref": "synthetic: variant",
-        "recorded_by": "user",
-        "recorded_on": "2026-11-30",
-    }
-
-
-def edge(edge_id: str, kind: str, start: str, end: str, **extra: Any) -> dict[str, Any]:
-    """A documented edge for a variant."""
-    return {"id": edge_id, "kind": kind, "from": start, "to": end, "evidence": evidence(), **extra}
-
-
-def node(node_id: str, kind: str, **extra: Any) -> dict[str, Any]:
-    """A documented node for a variant."""
-    return {"id": node_id, "kind": kind, "evidence": evidence(), **extra}
-
-
-def entity(node_id: str) -> dict[str, Any]:
-    """A documented organisation node."""
-    return node(node_id, "entity", entity_type="organisation")
-
-
-def controls(edge_id: str, start: str, end: str) -> dict[str, Any]:
-    """A documented controls edge (controller to controlled)."""
-    return edge(edge_id, "controls", start, end, means="synthetic: board appointment right")
-
-
-@dataclass(frozen=True)
-class Inputs:
-    """One case's inputs: graph, DHS record, match file and setting."""
-
-    graph: Graph
-    record: ExcludedSource
-    matches: MatchFile
-    setting: LoadedSetting
+    return px.base_data(PX)
 
 
 def build(
@@ -139,48 +106,12 @@ def build(
     change_setting: Callable[[LoadedSetting], LoadedSetting] | None = None,
 ) -> Inputs:
     """Inputs for product-x, with an optional changed graph, match file or setting."""
-    graph = Graph.model_validate(data if data is not None else base_data())
-    record = dhs_record()
-    matches = load_matches(
-        EXAMPLE / "matches.yaml",
-        graph,
-        load_excluded_sources(
-            REPO / "data" / "excluded-sources", REPO / "sources", RECORDS_TODAY
-        ).records,
-    )
-    setting = load_setting_file(EXAMPLE / "setting-agency-it.yaml", graph, TODAY, SUPPLIED_FACTS)
-    if change_matches is not None:
-        matches = change_matches(matches)
-    if change_setting is not None:
-        setting = change_setting(setting)
-    return Inputs(graph, record, matches, setting)
-
-
-def derive(inputs: Inputs) -> RoleFactSet:
-    """derive_role_facts for product-x on one case's inputs, with the DHS record only."""
-    return derive_role_facts(
-        inputs.graph, "product-x", inputs.matches, [inputs.record], inputs.setting
-    )
+    return px.build(PX, data, change_matches, change_setting)
 
 
 def assess(facts: RoleFactSet) -> SubjectResult:
     """assess_subject for product-x as of TODAY."""
-    return assess_subject("product-x", "software", rule_pack(), facts.facts, as_of=TODAY)
-
-
-def rule(result: SubjectResult, rule_id: str) -> RuleResult:
-    """One rule's result."""
-    return next(r for regime in result.regimes for r in regime.rules if r.rule_id == rule_id)
-
-
-def reading(result: RuleResult, reading_id: str) -> InterpretationOutcome:
-    """One reading's outcome."""
-    return next(i for i in result.base.interpretations if i.interpretation_id == reading_id)
-
-
-def key(item: RuleResult | InterpretationOutcome) -> tuple:
-    """(outcome, reason, direction)."""
-    return (item.outcome, item.reason, item.direction)
+    return px.assess(PX, facts)
 
 
 def true_facts(item: InterpretationOutcome) -> set[str]:
@@ -242,7 +173,7 @@ def check_base_remove(result: SubjectResult) -> None:
 
 def case_base() -> Inputs:
     """Product X as stored."""
-    return build()
+    return px.dhs_base(PX)
 
 
 def test_base() -> None:
@@ -256,18 +187,9 @@ def test_base() -> None:
 # ---- Variants ---------------------------------------------------------------------------------
 
 
-def case_v1() -> Inputs:
-    """e-trained-on-output graded suspected."""
-    data = base_data()
-    for item in data["edges"]:
-        if item["id"] == "e-trained-on-output":
-            item["evidence"] = evidence("suspected")
-    return build(data)
-
-
 def test_v1_trained_on_output_suspected() -> None:
     """e-trained-on-output graded suspected: REMOVE broad CONDITIONAL."""
-    result = assess(derive(case_v1()))
+    result = assess(derive(px.dhs_v1(PX)))
     check(
         result,
         REMOVE,
@@ -278,16 +200,9 @@ def test_v1_trained_on_output_suspected() -> None:
     )
 
 
-def case_v2() -> Inputs:
-    """att-lineage removed."""
-    data = base_data()
-    data["attestations"] = [a for a in data["attestations"] if a["id"] != "att-lineage"]
-    return build(data)
-
-
 def test_v2_no_lineage_attestation() -> None:
     """att-lineage removed: EXCLUDE broad and REMOVE narrow lack facts."""
-    result = assess(derive(case_v2()))
+    result = assess(derive(px.dhs_v2(PX)))
     check(
         result,
         EXCLUDE,
@@ -306,16 +221,9 @@ def test_v2_no_lineage_attestation() -> None:
     )
 
 
-def case_v3() -> Inputs:
-    """product-x incorporates teacher-t."""
-    data = base_data()
-    data["edges"].append(edge("e-inc-teacher", "incorporates", "product-x", "teacher-t"))
-    return build(data)
-
-
 def test_v3_incorporates_teacher() -> None:
     """product-x incorporates teacher-t: broad applies; REMOVE applies under both."""
-    result = assess(derive(case_v3()))
+    result = assess(derive(px.dhs_v3(PX)))
     check(
         result, EXCLUDE, UNSETTLED, {"narrow": NOT_MET, "broad": APPLIES}, decisive=(), confirm=()
     )
@@ -329,20 +237,9 @@ def test_v3_incorporates_teacher() -> None:
     )
 
 
-def case_v4() -> Inputs:
-    """A component provided by source-co."""
-    data = base_data()
-    data["nodes"].append(node("lib-s", "software", form="library"))
-    data["edges"] += [
-        edge("e-prov-lib", "provided_by", "lib-s", "source-co"),
-        edge("e-inc-lib", "incorporates", "product-x", "lib-s"),
-    ]
-    return build(data)
-
-
 def test_v4_incorporates_named_source_software() -> None:
     """A component provided by source-co: EXCLUDE does not apply; REMOVE applies under both."""
-    result = assess(derive(case_v4()))
+    result = assess(derive(px.dhs_v4(PX)))
     check_base_exclude(result)
     check(
         result,
@@ -354,40 +251,10 @@ def test_v4_incorporates_named_source_software() -> None:
     )
 
 
-def control_5a(data: dict[str, Any]) -> None:
-    """source-co controls vendor-co."""
-    data["edges"].append(controls("e-ctl", "source-co", "vendor-co"))
-
-
-def control_5b(data: dict[str, Any]) -> None:
-    """source-co controls hold-h, which controls vendor-co."""
-    data["nodes"].append(entity("hold-h"))
-    data["edges"] += [
-        controls("e-ctl-1", "source-co", "hold-h"),
-        controls("e-ctl-2", "hold-h", "vendor-co"),
-    ]
-
-
-def control_5c(data: dict[str, Any]) -> None:
-    """parent-p controls both vendor-co and source-co."""
-    data["nodes"].append(entity("parent-p"))
-    data["edges"] += [
-        controls("e-ctl-v", "parent-p", "vendor-co"),
-        controls("e-ctl-s", "parent-p", "source-co"),
-    ]
-
-
-def case_v5(change: Callable[[dict[str, Any]], None]) -> Inputs:
-    """vendor-co an affiliate by one of the three control shapes."""
-    data = base_data()
-    change(data)
-    return build(data)
-
-
-@pytest.mark.parametrize("change", [control_5a, control_5b, control_5c])
+@pytest.mark.parametrize("change", [px.control_5a, px.control_5b, px.control_5c])
 def test_v5_vendor_is_affiliate(change: Callable[[dict[str, Any]], None]) -> None:
     """vendor-co an affiliate by direct, chained or common control: everything applies."""
-    result = assess(derive(case_v5(change)))
+    result = assess(derive(px.dhs_v5(PX, change)))
     check(
         result,
         EXCLUDE,
@@ -406,18 +273,9 @@ def test_v5_vendor_is_affiliate(change: Callable[[dict[str, Any]], None]) -> Non
     )
 
 
-def case_v6() -> Inputs:
-    """source-co owns 30% of vendor-co."""
-    data = base_data()
-    data["edges"].append(
-        edge("e-own-source", "owns", "source-co", "vendor-co", percent="30", basis="equity")
-    )
-    return build(data)
-
-
 def test_v6_owns_stake_is_not_control() -> None:
     """source-co owns 30% of vendor-co: outcomes as base; the stake is listed unassessed."""
-    facts = derive(case_v6())
+    facts = derive(px.dhs_v6(PX))
     result = assess(facts)
     check_base_exclude(result)
     check_base_remove(result)
@@ -425,18 +283,9 @@ def test_v6_owns_stake_is_not_control() -> None:
     assert paths == [["e-dev-product", "e-own-source"]]
 
 
-def case_v7() -> Inputs:
-    """att-controllers-source-co removed."""
-    data = base_data()
-    data["attestations"] = [
-        a for a in data["attestations"] if a["id"] != "att-controllers-source-co"
-    ]
-    return build(data)
-
-
 def test_v7_no_controllers_attestation_on_source() -> None:
     """att-controllers-source-co removed: the affiliate facts are UNKNOWN."""
-    result = assess(derive(case_v7()))
+    result = assess(derive(px.dhs_v7(PX)))
     check(
         result,
         EXCLUDE,
@@ -453,16 +302,11 @@ def test_v7_no_controllers_attestation_on_source() -> None:
         decisive=(),
         confirm=(),
     )
-
-
-def case_v8() -> Inputs:
-    """Screening removed."""
-    return build(change_matches=lambda m: m.model_copy(update={"screenings": ()}))
 
 
 def test_v8_no_screening() -> None:
     """Screening removed: no named-source fact can be FALSE."""
-    result = assess(derive(case_v8()))
+    result = assess(derive(px.dhs_v8(PX)))
     check(
         result,
         EXCLUDE,
@@ -481,38 +325,9 @@ def test_v8_no_screening() -> None:
     )
 
 
-def with_setting_value(fact: str, value: TriValue) -> Callable[[LoadedSetting], LoadedSetting]:
-    """A setting change replacing one supplied fact's value, grade kept."""
-
-    def change(setting: LoadedSetting) -> LoadedSetting:
-        facts = dict(setting.facts)
-        held = facts[fact]
-        facts[fact] = held.model_copy(
-            update={"fact": held.fact.model_copy(update={"value": value})}
-        )
-        return setting.model_copy(update={"facts": facts})
-
-    return change
-
-
-def without_setting_fact(fact: str) -> Callable[[LoadedSetting], LoadedSetting]:
-    """A setting change leaving one supplied fact out (UNKNOWN)."""
-
-    def change(setting: LoadedSetting) -> LoadedSetting:
-        facts = {name: item for name, item in setting.facts.items() if name != fact}
-        return setting.model_copy(update={"facts": facts})
-
-    return change
-
-
-def case_v9() -> Inputs:
-    """context.nss_or_sci_system TRUE."""
-    return build(change_setting=with_setting_value(NSS, TriValue.TRUE))
-
-
 def test_v9_national_security_system() -> None:
     """context.nss_or_sci_system TRUE: neither rule is bound."""
-    result = assess(derive(case_v9()))
+    result = assess(derive(px.dhs_v9(PX)))
     check(
         result,
         EXCLUDE,
@@ -531,14 +346,9 @@ def test_v9_national_security_system() -> None:
     )
 
 
-def case_v10() -> Inputs:
-    """context.civilian_agency_it_or_procurement left out."""
-    return build(change_setting=without_setting_fact(CIVILIAN))
-
-
 def test_v10_civilian_fact_left_out() -> None:
     """context.civilian_agency_it_or_procurement left out: the binding is unresolved."""
-    facts = derive(case_v10())
+    facts = derive(px.dhs_v10(PX))
     assert facts.facts[CIVILIAN].value is TriValue.UNKNOWN
     result = assess(facts)
     check(
@@ -565,11 +375,11 @@ def test_v10_civilian_fact_left_out() -> None:
 @pytest.mark.parametrize(
     ("case", "rule_id"),
     [
-        (case_v2, EXCLUDE),
-        (case_v2, REMOVE),
-        (case_v7, REMOVE),
-        (case_v8, REMOVE),
-        (case_v10, REMOVE),
+        (partial(px.dhs_v2, PX), EXCLUDE),
+        (partial(px.dhs_v2, PX), REMOVE),
+        (partial(px.dhs_v7, PX), REMOVE),
+        (partial(px.dhs_v8, PX), REMOVE),
+        (partial(px.dhs_v10, PX), REMOVE),
     ],
 )
 def test_partly_open_variants(case: Callable[[], Inputs], rule_id: str) -> None:
@@ -582,42 +392,24 @@ def test_partly_open_variants(case: Callable[[], Inputs], rule_id: str) -> None:
 @pytest.mark.parametrize("rule_id", [EXCLUDE, REMOVE])
 def test_v2_reading_decisive_facts(rule_id: str) -> None:
     """V2: each divergence reading carries its interpretation's decisive facts (D239)."""
-    result = assess(derive(case_v2()))
+    result = assess(derive(px.dhs_v2(PX)))
     row = next(r for r in divergence_table(result, rule_pack()).rows if r.rule_id == rule_id)
     assert [(r.interpretation_id, r.decisive_facts) for r in row.readings] == [
         (i.interpretation_id, i.decisive_facts) for i in rule(result, rule_id).base.interpretations
     ]
 
 
-def case_v11() -> Inputs:
-    """base-b distilled from teacher-t."""
-    data = base_data()
-    data["edges"].append(edge("e-distil-base", "distilled_from", "base-b", "teacher-t"))
-    return build(data)
-
-
 def test_v11_base_distilled_from_teacher() -> None:
     """base-b distilled from teacher-t: outcomes as base; distillation is TRUE too."""
-    result = assess(derive(case_v11()))
+    result = assess(derive(px.dhs_v11(PX)))
     check_base_exclude(result)
     check_base_remove(result)
     assert DISTILLATION in true_facts(reading(rule(result, REMOVE), "broad"))
 
 
-def case_v12() -> Inputs:
-    """product-x uses code from software developed by source-co."""
-    data = base_data()
-    data["nodes"].append(node("code-s", "software", form="source_code"))
-    data["edges"] += [
-        edge("e-code", "uses_code_from", "product-x", "code-s"),
-        edge("e-dev-code", "developed_by", "code-s", "source-co"),
-    ]
-    return build(data)
-
-
 def test_v12_uses_code_from_named_source_software() -> None:
     """product-x uses code from software developed by source-co: code use is TRUE too."""
-    result = assess(derive(case_v12()))
+    result = assess(derive(px.dhs_v12(PX)))
     check_base_exclude(result)
     check_base_remove(result)
     assert CODE in true_facts(reading(rule(result, REMOVE), "broad"))
@@ -651,20 +443,20 @@ BASELINE = REPO / "tests" / "snapshots" / "product_x_dhs_baseline.json"
 TOP_LEVEL = (EXCLUDE, REMOVE, *NEW_OPERATIVE)
 CASES: dict[str, Callable[[], Inputs]] = {
     "base": case_base,
-    "v1": case_v1,
-    "v2": case_v2,
-    "v3": case_v3,
-    "v4": case_v4,
-    "v5a": partial(case_v5, control_5a),
-    "v5b": partial(case_v5, control_5b),
-    "v5c": partial(case_v5, control_5c),
-    "v6": case_v6,
-    "v7": case_v7,
-    "v8": case_v8,
-    "v9": case_v9,
-    "v10": case_v10,
-    "v11": case_v11,
-    "v12": case_v12,
+    "v1": partial(px.dhs_v1, PX),
+    "v2": partial(px.dhs_v2, PX),
+    "v3": partial(px.dhs_v3, PX),
+    "v4": partial(px.dhs_v4, PX),
+    "v5a": partial(px.dhs_v5a, PX),
+    "v5b": partial(px.dhs_v5b, PX),
+    "v5c": partial(px.dhs_v5c, PX),
+    "v6": partial(px.dhs_v6, PX),
+    "v7": partial(px.dhs_v7, PX),
+    "v8": partial(px.dhs_v8, PX),
+    "v9": partial(px.dhs_v9, PX),
+    "v10": partial(px.dhs_v10, PX),
+    "v11": partial(px.dhs_v11, PX),
+    "v12": partial(px.dhs_v12, PX),
 }
 
 # The renames since HEAD. mapped() is the only place they are expressed.
@@ -938,13 +730,7 @@ def test_derive_runs_the_dhs_role_only() -> None:
 def product_x_dhs_case() -> tuple[SubjectResult, RulePack, dict, Presentation]:
     """The fixed run: the full pack (RULES_TODAY), the DHS record only, Product X's graph,
     matches and setting-agency-it.yaml, present_role_facts, as_of TODAY (DS6c1)."""
-    inputs = case_base()
-    pack = rule_pack()
-    facts, presentation = present_role_facts(
-        inputs.graph, "product-x", inputs.matches, [inputs.record], inputs.setting, pack=pack
-    )
-    result = assess_subject("product-x", "software", pack, facts.facts, as_of=TODAY)
-    return result, pack, facts.facts, presentation
+    return px.product_x_dhs_case(PX)
 
 
 def build_product_x_dhs_memo(tmp_path: Path) -> str:
