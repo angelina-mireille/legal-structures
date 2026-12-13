@@ -26,6 +26,7 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from core.evaluator import Fact
+from core.graph import PlainDate
 from core.outcomes import (
     Direction,
     Outcome,
@@ -216,7 +217,7 @@ class SubjectResult(_Frozen):
 
     subject_id: str
     subject_kind: str
-    as_of: date
+    as_of: PlainDate
     regimes: tuple[RegimeResult, ...]
     excluded_proposed: tuple[str, ...] = ()
     not_in_effect: tuple[str, ...] = ()

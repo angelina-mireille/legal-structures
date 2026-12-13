@@ -11,11 +11,11 @@ Pure: no I/O, no logging, no clock, and inputs are never changed.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from core.graph import PlainDate
 from core.outcomes import Direction, Outcome, Reason
 from core.results import RuleResult, SubjectResult
 from core.rules import RulePack
@@ -91,7 +91,7 @@ class DivergenceTable(_Frozen):
 
     subject_id: str
     subject_kind: str
-    as_of: date
+    as_of: PlainDate
     rows: tuple[DivergenceRow, ...]
     not_in_effect: tuple[str, ...] = ()
     excluded_proposed: tuple[str, ...] = ()

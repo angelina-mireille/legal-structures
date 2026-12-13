@@ -15,6 +15,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ValidationError
 
+from core.graph import PlainDate
+
 MAX_AGE_DAYS = 90
 DEFAULT_SOURCES = Path(__file__).resolve().parent.parent / "sources"
 
@@ -26,7 +28,7 @@ class SourceRecord(BaseModel):
     title: str
     publisher: str
     url: str
-    retrieved: date
+    retrieved: PlainDate
     sha256: str
     stored: bool
     text_file: str | None

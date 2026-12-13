@@ -27,7 +27,7 @@ from pydantic import (
     model_validator,
 )
 
-from core.graph import EvidenceGrade, Node, NonEmptyText, StatedGrade
+from core.graph import EvidenceGrade, Node, NonEmptyText, PlainDate, StatedGrade
 from core.yaml_strict import StrictYAMLError, load_yaml
 
 MAX_TRIGGER_DEPTH: Final[int] = 8
@@ -181,7 +181,7 @@ class Verification(_Frozen):
     """Who last checked the rule against its source, and when."""
 
     status: Literal["verified", "secondary", "unverified"]
-    last_verified: date
+    last_verified: PlainDate
     verified_by: NonEmptyText  # a role or handle such as "user", never a person's name
 
 
@@ -207,9 +207,9 @@ class Effective(_Frozen):
     text the dates come from. An omitted block means every field is null.
     """
 
-    from_: date | None = Field(default=None, alias="from")
-    to: date | None = None
-    published: date | None = None
+    from_: PlainDate | None = Field(default=None, alias="from")
+    to: PlainDate | None = None
+    published: PlainDate | None = None
     basis: NonEmptyText | None = None
 
 

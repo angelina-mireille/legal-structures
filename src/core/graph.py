@@ -16,7 +16,7 @@ is decided by the graph-to-facts mapping, not here.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
@@ -92,6 +92,32 @@ MISSING_GRADE_MESSAGE: Final[str] = "a stated fact cannot be graded missing; lea
 Id = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")]
 NonEmptyText = Annotated[str, StringConstraints(min_length=1, pattern=r"\S")]
 
+# Filled with the refused value's type name and repr, for example "got int 0" (yaml_date).
+PLAIN_DATE_MESSAGE: Final[str] = (
+    "a date must be written as YYYY-MM-DD (quoted or not); got {type} {value!r}"
+)
+
+# Exactly YYYY-MM-DD in ASCII digits; [0-9] because \d also matches other scripts' digits.
+_ISO_DATE: Final[re.Pattern[str]] = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
+def _plain_date(value: Any) -> Any:
+    """Pass a date (not a datetime) or an exact YYYY-MM-DD string; refuse anything else.
+
+    pydantic's lax date type reads numbers, numeric strings and midnight datetimes as
+    dates (0 is 1970-01-01), so they are refused here. An accepted string is still checked
+    by pydantic as a calendar date, so "2026-02-30" keeps pydantic's own message.
+    """
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and _ISO_DATE.fullmatch(value):
+        return value
+    raise ValueError(PLAIN_DATE_MESSAGE.format(type=type(value).__name__, value=value))
+
+
+# A date field: a YAML date or a quoted YYYY-MM-DD string, nothing else (yaml_date).
+PlainDate = Annotated[date, BeforeValidator(_plain_date)]
+
 
 class GraphError(Exception):
     """Raised for any failure to load or validate a graph file."""
@@ -129,7 +155,7 @@ class Evidence(_Frozen):
     grade: StatedGrade
     source_ref: NonEmptyText
     recorded_by: NonEmptyText  # a role or handle such as "user", never a person's name
-    recorded_on: date
+    recorded_on: PlainDate
 
     @field_validator("grade", mode="before")
     @classmethod

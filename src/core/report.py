@@ -23,7 +23,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import date
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -31,6 +30,7 @@ from core import templates as tpl
 from core.diff import SubjectDiff, diff_subjects
 from core.divergence import DivergenceRow, DivergenceTable, divergence_table
 from core.evaluator import Fact, TriValue
+from core.graph import PlainDate
 from core.outcomes import (
     InterpretationOutcome,
     Outcome,
@@ -112,7 +112,7 @@ class Variant(_Frozen):
 class ReportInput(_Frozen):
     """Everything the report prints, as runs and supplied words."""
 
-    as_of: date
+    as_of: PlainDate
     pack: RulePack
     runs: tuple[ReportRun, ...]
     fact_labels: dict[str, str]

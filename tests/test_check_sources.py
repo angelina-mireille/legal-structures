@@ -110,6 +110,24 @@ def test_bad_date_is_flagged_not_crash(sources: Path) -> None:
     assert any("retrieved" in p for p in problems)
 
 
+@pytest.mark.parametrize(
+    ("value", "written", "tail"),
+    [(0, "retrieved: 0\n", "got int 0"), ("0", "retrieved: '0'\n", "got str '0'")],
+    ids=["unquoted", "quoted"],
+)
+def test_number_as_retrieved_is_flagged(
+    sources: Path, value: object, written: str, tail: str
+) -> None:
+    """retrieved written as a number, quoted or not, is refused, not read as Unix time."""
+    path = write_record(sources, make_record(retrieved=value))
+    assert written in path.read_text(encoding="utf-8")
+    problems = check(sources, TODAY)
+    assert len(problems) == 1
+    assert "example.yaml" in problems[0]
+    assert "'retrieved'" in problems[0]
+    assert tail in problems[0]
+
+
 def test_broken_yaml_is_flagged_not_crash(sources: Path) -> None:
     """A file that is not valid YAML is reported, not raised."""
     (sources / "broken.yaml").write_text("id: [unclosed\n", encoding="utf-8")

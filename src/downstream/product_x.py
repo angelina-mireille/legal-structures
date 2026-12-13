@@ -17,7 +17,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +24,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from core.evaluator import Fact, TriValue
-from core.graph import Graph, load_graph
+from core.graph import Graph, PlainDate, load_graph
 from core.outcomes import InterpretationOutcome
 from core.presentation import Presentation
 from core.report import (
@@ -74,10 +73,10 @@ class ProductXSetup(BaseModel):
     sources: Path
     rules: Path
     known_regimes: Path
-    rules_today: date
-    records_today: date
-    settings_today: date
-    as_of: date
+    rules_today: PlainDate
+    records_today: PlainDate
+    settings_today: PlainDate
+    as_of: PlainDate
 
 
 # ---- Shared ---------------------------------------------------------------------------------
