@@ -1341,3 +1341,51 @@ Open items (not decided):
 
 Open items (not decided):
 - None new. The D291 open item on scripts/check_sources.py reading YAML with yaml.safe_load stays open (D326).
+
+## 2026-12-13 (DS10a): one-command demo and README
+- D328 product_x_outputs. src/downstream/product_x.py adds OUTPUT_NAMES, the seven snapshot names in this order: product_x_report.md, product_x_dhs_memo.md, product_x_dhs_result.json, product_x_three_regime_memo.md, product_x_three_regime_result.json, product_x_eu_memo.md and product_x_eu_result.json. It also adds product_x_outputs(setup), which returns the seven outputs keyed by those names, in that order. It builds the report, then runs each of the three cases (dhs, three_regime, eu) once and renders the case's memo and JSON result from that run; before, each test builder ran its case again. Before returning, it asserts that its keys equal OUTPUT_NAMES (AM, step 3 review). It reads no path or clock beyond what the setup carries (D311). The seven test builders (build_product_x_report and the dhs, three-regime and eu memo and result builders) keep their names and signatures and return product_x_outputs(PX)[name] through the cache of D329, so OUTPUTS and test_snapshot are unchanged. No snapshot changed.
+- D329 Test-side cache. tests/test_product_x_rules.py defines px_outputs(), which is product_x_outputs(PX) under functools.cache; the other three Product X test files add it to their existing import from test_product_x_rules. Uncached, one build takes about 0.8 s, and the builders are called about 23 times per run (test_snapshot 7, test_determinism 14, two others), which would have added about 15 s.
+  - Determinism. test_determinism's seven Product X cases now compare a cached value with itself, so for them it checks only the trailing-newline and carriage-return rules. Their determinism is covered by test_outputs_are_the_seven_snapshots, which builds product_x_outputs(PX) without the cache, and by test_snapshot: two independent builds compared with the same snapshot.
+  - Imports. The builders were the only users of core.render in three test files. The core.render import was removed from tests/test_product_x_rules.py and tests/test_product_x_regimes.py, and tests/test_product_x_eu.py now imports render_memo only. This is a necessary consequence of the builders change (AM, step 2 review).
+- D330 The script. scripts/product_x_demo.py runs as uv run python scripts/product_x_demo.py, with main(argv) -> int. It imports core and downstream as editable installs (uv_build's module-name list), as check_sources.py does (D326), and imports nothing from tests/. demo_setup() builds its own ProductXSetup: the folders under the repository root, found from __file__, and the four dates as constants equal to PX's (rules 2026-12-07, records 2026-12-01, settings 2026-12-05, as_of 2026-11-30). The script calls product_x_outputs and only prints and writes.
+  - Output contract. Standard output carries only the report, written as UTF-8 bytes, byte for byte as tests/snapshots/product_x_report.md. Everything else goes to standard error: --help (a parser subclass sends print_help there, where argparse's default is standard output); argparse's own usage errors; and the messages DEMO_WROTE, DEMO_OUT_INSIDE_REPO, DEMO_FILE_EXISTS and DEMO_BUILD_FAILED.
+  - --out DIR writes the seven files (OUTPUT_NAMES, imported from downstream.product_x) into DIR, creating it and any missing parents, then prints DEMO_WROTE with the count and the resolved folder. The report still goes to standard output.
+  - Refusals. All three are checked before anything is built, so a refusal writes nothing and leaves standard output empty. First, a folder inside the repository, the root included, is refused with DEMO_OUT_INSIDE_REPO and the resolved path. This is judged on the resolved path, so .. and symlinks cannot get inside, and also by samefile against the root for the folder and each existing parent, which catches a spelling that differs only in case on a case-insensitive file system. Second, a path that exists and is not a folder, or whose nearest existing parent is not a folder, is refused with DEMO_FILE_EXISTS and that existing path (AM, end-report review). Third, a folder where any of the seven files exists is refused with DEMO_FILE_EXISTS and the first of those paths that exists; all seven are checked before the first write.
+  - Exit codes. 0: done. 1: building raised one of the loaders' error classes (GraphError, RuleError, SettingsError, ModelFactsError, ExcludedSourceError (records and match files) and KnownRegimesError); DEMO_BUILD_FAILED is printed with str(err) and no traceback. 2: an --out refusal or an argparse usage error. Any other exception is not caught.
+  - Wording. DEMO_DESCRIPTION (the argparse description), DEMO_OUT_HELP (the --out help) and the four messages are T2 to T7 as approved by AM on 12 December 2026, inserted into the script by script from the approved section.
+- D331 Tests.
+  - tests/test_product_x_demo.py (15 cases):
+    - product_x_outputs(PX), uncached, has the keys of OUTPUT_NAMES in order, and each value equals its snapshot byte for byte.
+    - demo_setup() equals PX.
+    - main([]) prints the report snapshot's bytes, with standard error empty.
+    - main(["--help"]) exits 0 with standard output empty.
+    - --out into a new tmp folder writes the seven snapshots byte for byte, keeps the report on standard output and prints DEMO_WROTE exactly.
+    - Four refusals (the root, tests/, a path with .. and a tmp symlink to the root) each give exit 2 and DEMO_OUT_INSIDE_REPO, and create nothing.
+    - A path naming an existing file gives exit 2 and DEMO_FILE_EXISTS with that path; standard output is empty and the file is unchanged.
+    - A path under an existing file (<file>/sub) gives exit 2 and DEMO_FILE_EXISTS with the file's path; standard output is empty, the file is unchanged and no folder is created.
+    - An existing file gives exit 2 and DEMO_FILE_EXISTS; no other file is created and the existing one is unchanged.
+    - A broken graph.yaml in a tmp copy of the example gives exit 1, DEMO_BUILD_FAILED with the GraphError text, and no traceback.
+    - The README's as-of date equals the report title's.
+    - The six message constants equal T2 to T7. The expected strings were written into the test by script, as EXPECTED_TEMPLATES pins approved texts.
+  - tests/test_no_source_names.py (3 cases): README.md and docs/plan.md are scanned, and a planted term in a copy of either is found as file:line.
+  - Steps:
+    1. The new tests, shown failing: the demo file failed at collection because the script did not yet exist, and the three scan tests failed (2340 passed).
+    2. product_x_outputs, the builders and the cache (2340 passed; the same failures).
+    3. The script (2352 passed, 4 failed). OUTPUT_NAMES then moved into src (AM, step 3 review).
+    4. README.md, the scan extension and the DS1 row (2356 passed).
+    5. Docs.
+    6. The file refusals (AM, end-report review): two tests, each shown failing (FileExistsError, then NotADirectoryError), then the nearest-existing-path check (2358 passed).
+  - At the end, 2358 tests pass in about 45 s (45.8 s before), and ruff check and ruff format --check are clean. No rule, fact value, derivation, rule result or snapshot changed. No file under rules/, examples/, data/, sources/, notes/, schemas/, tests/snapshots/, tests/fixtures/ or src/core/ changed.
+- D332 README.md. It is replaced with T1 (approved by AM, 12 December 2026), written by script from the approved section. It states:
+  - what Downstream v0 does;
+  - the rules it builds (three US regimes and the EU indicative criterion);
+  - its status, including that every lineage is synthetic and that no evaluation against labelled cases has been run or published;
+  - how to run the demo, and what the report shows;
+  - its limits, and what is planned.
+  It copies no rule file's last-checked date; it points to rules/ for those dates. It names no company and no standard. Its as-of date, 30 November 2026, is the report's (tested).
+- D333 Source-name scan. tests/test_no_source_names.py now scans the files README.md and docs/plan.md, in addition to src/, scripts/, rules/ and data/: SCAN_ROOTS lists the two paths, and scanned_files reads a root that is a file as UTF-8. The rest of docs/ is still not scanned. The scan's one hit, the DS1 row of docs/plan.md, named the source, which D162 rules out in docs/ prose. T9 replaces it, bringing the row into line with D162.
+- D334 Plan. The DS10a row is replaced with T8, dated 2026-12-13. The v0 hours are recounted from the table's Hours column: 40 rows, each counting the number before any "+" or "(". Wording and format rounds count no hours. DS6d3's "3 to 4" counts as 4, giving 68 (67 with 3). The v0 heading and the Revised order line both change from "about 43 hours" to "about 68 hours".
+
+Other ideas (not built):
+- Scanning all of docs/ would give 152 hits: docs/ds0-rules.md 130, docs/decisions.md 16, docs/downstream-analysis.md 5, and docs/plan.md 1 (0 after T9). docs/facts-register.md has none.
+- Exclusive create ("xb") for each of the seven writes would close the gap between the existence checks and the writes: a file that appears in between would be refused rather than overwritten.

@@ -22,6 +22,7 @@ from test_product_x_rules import (
     case_base,
     derive,
     key,
+    px_outputs,
     reading,
     rule,
     rule_pack,
@@ -32,7 +33,6 @@ from core.divergence import DivergenceRow, divergence_table
 from core.evaluator import Fact, TriValue
 from core.outcomes import Outcome, UnsettledBasis, unsettled_basis
 from core.presentation import Presentation
-from core.render import render_memo, render_result_json
 from core.results import SubjectResult
 from core.rules import RulePack
 from downstream import product_x as px
@@ -325,12 +325,12 @@ def product_x_three_regime_case() -> tuple[SubjectResult, RulePack, dict[str, Fa
 
 def build_product_x_three_regime_memo(tmp_path: Path) -> str:
     """product_x_three_regime_memo.md (tmp_path unused; the OUTPUTS signature)."""
-    return render_memo(*product_x_three_regime_case())
+    return px_outputs()["product_x_three_regime_memo.md"]
 
 
 def build_product_x_three_regime_result(tmp_path: Path) -> str:
     """product_x_three_regime_result.json (tmp_path unused; the OUTPUTS signature)."""
-    return render_result_json(*product_x_three_regime_case())
+    return px_outputs()["product_x_three_regime_result.json"]
 
 
 TRAINING_ON_OUTPUTS = (

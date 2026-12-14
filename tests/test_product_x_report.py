@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from test_no_source_names import search_terms
-from test_product_x_rules import EXAMPLE, PX, REPO, derive
+from test_product_x_rules import EXAMPLE, PX, REPO, derive, px_outputs
 from test_report import build_report_small
 
 from core import templates as tpl
@@ -105,7 +105,7 @@ RECORDS_DHS_ONLY = "DHS record only"
 
 def build_product_x_report(tmp_path: Path) -> str:
     """product_x_report.md (tmp_path unused; the OUTPUTS signature)."""
-    return px.product_x_report(PX)
+    return px_outputs()["product_x_report.md"]
 
 
 @cache

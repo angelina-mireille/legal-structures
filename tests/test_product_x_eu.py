@@ -16,14 +16,14 @@ from typing import Any
 import pytest
 from fixed_dates import PRODUCT_X_SETTINGS_TODAY
 from test_product_x_regimes import SCENARIOS
-from test_product_x_rules import EXAMPLE, PX, TODAY, base_data, rule_pack
+from test_product_x_rules import EXAMPLE, PX, TODAY, base_data, px_outputs, rule_pack
 
 from core.divergence import divergence_table
 from core.evaluator import Fact, TriValue
 from core.graph import EvidenceGrade, Graph, load_graph
 from core.outcomes import Outcome, Reason, UnsettledBasis, unsettled_basis
 from core.presentation import Presentation
-from core.render import render_memo, render_result_json
+from core.render import render_memo
 from core.results import RuleResult, SubjectResult, assess_subject
 from core.rules import RulePack
 from downstream import product_x as px
@@ -466,9 +466,9 @@ def product_x_eu_case() -> tuple[SubjectResult, RulePack, dict[str, Fact], Prese
 
 def build_product_x_eu_memo(tmp_path: Path) -> str:
     """product_x_eu_memo.md (tmp_path unused; the OUTPUTS signature)."""
-    return render_memo(*product_x_eu_case())
+    return px_outputs()["product_x_eu_memo.md"]
 
 
 def build_product_x_eu_result(tmp_path: Path) -> str:
     """product_x_eu_result.json (tmp_path unused; the OUTPUTS signature)."""
-    return render_result_json(*product_x_eu_case())
+    return px_outputs()["product_x_eu_result.json"]

@@ -10,7 +10,7 @@ import json
 import re
 from collections.abc import Callable
 from datetime import date
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +30,6 @@ from core.outcomes import (
     unsettled_basis,
 )
 from core.presentation import Presentation
-from core.render import render_memo, render_result_json
 from core.results import RuleResult, SubjectResult
 from core.rules import RulePack
 from downstream import product_x as px
@@ -78,6 +77,13 @@ PX = px.ProductXSetup(
     settings_today=PRODUCT_X_SETTINGS_TODAY,
     as_of=TODAY,
 )
+
+
+@cache
+def px_outputs() -> dict[str, str]:
+    """product_x_outputs(PX), built once per test session; the seven builders share it."""
+    return px.product_x_outputs(PX)
+
 
 # Builders and run helpers live in src/downstream/product_x.py (DS6d3). The names below
 # forward to them with the test setup; other test modules import them from here.
@@ -735,9 +741,9 @@ def product_x_dhs_case() -> tuple[SubjectResult, RulePack, dict, Presentation]:
 
 def build_product_x_dhs_memo(tmp_path: Path) -> str:
     """product_x_dhs_memo.md (tmp_path unused; the OUTPUTS signature)."""
-    return render_memo(*product_x_dhs_case())
+    return px_outputs()["product_x_dhs_memo.md"]
 
 
 def build_product_x_dhs_result(tmp_path: Path) -> str:
     """product_x_dhs_result.json (tmp_path unused; the OUTPUTS signature)."""
-    return render_result_json(*product_x_dhs_case())
+    return px_outputs()["product_x_dhs_result.json"]

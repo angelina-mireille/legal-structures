@@ -27,6 +27,7 @@ from core.evaluator import Fact, TriValue
 from core.graph import Graph, PlainDate, load_graph
 from core.outcomes import InterpretationOutcome
 from core.presentation import Presentation
+from core.render import render_memo, render_result_json
 from core.report import (
     HeadlineColumn,
     HeadlineRow,
@@ -996,3 +997,35 @@ def product_x_report_input(setup: ProductXSetup) -> ReportInput:
 def product_x_report(setup: ProductXSetup) -> str:
     """The Product X report in Markdown (DS6d3)."""
     return render_report(product_x_report_input(setup))
+
+
+# ---- All seven pinned outputs (DS10a) -----------------------------------------------------------
+
+OUTPUT_NAMES: tuple[str, ...] = (
+    "product_x_report.md",
+    "product_x_dhs_memo.md",
+    "product_x_dhs_result.json",
+    "product_x_three_regime_memo.md",
+    "product_x_three_regime_result.json",
+    "product_x_eu_memo.md",
+    "product_x_eu_result.json",
+)
+CASES: tuple[tuple[str, Callable[[ProductXSetup], tuple]], ...] = (
+    ("dhs", product_x_dhs_case),
+    ("three_regime", product_x_three_regime_case),
+    ("eu", product_x_eu_case),
+)
+
+
+def product_x_outputs(setup: ProductXSetup) -> dict[str, str]:
+    """The seven pinned Product X outputs, keyed by snapshot name in OUTPUT_NAMES order: the
+    report, then each case's memo and JSON result (dhs, three_regime, eu). Each case is run
+    once and both renders use its result. Reads no path or clock beyond what setup carries
+    (D311). Refuses to return keys that differ from OUTPUT_NAMES."""
+    outputs = {"product_x_report.md": product_x_report(setup)}
+    for name, case in CASES:
+        built = case(setup)
+        outputs[f"product_x_{name}_memo.md"] = render_memo(*built)
+        outputs[f"product_x_{name}_result.json"] = render_result_json(*built)
+    assert tuple(outputs) == OUTPUT_NAMES, f"output names differ: {tuple(outputs)}"
+    return outputs

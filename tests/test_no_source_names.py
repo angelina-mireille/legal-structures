@@ -3,11 +3,13 @@
 The terms come from the search_terms of every record in data/excluded-sources/. Every
 text file under src/, scripts/, rules/ (once it exists) and data/ is scanned,
 case-insensitive, except data/excluded-sources/, which holds the terms on purpose.
-docs/, notes/, tests/ and sources/ are not scanned.
+README.md and docs/plan.md are scanned as files; the rest of docs/, and notes/, tests/ and
+sources/, are not scanned.
 """
 
 from pathlib import Path
 
+import pytest
 from fixed_dates import RECORDS_TODAY
 
 from downstream.excluded_sources import load_excluded_sources
@@ -15,7 +17,7 @@ from downstream.excluded_sources import load_excluded_sources
 REPO = Path(__file__).resolve().parent.parent
 REAL_RECORDS = REPO / "data" / "excluded-sources"
 REAL_SOURCES = REPO / "sources"
-SCAN_ROOTS = ("src", "scripts", "rules", "data")
+SCAN_ROOTS = ("src", "scripts", "rules", "data", "README.md", "docs/plan.md")
 SKIP = ("data/excluded-sources",)
 REQUIRED_ROOTS = ("src", "scripts")
 
@@ -47,11 +49,15 @@ def scanned_files(
 ) -> list[tuple[Path, str]]:
     """(path, text) for every text file under each existing root, except under skip.
 
+    A root may also be a single file, such as "README.md"; it is read as UTF-8.
     skip holds folders as paths relative to base, such as "data/excluded-sources".
     """
     found: list[tuple[Path, str]] = []
     for name in roots:
         root = base / name
+        if root.is_file():
+            found.append((root, root.read_text(encoding="utf-8")))
+            continue
         if not root.is_dir():
             continue
         for path, text in text_files(root):
@@ -113,3 +119,22 @@ def test_scan_skips_listed_folder(tmp_path: Path) -> None:
     (tmp_path / "data" / "other.yaml").write_text("x: 1\nnote: WidgetCo\n", encoding="utf-8")
     hits = scan_hits(tmp_path, ("data",), {"widgetco"}, ("data/excluded-sources",))
     assert hits == ["data/other.yaml:2: widgetco"]
+
+
+def test_scan_covers_readme_and_plan() -> None:
+    """README.md and docs/plan.md are among the scanned files (DS10a)."""
+    scanned = [p.relative_to(REPO).as_posix() for p, _ in scanned_files(REPO, SCAN_ROOTS, SKIP)]
+    assert "README.md" in scanned
+    assert "docs/plan.md" in scanned
+
+
+@pytest.mark.parametrize("name", ["README.md", "docs/plan.md"])
+def test_scan_finds_term_planted_in_scanned_file(name: str, tmp_path: Path) -> None:
+    """A planted synthetic term in a copy of a scanned file is found and reported as
+    file:line."""
+    copy = tmp_path / name
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    text = (REPO / name).read_text(encoding="utf-8") + "Planted WidgetCo line\n"
+    copy.write_text(text, encoding="utf-8")
+    line = len(text.splitlines())
+    assert scan_hits(tmp_path, (name,), {"widgetco"}) == [f"{name}:{line}: widgetco"]

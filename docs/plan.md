@@ -1,7 +1,7 @@
 # Plan
 
 ## Revised order (2026-11-08)
-Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 43 hours), then Phases D and E. Phase B is parked. Phase 2 (Perimeter brief) is replaced by cited rule files written during Phase D.
+Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 68 hours), then Phases D and E. Phase B is parked. Phase 2 (Perimeter brief) is replaced by cited rule files written during Phase D.
 
 ## Phase A: setup (week 1, about 5 hours)
 
@@ -37,7 +37,7 @@ Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 43 hour
 | C7b | Citation validator and prompt-injection suite. | 4 | 20 of 20 invented-citation outputs rejected; 15 injection documents leave extracted facts unchanged and are logged. | Moved after Downstream v0 |
 | C8 | Determinism check and the metamorphic test helper. | 2 | 100 runs are byte-identical; one sample relation uses the helper. | |
 
-## Downstream v0 (showable), about 43 hours
+## Downstream v0 (showable), about 68 hours
 
 | ID | Milestone | Hours | Done when |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 43 hour
 | C6 | Renderers: JSON and the counsel memo in Markdown, templated (done 27 Nov 2026) | 3 | Snapshot tests pass; every memo statement carries a rule ID |
 | C2b | Loader check: refuse unless on a rule used as a binding rule. Today it is silently never applied (found in C4). Before DS3 (estimate) (done 27 Nov 2026) | 1 | A pack fails to load, with a RuleError naming both rules, when a binding rule has unless or interpretations, or any helper rule has a clock |
 | DS0 | Rule list and facts register (no code); before DS3. Decide the threshold representation here (comparison leaf or precomputed fact) (done 27 Nov 2026) | 2 | Every v0 rule has an ID, regime, test, citation, status and effective date taken from primary text, or is marked 'pending task <X>' with nothing filled from memory or commentary; every fact a listed rule reads is in the facts register |
-| DS1 | Lineage schema and the Product X example, including a component trained on a DeepSeek model's outputs (distillation row) (done 2026-11-28) | 3 | The schema validates Product X; it has no nationality fields |
+| DS1 | Lineage schema and the Product X example, including a component trained on the outputs of a model the named source developed (distillation row) (done 2026-11-28) | 3 | The schema validates Product X; it has no nationality fields |
 | DS2 | Excluded-source records for the US regimes, plus a test that rule code names no source (done 2026-11-28; DHS record only, D58) | 3 | Records exist with verification data; the test passes |
 | DS3a | Schema and data for the mapping: attestation coverage, developers, providers and controllers scopes, screening statements, setting-facts file, counsel flags on rules, Product X updated (done 2026-11-29) | 1 | New schema tests pass; Product X loads with 5 attestations, a screening statement and one setting file; all other existing tests pass unchanged |
 | DS3b | Graph-to-facts mapping: fact-spec table, maximin path search, coverage walk for FALSE, derivation records, unassessed-paths list; facts register rows for new facts (done 2026-11-29) | 2 | Every derived fact has TRUE, FALSE and UNKNOWN tests; the table's fact names equal the register's; mapping-level variant tests pass |
@@ -80,7 +80,7 @@ Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 43 hour
 | DS6d1 | Memo refinements: counsel flags on more than one rule of a regime printed once, after the regime's rule sections, with a pointer in each section and the route-related flags last, beside the route list; a three-regime memo snapshot that pins the training-on-outputs routes for the s. 1532 and DoW roles (done 2026-12-11) | 2 + 1 wording round | Each regime's shared flags print once and each section names them; the c2a and dow_named routes of Product X's base are pinned as exact strings; no fact value or rule result changes |
 | DS6d2 | Known regimes not built in v0: data file, the DNI source record, the docs section and its intro line; the no-source-names test covers data/ outside the excluded-source records (done 2026-12-11) | 1 + 1 wording round | The docs table equals the data file; every row is sourced and dated |
 | DS6d3 | The Product X report: builders moved into src (a pure move), headline, settings, side-by-side disagreements, ten variant changes against the base of the same run, the model subject and the known regimes (done 2026-12-11) | 3 to 4 + 1 wording round | The report's headline equals the pinned test; every variant's diff shares records and setting with its base |
-| DS10a | One-command demo and README thesis: Downstream as the legal layer over AIBOMs and model fingerprints (estimate) | 2 | Product X runs from one command; the README states status, limits and that no eval is published yet |
+| DS10a | One-command demo and README: Product X runs from one command and reproduces the pinned outputs; the README states what Downstream v0 does, which rules it builds, its status and its limits (done 2026-12-13) | 2 + 1 wording round | The demo's outputs equal the pinned snapshots; the README states status, limits and that no eval is published yet |
 
 ## Downstream v0.1, shortly after v0, about 17 hours
 
