@@ -1,0 +1,4 @@
+# Known failures of the metamorphic relations in tests/metamorphic.py.
+# Each entry names the relation, the case and the exact problem text, and states the cause.
+# A test fails if a relation fails with no entry for that problem, or if an entry's failure no longer occurs.
+[]

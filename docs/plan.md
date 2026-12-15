@@ -35,7 +35,7 @@ Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 68 hour
 | C6 | Renderers: JSON and the counsel memo in Markdown, with templated explanations. | 3 | Snapshot tests pass; every memo statement carries a rule ID. | Done (commit c99fe99) |
 | C7a | LLM extraction with a confirm-each-fact loop in the CLI. | 4 | Proposals show source spans; nothing enters the graph without an explicit accept; with no API key the tool still runs on templates. | Moved after Downstream v0 |
 | C7b | Citation validator and prompt-injection suite. | 4 | 20 of 20 invented-citation outputs rejected; 15 injection documents leave extracted facts unchanged and are logged. | Moved after Downstream v0 |
-| C8 | Determinism check and the metamorphic test helper. | 2 | 100 runs are byte-identical; one sample relation uses the helper. | |
+| C8 | Determinism check and the metamorphic test helper. | 2 | 100 runs are byte-identical; one sample relation uses the helper. | Moved to Downstream v0.1 |
 
 ## Downstream v0 (showable), about 68 hours
 
@@ -86,7 +86,7 @@ Phase A (done), then Phase C (about 30 hours), then Downstream v0 (about 68 hour
 
 | ID | Milestone | Hours | Done when |
 |---|---|---|---|
-| C8 | Determinism check and the metamorphic test helper | 2 | 100 runs are byte-identical; one sample relation uses the helper |
+| C8 | Determinism check and the metamorphic test helper (done 2026-12-15) | 2 | 100 runs are byte-identical; one sample relation uses the helper |
 | DS7 | Questionnaire pack (templated) | 3 | Each regime lists the facts needed, their current grade, and conditional attestation text marked for counsel |
 | DS8 | Pending-law toggle; showcase bill: No Adversarial AI Act (S.2177 / H.R.4142), status and text checked on congress.gov first | 2 | A proposed rule can be switched on, and the diff shows what flips |
 | DS9 | 12 gold cases and the metamorphic tests | 4 | Labels locked before the first run; all relations pass or failures are logged |
