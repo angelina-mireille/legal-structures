@@ -10,7 +10,6 @@ Prototype legal-reasoning tools. Not legal advice. Not compliance-grade.
 - sources/: primary-source records (URL, retrieval date, SHA-256)
 - data/: legal data records (excluded-source records); not scanned by the no-source-names test
 - docs/plan.md: milestones; docs/decisions.md: decision log
-- docs/downstream-analysis.md: Downstream working analysis (unpolished draft; the repo is public)
 
 ## Commands
 - Sync: uv sync

@@ -109,3 +109,23 @@ Each OLRC page also shows a notice banner at the top, copied: "Notice: The uscod
 ## Found while checking (not part of the task A template)
 - § 1328: now its own section above.
 - § 4713(j) (OLRC, same view) reads, copied: "The authority provided under subsection (a) shall terminate on December 31, 2033." This is § 4713's own authority, not the order authority in § 1323.
+
+## 15 U.S.C. § 9401 (pre-publication re-check), viewed 2026-12-12 18:20 PT
+- OLRC page: https://uscode.house.gov/us/usc/119-154/t15/s9401/; currency statement shown: "Text contains those laws in effect through Public Law 119-154 (December 2, 2026)."
+- Banner shown: "The United States Code Online is current through Public Law 119-154 (December 2, 2026)."
+- Method: page text read in the Claude desktop app's built-in browser. Paragraphs (1) to (3) compared by script with the "15 U.S.C. 9401(1)-(3)" entry of notes/b1-extracts.md, after normalising quotation marks to straight double quotes, removing the word joiner (U+2060) that the page prints after "to", writing "§" followed by one space and joining whitespace. The section text is not repeated here.
+- Result: identical; 828 characters; sha256 prefix 33ff4704d2954f9f for both.
+- The page shows no "Amendments" note. The source credit line was not checked.
+- Title 15 positive-law status: on OLRC's "Search & Browse" page (https://uscode.house.gov/browse.html), viewed at the same time, a title enacted as positive law carries an asterisk, with the legend "* This title has been enacted as positive law. However, any Appendix to this title has not been enacted as part of the title." Title 15 carries no asterisk; title 10 carries one.
+
+## P.L. 115-232 s. 238 (note to 10 U.S.C. chapter 303, subchapter I; pre-publication re-check), viewed 2026-12-13 07:15 PT
+- OLRC page: https://uscode.house.gov/us/usc/119-154/t10/subtitleA-partV-subpartE-chapter303-subchapterI.html, reached through the "Subchapter I" link on the § 4061 page; note heading "Joint Artificial Intelligence Research, Development, and Transition Activities". The release point in the URL is 119-154; no currency statement for this page was copied on 2026-12-13.
+- Source credit on OLRC (copied): "Pub. L. 115-232, div. A, title II, § 238, Aug. 13, 2018, 132 Stat. 1695, as amended by Pub. L. 116-92, div. A, title II, § 221, Dec. 20, 2019, 133 Stat. 1261; Pub. L. 116-283, div. A, title II, § 232, Jan. 1, 2021, 134 Stat. 3480; Pub. L. 117-263, div. A, title II, § 212(l), Dec. 23, 2022, 136 Stat. 2470; Pub. L. 118-31, div. A, title XV, § 1521(b), Dec. 22, 2023, 137 Stat. 551; Pub. L. 118-159, div. A, title II, § 225, Dec. 23, 2024, 138 Stat. 1831, provided that:"
+- Method: page text read in the Claude desktop app's built-in browser. Subsection (g), "Artificial Intelligence Defined", compared by script with the "P.L. 115-232 s. 238(g)" entry of notes/b1-extracts.md (the enacted text), after removing the note's opening quotation marks, mapping every quotation mark to a straight double quote, lower-casing (the enacted text prints the heading in small capitals) and joining whitespace. The subsection text is not repeated here.
+- Result: identical; 982 characters; sha256 prefix f667de7404749711 for both. The credit line lists five amending laws; which subsections they amended was not checked.
+- FY2027 NDAA, as at 2026-12-14: searches by AM in the Senate Armed Services Committee's negotiated text and in H.R. 11244 (both released 2026-12-08) found no amendment to s. 238 and no redesignation of its subsections. Neither text had been enacted.
+
+## OLRC release point, viewed 2026-12-17 11:56 PT
+- Banner shown: "The United States Code Online is current through Public Law 119-154 (December 2, 2026)."
+- The banner has not moved past Public Law 119-154, so the comparisons of 2026-12-12 and 2026-12-13 above were not repeated.
+- 10 U.S.C. chapter 303, subchapter I (the s. 238 note): the note is among the subchapter's own notes, which carry no currency statement. Each of the five sections printed after those notes carries the statement "Text contains those laws in effect through Public Law 119-154 (December 2, 2026)."

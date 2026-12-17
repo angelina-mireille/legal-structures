@@ -94,9 +94,9 @@ The report draws no conclusion across regimes. The report prints no counsel flag
 
 ## Planned
 
-- Downstream v0.1: a determinism check, a questionnaire pack, a pending-law toggle, the 12
-  gold cases, an importer for bills of materials that record model lineage and this README as
-  a legal memo with the evaluation.
+- Downstream v0.1: a questionnaire pack, a pending-law toggle, the 12 gold cases, a legal memo
+  with the evaluation (to be linked from this README) and an importer for bills of materials
+  that record model lineage.
 - Perimeter: rules for agent payments, after Downstream.
 
 ## Layout
